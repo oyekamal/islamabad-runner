@@ -189,6 +189,21 @@ def fac_strip(kind, seed):
                         d.rectangle([gx, yy, gx + 5, yy + 5], fill=rng.choice([(220, 60, 50), (40, 140, 80), (40, 90, 190), (240, 190, 40), (250, 250, 250)]))
             for yy in range(0, up, 3): d.line([(x0, yy), (x1, yy)], fill=(170, 172, 176) if yy % 6 else (130, 132, 136))
             d.rectangle([x0 - 3, 0, x0, H], fill=(210, 200, 180))
+    elif kind == "govt":         # Constitution Avenue white stone: tall slender arched recesses
+        im = vgrad(W, H, (246, 244, 236), (228, 224, 212)); d = ImageDraw.Draw(im)
+        for i in range(8):
+            x0 = i * 32 + 9; x1 = x0 + 14
+            d.rectangle([x0, 14, x1, 60], fill=(70, 86, 100))
+            d.ellipse([x0, 7, x1, 21], fill=(70, 86, 100))
+            d.rectangle([x0 + 2, 30, x1 - 2, 58], fill=(96, 120, 138))
+            d.line([(x0 - 3, 0), (x0 - 3, H)], fill=(214, 208, 194), width=2)
+        d.rectangle([0, 0, W, 4], fill=(214, 208, 194))
+    elif kind == "court":        # Supreme Court: deep vertical fins over dark glass
+        im = vgrad(W, H, (60, 76, 92), (40, 52, 64)); d = ImageDraw.Draw(im)
+        for x in range(0, W, 16):
+            d.rectangle([x, 0, x + 7, H], fill=(244, 240, 230))
+            d.line([(x + 7, 0), (x + 7, H)], fill=(196, 190, 176), width=2)
+        d.rectangle([0, 0, W, 6], fill=(244, 240, 230))
     elif kind == "arcade":       # Jinnah Super style colonnade: dark corridor behind white piers
         im = vgrad(W, H, (70, 60, 52), (110, 96, 80)); d = ImageDraw.Draw(im)
         for i in range(4):
@@ -437,7 +452,7 @@ def build():
     A = Atlas()
     A.add("white", Image.new("RGB", (24, 24), (255, 255, 255)))
     A.add("grey", Image.new("RGB", (24, 24), (128, 128, 128)))
-    for k, kind in enumerate(["glass_blue", "glass_teal", "centaurus", "office", "market", "pastel", "brick", "shopfront", "arcade"]):
+    for k, kind in enumerate(["glass_blue", "glass_teal", "centaurus", "office", "market", "pastel", "brick", "shopfront", "arcade", "govt", "court"]):
         A.add("fac_" + kind, fac_strip(kind, k + 1))
     for i, s in enumerate(SHOP_SIGNS):
         A.add(f"shop_{i}", shop_sign(*s, seed=i))
@@ -447,7 +462,7 @@ def build():
     A.add("chamak", chamak_strip())
     A.add("truck_front", truck_front())
     A.add("qingqi", qingqi_side()); A.add("cng", cng_side()); A.add("dhaba_sign", dhaba_sign())
-    for k in ("chalking", "cda", "truckart", "posters"):
+    for k in ("chalking", "cda", "posters"):
         A.add("mural_" + k, mural(k))
     A.add("metro_side", metro_side())
     A.pack()
@@ -459,5 +474,116 @@ def build():
     print("atlas used rows to y =", A.y + A.row_h, "of", S, "-", len(A.regions), "regions")
 
 
+
+# ----------------------------------------------------------------------------- road surface
+def tile_noise(size_x, size_y, cells, seed, amp=1.0):
+    """Tileable (both axes) smooth value noise as a float32 numpy array in 0..1."""
+    import numpy as np
+    rng = np.random.default_rng(seed)
+    acc = np.zeros((size_y, size_x), np.float32); tot = 0
+    for c, w in cells:
+        g = rng.random((c, max(1, int(c * size_x / size_y)))).astype(np.float32)
+        gy, gx = g.shape
+        im = Image.fromarray((g * 255).astype("uint8"))
+        big = Image.new("L", (gx * 3, gy * 3))
+        for a in range(3):
+            for b in range(3): big.paste(im, (a * gx, b * gy))
+        big = big.resize((size_x * 3, size_y * 3), Image.BICUBIC).crop((size_x, size_y, size_x * 2, size_y * 2))
+        acc += np.asarray(big, np.float32) / 255 * w; tot += w
+    return acc / tot
+
+
+def road_texture():
+    """1024x1024 hand-painted road: u 0..0.5 = the 7.2 m carriageway (12 m along v, tiles vertically),
+    u 0.5..0.75 = CDA green-belt grass with mowing stripes, u 0.75..1 = footpath pavers, and a white
+    patch (u .75-1, v top 3%) for plain vertex-coloured parts."""
+    import numpy as np
+    W, H = 512, 1024                      # carriageway: 71 px/m across, 85 px/m along
+    n = tile_noise(W, H, [(16, 0.5), (48, 0.3), (160, 0.2)], 1)
+    base = 122 + n * 30
+    rgb = np.stack([base, base * 1.01, base * 1.05], -1)
+    xs = (np.arange(W) + 0.5) / W * 7.2 - 3.6               # metres across
+    # tyre-polished lighter bands and oil drip down the middle of each lane
+    for lc in (-2.2, 0.0, 2.2):
+        for off in (-0.75, 0.75):
+            band = np.exp(-((xs - lc - off) / 0.28) ** 2)[None, :, None]
+            rgb = rgb * (1 + 0.10 * band)
+        drip = np.exp(-((xs - lc) / 0.22) ** 2)[None, :, None]
+        oil = tile_noise(W, H, [(24, 0.6), (90, 0.4)], 7 + int(lc * 3))[..., None]
+        rgb = rgb * (1 - 0.32 * drip * np.clip(oil * 1.6 - 0.35, 0, 1))
+    # kerb AO: darker towards both kerbs
+    ao = np.clip(np.abs(xs) - 2.9, 0, None) / 0.7
+    rgb = rgb * (1 - 0.38 * np.clip(ao, 0, 1) ** 1.5)[None, :, None]
+    img = Image.fromarray(np.clip(rgb, 0, 255).astype("uint8"), "RGB")
+    d = ImageDraw.Draw(img, "RGBA")
+    rng = random.Random(4)
+    px_m = W / 7.2; py_m = H / 12.0
+    X = lambda m: (m + 3.6) * px_m
+    Y = lambda m: H - m * py_m
+    # repaired patches (lighter and darker rectangles) and cracks
+    for _ in range(5):
+        cx, cy = rng.uniform(-3, 3), rng.uniform(1.5, 10.5); w, h = rng.uniform(0.6, 1.6), rng.uniform(0.6, 2.2)
+        c = rng.choice([(150, 152, 158, 150), (92, 94, 100, 160)])
+        d.rectangle([X(cx - w / 2), Y(cy + h / 2), X(cx + w / 2), Y(cy - h / 2)], fill=c)
+        d.rectangle([X(cx - w / 2), Y(cy + h / 2), X(cx + w / 2), Y(cy - h / 2)], outline=(40, 40, 44, 120), width=2)
+    for _ in range(7):
+        x, y = rng.uniform(-3.2, 3.2), rng.uniform(1, 11)
+        pts = [(X(x), Y(y))]
+        for _ in range(rng.randint(6, 14)):
+            x += rng.uniform(-0.25, 0.25); y += rng.uniform(-0.25, 0.25); pts.append((X(x), Y(y)))
+        d.line(pts, fill=(34, 34, 38, 200), width=2)
+    for _ in range(3):   # oil stains
+        cx, cy, r = rng.uniform(-3, 3), rng.uniform(1, 11), rng.uniform(0.25, 0.6)
+        for k in range(4):
+            rr = r * (1 - k * 0.2)
+            d.ellipse([X(cx - rr * 1.3), Y(cy + rr), X(cx + rr * 1.3), Y(cy - rr)], fill=(40, 40, 44, 28))
+    # manhole cover
+    cx, cy = -1.9, 6.5
+    d.ellipse([X(cx - .35), Y(cy + .35), X(cx + .35), Y(cy - .35)], fill=(58, 58, 60, 255), outline=(30, 30, 30, 255), width=3)
+    for k in range(-2, 3):
+        d.line([(X(cx - .25), Y(cy + k * .1)), (X(cx + .25), Y(cy + k * .1))], fill=(84, 84, 86, 255), width=2)
+    # lane paint: dashed white lines at +-1.1 with scuffed edges, solid yellow edge lines
+    def paint_rect(x0, y0, x1, y1, col):
+        d.rectangle([X(x0), Y(y1), X(x1), Y(y0)], fill=col)
+        for _ in range(int((y1 - y0) * 3)):    # wear: a few chips knocked out of the paint
+            yy = rng.uniform(y0, y1); xx = rng.uniform(x0, x1); r = rng.uniform(0.015, 0.03)
+            d.ellipse([X(xx - r), Y(yy + r * 1.4), X(xx + r), Y(yy - r * 1.4)], fill=(128, 130, 136, 230))
+    for x in (-1.1, 1.1):
+        for i in range(4):
+            y0 = 0.7 + i * 3.0
+            paint_rect(x - 0.07, y0, x + 0.07, y0 + 1.6, (236, 234, 222, 235))
+    for sx in (-1, 1):
+        paint_rect(sx * 3.45 - 0.06, 0.0, sx * 3.45 + 0.06, 12.0, (236, 190, 48, 230))
+    # tyre skid marks
+    for _ in range(2):
+        x = rng.uniform(-2.5, 2.5); y = rng.uniform(1, 8)
+        for k in (0, 0.18):
+            d.line([(X(x + k), Y(y)), (X(x + k + rng.uniform(-.2, .2)), Y(y + rng.uniform(1.5, 3)))], fill=(25, 25, 28, 90), width=5)
+    out = Image.new("RGB", (1024, 1024), (255, 255, 255))
+    out.paste(img, (0, 0))
+    # green belt (u .5-.75): mowing stripes + clover speckle
+    g = tile_noise(256, 1024, [(12, 0.5), (60, 0.5)], 11)
+    gr = np.stack([92 + g * 26, 140 + g * 34, 66 + g * 18], -1)
+    stripes = ((np.arange(1024) // 85) % 2)[:, None, None] * 0.07
+    gr = gr * (1 + stripes)
+    gim = Image.fromarray(np.clip(gr, 0, 255).astype("uint8"), "RGB")
+    gd = ImageDraw.Draw(gim)
+    for _ in range(500):
+        x, y = rng.randrange(256), rng.randrange(1024)
+        gd.ellipse([x, y, x + 3, y + 2], fill=rng.choice([(140, 200, 100), (80, 140, 60), (250, 230, 90)]))
+    out.paste(gim, (512, 0))
+    # footpath (u .75-1): square concrete pavers, every few a cracked/darker one
+    fp = Image.new("RGB", (256, 1024), (206, 192, 168)); fd = ImageDraw.Draw(fp)
+    s = 64
+    for yy in range(0, 1024, s):
+        for xx in range(0, 256, s):
+            c = rng.choice([(210, 196, 170), (198, 184, 158), (214, 202, 178), (186, 170, 146)])
+            fd.rectangle([xx + 2, yy + 2, xx + s - 2, yy + s - 2], fill=c)
+    out.paste(fp, (768, 0))
+    ImageDraw.Draw(out).rectangle([780, 0, 1023, 26], fill=(255, 255, 255))
+    out.save(os.path.join(OUT, "road.png"))
+
+
 if __name__ == "__main__":
     build()
+    road_texture()

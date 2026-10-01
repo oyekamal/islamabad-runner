@@ -24,10 +24,10 @@ const MAX_STEPS = 4;          // per rendered frame; anything beyond is dropped
 // read as dark or hard to see. MIN_HEMI/MIN_SUN are hard floors so no weather x night combination
 // can push the scene below a playable brightness; weather-probe.mjs enforces this with a real
 // pixel-luminance sample against day.
-const SKY_DAY = { top: 0x4aa3ff, mid: 0x9dd3ff, bottom: 0xf2f6ff };
+const SKY_DAY = { top: 0x2b7fe8, mid: 0xaed9f4, bottom: 0xfbe6c8 };   // deeper zenith, warm horizon haze
 const SKY_NIGHT = { top: 0x1c3663, mid: 0x3f6aa8, bottom: 0x8fb0d6 };
 const WEATHER_BASE = {
-  day: { sky: SKY_DAY, fog: 0xc9e6ff, fogNear: 60, fogFar: 230, hemi: 1.25, sunColor: 0xfff4e0, sunI: 1.9 },
+  day: { sky: SKY_DAY, fog: 0xcfe4ee, fogNear: 60, fogFar: 230, hemi: 1.25, sunColor: 0xffdcae, sunI: 2.05 },   // warm key
   night: { sky: SKY_NIGHT, fog: 0x3c6190, fogNear: 55, fogFar: 210, hemi: 1.05, sunColor: 0xbcd4ff, sunI: 1.55 },
 };
 const WEATHER_TWEAK = {
@@ -148,7 +148,7 @@ export class Game {
   }
 
   _buildLights() {
-    this.hemi = new THREE.HemisphereLight(0xffffff, 0x8fa3b8, 1.25);
+    this.hemi = new THREE.HemisphereLight(0xc4ddff, 0x8a8f72, 1.25);   // cool sky fill = cool shadows, olive bounce from the grass
     this.scene.add(this.hemi);
     const sun = new THREE.DirectionalLight(0xfff4e0, 1.9);
     sun.position.set(-6, 14, 8);
@@ -161,7 +161,7 @@ export class Game {
     this.scene.add(sun);
     this.scene.add(sun.target);
     this.sun = sun;
-    const fill = new THREE.DirectionalLight(0xc9e6ff, 0.5);
+    const fill = new THREE.DirectionalLight(0xbfdcff, 0.75);   // cool rim from behind-right
     fill.position.set(8, 6, -10);
     this.scene.add(fill);
   }
@@ -177,12 +177,13 @@ export class Game {
     add('margalla_hills', 0, -420, 0, 2.2);
     add('margalla_hills', -260, -400, 0.3, 1.8);
     add('margalla_hills', 260, -400, -0.3, 1.8);
-    add('faisal_mosque', -95, -330, 0.4, 1.6);
-    add('centaurus', 120, -340, -0.4, 1.4);
-    add('pakistan_monument', -35, -300, 0, 1.3);
+    // landmarks sit near the centre of the view: the street corridor hides anything far off-axis.
+    // Light fog tint only, so they read as Faisal Mosque / Centaurus, not as grey ghosts.
+    add('faisal_mosque', -20, -265, 0.35, 1.0, 0.2);
+    add('centaurus', 26, -300, -0.25, 0.9, 0.22);
     for (let i = 0; i < 10; i++) {
       const s = i % 2 ? 1 : -1;
-      add('building_' + (i % 6), s * (45 + Math.random() * 40), -160 - i * 18, s * Math.PI / 2 + (Math.random() - 0.5), 1.0 + Math.random() * 0.7);   // new Blue Area towers are modelled at real height
+      add('building_' + [0, 2, 3, 5][i % 4], s * (45 + Math.random() * 40), -160 - i * 18, s * Math.PI / 2 + (Math.random() - 0.5), 1.0 + Math.random() * 0.5);   // low blocks only: towers are near-field now
     }
     this.scene.add(this.skyline);
   }
@@ -941,7 +942,7 @@ export class Game {
       // speed reads as speed: camera drops, pulls back and widens as the run accelerates
       const target = new THREE.Vector3(p.x * 0.5, this._camY + 4.4 - speedPull * 0.4, p.z + 9.2 + speedPull * 1.2);   // far enough back that the rangers stay in frame
       cam.position.lerp(target, Math.min(1, dt * 10));
-      cam.lookAt(p.x * 0.5, this._camY + 0.7, p.z - 8);
+      cam.lookAt(p.x * 0.5, this._camY + 1.5, p.z - 8);   // slightly flatter pitch: more street corridor, less near asphalt (rangers at nearDist still in frame)
     }
     // teargas: the world tips and swims until it wears off
     if (this.dizzy > 0) {

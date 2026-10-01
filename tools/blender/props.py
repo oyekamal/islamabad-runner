@@ -20,7 +20,7 @@ PROPS = []
 _cursor_x = 0.0
 
 
-def register(objs, name, origin=(0, 0, 0), tex="grime", uv_scale=2.0, alpha=None, ao=True, flip=False):
+def register(objs, name, origin=(0, 0, 0), tex="grime", uv_scale=2.0, alpha=None, ao=True, flip=False, keep_uv=False):
     """Join parts into a prop, set origin, and shelve it to the side. flip: turn it 180 deg about Z."""
     global _cursor_x
     if tex == "atlas":
@@ -31,6 +31,7 @@ def register(objs, name, origin=(0, 0, 0), tex="grime", uv_scale=2.0, alpha=None
         o.data.transform(o.matrix_world.inverted() @ Matrix.Rotation(math.pi, 4, 'Z') @ o.matrix_world)
     set_origin(o, origin)
     o["tex"] = tex; o["uv_scale"] = uv_scale; o["ao"] = ao
+    if keep_uv: o["keep_uv"] = True
     if alpha is not None: o["alpha"] = alpha
     _cursor_x += 6.0
     o.location = (_cursor_x, 0, 0)
@@ -261,8 +262,8 @@ def light_pole():
 # ----------------------------------------------------------------------------
 def tunnel():
     """Tunnel section spanning all three lanes. Length 12. Open at both ends."""
-    conc = mat("tunnel_conc", "#8d8577")
-    inner = mat("tunnel_inner", "#4a453e")
+    conc = mat("tunnel_conc", "#b9b1a2")
+    inner = mat("tunnel_inner", "#d8d2c4")
     lamp = mat("tunnel_lamp", "#fff2b0", emissive="#fff2b0", emissive_strength=3.0)
     trim = mat("tunnel_trim", "#d9d3c5")
     o = []
@@ -276,8 +277,10 @@ def tunnel():
     o.append(box("lining_l", (0.05, L, H - 0.6), (-W / 2 + 0.33, L / 2, (H - 0.6) / 2), inner))
     o.append(box("lining_r", (0.05, L, H - 0.6), (W / 2 - 0.33, L / 2, (H - 0.6) / 2), inner))
     o.append(box("lining_c", (W - 0.6, L, 0.05), (0, L / 2, H - 0.32), inner))
-    for i in range(3):
-        o.append(box("lamp", (0.6, 1.4, 0.08), (0, 2 + i * 4, H - 0.36), lamp))
+    for i in range(3):   # two rows of strip lights: the underpass reads lit, not as a dark slab overhead
+        for x in (-2.2, 2.2):
+            o.append(box("lamp", (0.5, 2.6, 0.08), (x, 2 + i * 4, H - 0.36), lamp))
+    o.append(atlas_quad("sign", 5.0, 1.25, (0, -0.04, H + 0.15), "road_4", '-Y'))
     strip = mat("tunnel_strip", "#ff7a1a", emissive="#ff7a1a", emissive_strength=1.5)
     strip2 = mat("tunnel_strip2", "#1fb2a6", emissive="#1fb2a6", emissive_strength=1.5)
     for sx in (-1, 1):
@@ -287,7 +290,7 @@ def tunnel():
             o.append(box("tg", (0.05, 1.6, 1.0), (sx * (W / 2 - 0.37), 2 + k * 4, 1.9), (mat("g_pink", "#e83e8c"), mat("g_yellow", "#ffcc33"), mat("g_teal", "#1fb2a6"))[k], bevel=0.1))
     o.append(box("trim", (W + 0.7, 0.3, 0.4), (0, 0.15, H + 0.2), trim))
     o.append(box("trim2", (W + 0.7, 0.3, 0.4), (0, L - 0.15, H + 0.2), trim))
-    register(o, "tunnel", tex="plaster", uv_scale=3.0)
+    register(o, "tunnel", tex="atlas")
 
 
 def pillar():
@@ -391,7 +394,7 @@ def container_stack():
 
 
 def wall_graffiti(idx):
-    sets = [["mural_chalking", "mural_posters"], ["mural_cda", "mural_cda"], ["mural_truckart", "mural_chalking"], ["mural_posters", "mural_cda"]]
+    sets = [["mural_chalking", "mural_posters"], ["mural_cda", "mural_cda"], ["truck_b", "mural_chalking"], ["mural_posters", "mural_cda"]]
     cols = ["#ece4d2", "#f3efe6", "#e3d5b8", "#efe7d4"]
     _wall(f"wall_graffiti_{idx}", sets[idx], cols[idx], seed=10 + idx)
 
@@ -537,43 +540,76 @@ def station_roof():
 # ----------------------------------------------------------------------------
 # Islamabad road theme
 # ----------------------------------------------------------------------------
-def road_tile(zebra=False):
-    """3-lane asphalt road tile (12 m): dashed lane lines, black/white kerbs, CDA green belt with a
-    clipped hedge and marigold beds, footpath."""
-    asphalt = mat("asphalt", "#5a5d63"); asphalt2 = mat("asphalt2", "#52555c")
-    paint = mat("road_paint", "#f2f2e6"); yellow = mat("road_yellow", "#f2c230")
+def road_tile(variant="plain"):
+    """3-lane road tile (12 m). The carriageway, green belt and footpath are single quads carrying the
+    hand-painted road.png (lane paint, oil drips, tyre polish, patches, cracks, kerb AO); kerbs, hedges
+    and flower beds are geometry. variant: plain | zebra | wires (overhead cable bundle + bunting on
+    poles -- the cross-street clutter of a Pakistani bazaar road, same single draw call)."""
     kerb = mat("kerb", "#e8e2d4"); kerb_stripe = mat("kerb_stripe", "#232323")
-    grass = mat("grass", "#6fae4c"); grass2 = mat("grass2", "#5e9c40"); path = mat("footpath", "#cdb79a")
+    grass = mat("grass", "#5e9c40"); path = mat("footpath", "#cdb79a")
     hedge = mat("hedge", "#3f7f35"); marigold = mat("marigold", "#ff9a1a"); rose = mat("rosebed", "#e8366d")
+    white = mat("paint_white", "#ffffff")
     o = []
     L = 12.0
-    o.append(box("road", (7.2, L, 0.2), (0, L / 2, -0.1), asphalt))
-    o.append(box("patch", (2.0, 3.0, 0.005), (1.6, 3.0, 0.002), asphalt2))
-    o.append(box("patch2", (1.4, 4.0, 0.005), (-2.4, 8.5, 0.002), asphalt2))
-    for x in (-1.1, 1.1):
-        for i in range(4):
-            o.append(box("dash", (0.12, 1.6, 0.01), (x, 1.5 + i * 3.0, 0.005), paint))
+    o.append(tex_quad("carriageway", 7.2, L, (0, L / 2, 0.0), (0.0005, 0.0005, 0.4995, 0.9995), '+Z'))
     for sx in (-1, 1):
-        o.append(box("edge", (0.12, L, 0.01), (sx * 3.45, L / 2, 0.005), yellow))
         o.append(box("kerb", (0.4, L, 0.3), (sx * 3.8, L / 2, 0.05), kerb))
         for i in range(6):
             o.append(box("kstripe", (0.41, 1.0, 0.31), (sx * 3.8, 1.0 + i * 2.0, 0.05), kerb_stripe))
         o.append(box("grass", (2.0, L, 0.22), (sx * 5.0, L / 2, 0.0), grass))
-        o.append(box("grass_band", (0.7, L, 0.225), (sx * 4.35, L / 2, 0.0), grass2))
+        o.append(tex_quad("grass_top", 2.0, L, (sx * 5.0, L / 2, 0.112), (0.501, 0.0005, 0.749, 0.9995), '+Z'))
         o.append(box("hedge", (0.55, L * 0.42, 0.55), (sx * 5.75, L * 0.25, 0.38), hedge))
         o.append(box("hedge2", (0.55, L * 0.42, 0.55), (sx * 5.75, L * 0.75, 0.38), hedge))
         o.append(box("bed", (0.9, 1.3, 0.12), (sx * 5.1, L * 0.5, 0.15), marigold if sx > 0 else rose))
         o.append(box("path", (1.2, L, 0.24), (sx * 6.6, L / 2, 0.0), path))
-    # wear: a manhole cover, a crack seam, a tar patch
-    o.append(cyl("manhole", 0.35, 0.012, (-1.9, 6.5, 0.006), mat("manhole", "#3a3c40"), verts=8))
-    o.append(box("crack", (0.05, 3.2, 0.008), (0.6, 9.0, 0.004), mat("crack", "#3b3d42"), rot=(0, 0, 18)))
-    o.append(box("tar", (1.1, 0.8, 0.006), (2.3, 4.6, 0.003), mat("tar", "#46494f")))
-    if zebra:   # zebra crossing flanked by stop lines
+        o.append(tex_quad("path_top", 1.2, L, (sx * 6.6, L / 2, 0.122), (0.751, 0.0005, 0.999, 0.97), '+Z'))
+    if variant == "zebra":
         for k in range(9):
-            o.append(box("zebra", (0.45, 2.6, 0.012), (-3.0 + k * 0.75, 6.0, 0.007), paint))
+            o.append(box("zebra", (0.45, 2.6, 0.012), (-3.0 + k * 0.75, 6.0, 0.007), white))
         for yy in (4.2, 7.8):
-            o.append(box("stop_line", (6.8, 0.25, 0.012), (0, yy, 0.007), paint))
-    register(o, "road_tile_zebra" if zebra else "road_tile", tex="asphalt", uv_scale=3.0)
+            o.append(box("stop_line", (6.8, 0.25, 0.012), (0, yy, 0.007), white))
+    if variant == "wires":
+        pole = mat("wpole", "#7a7f86"); cable = mat("cable", "#1c1c1e"); tbox = mat("transformer", "#5b6b5a")
+        green = mat("flag_green_lit", "#14a050", emissive="#0f7a3d", emissive_strength=0.6)
+        white_f = mat("flag_white_lit", "#ffffff", emissive="#ffffff", emissive_strength=0.8)
+        X = 7.0
+        for sx in (-1, 1):
+            o.append(cyl("pole", 0.13, 10.6, (sx * X, 4.0, 5.3), pole, verts=6, r2=0.09))
+            o.append(box("crossarm", (1.2, 0.1, 0.1), (sx * (X - 0.3), 4.0, 10.2), pole))
+        o.append(box("transformer", (0.7, 0.6, 1.0), (7.4, 4.0, 7.2), tbox))
+        o.append(box("meter_bank", (0.25, 1.2, 0.8), (-7.25, 4.0, 3.2), mat("meters", "#d8d8d0")))
+        n = 12
+        for wire, (dz, sag, dy) in enumerate(((10.2, 1.0, 3.9), (10.0, 0.85, 4.1), (9.7, 0.9, 4.0))):
+            pts = []
+            for i in range(n + 1):
+                t = i / n
+                pts.append((-X + 2 * X * t, dy + 0.15 * math.sin(t * 6 + wire), dz - sag * (1 - (2 * t - 1) ** 2)))
+            for i in range(n):
+                o.append(beam("cable", pts[i], pts[i + 1], 0.035, cable))
+            if wire == 1:   # bunting hangs off the middle cable
+                for i in range(1, n):
+                    (x0, y0, z0), (x1, y1, z1) = pts[i], pts[i + 1]
+                    xm, ym, zm = (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2
+                    if zm - 0.6 < 8.4:
+                        continue
+                    o.append(mesh_tri("pennant", [(xm - 0.3, ym, zm), (xm + 0.3, ym, zm), (xm, ym, zm - 0.6)], green if i % 2 else white_f))
+        # one bundle sags lower towards the poles: the tangle
+        for sx in (-1, 1):
+            o.append(beam("tangle", (sx * X, 4.0, 9.6), (sx * (X - 2.2), 4.2, 9.2), 0.06, cable))
+    name = {"plain": "road_tile", "zebra": "road_tile_zebra", "wires": "road_tile_wires"}[variant]
+    plain_uv(o, at=(0.88, 0.995))
+    register(o, name, tex="road", keep_uv=True)
+
+
+def mesh_tri(name, verts, material):
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], [(0, 1, 2), (2, 1, 0)])
+    me.update()
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(ob)
+    ob.data.uv_layers.new(name="UVMap")
+    ob.data.materials.append(material)
+    return ob
 
 
 def container(idx):
@@ -934,7 +970,7 @@ if __name__ == "__main__":
         road_tile, container_truck, army_jeep, dirt_ramp, police_barricade, road_closed_gantry, cones, teargas, tyre_stack, police_van, flag_pole,
     ):
         fn()
-    road_tile(zebra=True)
+    road_tile("zebra"); road_tile("wires")
     for i in range(4):
         wall_graffiti(i)
     for i in range(6):

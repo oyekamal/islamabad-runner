@@ -37,9 +37,15 @@ def register(objs, name, tex="atlas", uv_scale=2.0, ao=True, vgrad=None):
     return o
 
 
-def mesh_from(name, verts, faces, material, smooth=False):
+def mesh_from(name, verts, faces, material, smooth=False, both=False):
+    """both=True adds a reversed copy (own vertices) so thin shells render from either side."""
+    verts = [tuple(v) for v in verts]
+    if both:
+        nv = len(verts)
+        faces = list(faces) + [tuple(nv + i for i in reversed(f)) for f in faces]
+        verts = verts + verts
     me = bpy.data.meshes.new(name)
-    me.from_pydata([tuple(v) for v in verts], [], faces)
+    me.from_pydata(verts, [], faces)
     me.update()
     o = bpy.data.objects.new(name, me)
     bpy.context.collection.objects.link(o)
@@ -51,69 +57,89 @@ def mesh_from(name, verts, faces, material, smooth=False):
 
 
 # ============================================================================ landmarks
+def _ribbed_tri(name, a, b, apex, n, m1, m2, inset=0.0):
+    """Triangle a-b-apex split into n vertical strips alternating two materials: the ribbed faces of the
+    Faisal Mosque hall. inset pulls the middle of the base edge towards the apex (folded face)."""
+    a = Vector(a); b = Vector(b); apex = Vector(apex)
+    verts, faces = [], []
+    for i in range(n + 1):
+        t = i / n
+        p = a.lerp(b, t)
+        fold = inset * math.sin(t * math.pi)
+        p = p.lerp(apex, fold)
+        verts.append(tuple(p))
+    verts.append(tuple(apex))
+    ai = n + 1
+    for i in range(n):
+        faces.append((i, i + 1, ai))
+    o = mesh_from(name, verts, faces, m1, both=True)   # visible from either side under FrontSide Lambert
+    o.data.materials.append(m2)
+    for p in o.data.polygons:
+        p.material_index = (p.index % n) % 2
+    return o
+
+
 def _faisal(o, S, white, shade, glass, gold, base_m):
-    """Faisal Mosque at scale S (S=1 -> tent ~14 m tall, minarets ~27 m). Folded 8-point tent
-    (ridges at the corners, valleys mid-face), glass band, 4 pencil minarets with balconies."""
+    """Faisal Mosque (S=1 -> hall apex ~22 m, minarets ~40 m). The hall is a steep tent: four big
+    triangular faces folded inwards along their middles, with vertical ribs, a short ridge on top;
+    four THICK square pencil minarets with long cone tips standing well clear of the hall."""
     W = 16.0 * S
     cy = W / 2 + 1.0 * S
-    o.append(box("court", (W * 2.0, W * 1.7, 0.6 * S), (0, cy, 0.3 * S), base_m))
-    o.append(box("plinth", (W * 1.1, W * 1.1, 1.4 * S), (0, cy, 0.7 * S + 0.3 * S), shade))
+    o.append(box("court", (W * 2.3, W * 1.9, 0.5 * S), (0, cy, 0.25 * S), base_m))
+    o.append(box("plinth", (W * 1.15, W * 1.15, 1.2 * S), (0, cy, 0.5 * S + 0.6 * S), shade))
     zb = 1.7 * S
-    o.append(box("glass", (W * 0.86, W * 0.86, 2.0 * S), (0, cy, zb + 1.0 * S), glass))
-    zt = zb + 2.0 * S
-    H = 17.0 * S
-    ring = []
-    for k in range(8):
-        a = math.radians(45 + k * 45)
-        r = W * 0.70 if k % 2 == 0 else W * 0.52      # corners out, mid-faces folded in
-        ring.append((math.cos(a) * r, cy + math.sin(a) * r, zt + (0.0 if k % 2 == 0 else 3.6 * S)))
-    apex = (0, cy, zt + H)
-    verts = ring + [apex]
-    faces = [(k, (k + 1) % 8, 8) for k in range(8)]
-    tent = mesh_from("tent", verts, faces, white)
-    # lighter / darker facet pairs so the folds read from far away
-    tent.data.materials.append(shade)
-    for p in tent.data.polygons:
-        p.material_index = 0 if p.index % 2 == 0 else 1
-    o.append(tent)
-    o.append(cyl("finial", 0.12 * S, 2.2 * S, (0, cy, zt + H + 1.0 * S), gold, verts=6))
-    o.append(torus("crescent", 0.55 * S, 0.11 * S, (0, cy, zt + H + 2.4 * S), gold, rot=(90, 0, 0), seg=12, ring=4))
-    MH = 33.0 * S
+    o.append(box("glass", (W * 0.9, W * 0.9, 2.6 * S), (0, cy, zb + 1.3 * S), glass))
+    o.append(box("gallery", (W * 1.2, 2.5 * S, 3.2 * S), (0, cy - W * 0.62, zb + 1.6 * S), white))   # front portico
+    zt = zb + 2.6 * S
+    H = 19.0 * S
+    R = W * 0.62
+    ridge = 1.6 * S
+    corners = [(-R, cy - R, zt), (R, cy - R, zt), (R, cy + R, zt), (-R, cy + R, zt)]
+    apex_f = (0, cy - ridge, zt + H); apex_b = (0, cy + ridge, zt + H)
+    o.append(_ribbed_tri("hall_f", corners[0], corners[1], apex_f, 10, white, shade, inset=0.22))
+    o.append(_ribbed_tri("hall_r", corners[1], corners[2], apex_b, 10, shade, white, inset=0.22))
+    o.append(_ribbed_tri("hall_b", corners[2], corners[3], apex_b, 10, white, shade, inset=0.22))
+    o.append(_ribbed_tri("hall_l", corners[3], corners[0], apex_f, 10, shade, white, inset=0.22))
+    o.append(mesh_from("hall_r2", [corners[1], apex_b, apex_f], [(0, 1, 2)], white, both=True))   # ridge fills
+    o.append(mesh_from("hall_l2", [corners[3], apex_f, apex_b], [(0, 1, 2)], shade, both=True))
+    o.append(cyl("finial", 0.15 * S, 2.6 * S, (0, cy, zt + H + 1.2 * S), gold, verts=6))
+    o.append(torus("crescent", 0.6 * S, 0.12 * S, (0, cy, zt + H + 2.9 * S), gold, rot=(90, 0, 0), seg=12, ring=4))
+    MH = 34.0 * S
     for sx in (-1, 1):
         for sy in (-1, 1):
-            x = sx * W * 0.78; y = cy + sy * W * 0.78
-            o.append(cyl("minaret", 0.62 * S, MH, (x, y, MH / 2), white, verts=8, r2=0.42 * S))
-            for zz in (0.55, 0.82):
-                o.append(cyl("balcony", 0.78 * S, 0.5 * S, (x, y, MH * zz), shade, verts=8))
-            o.append(cone("tip", 0.44 * S, 0.0, 4.5 * S, (x, y, MH + 2.25 * S), white, verts=8))
+            x = sx * W * 0.95; y = cy + sy * W * 0.95
+            o.append(cyl("minaret", 1.05 * S, MH, (x, y, MH / 2), white, verts=4, r2=0.82 * S, smooth=False))
+            o.append(cyl("minaret_band", 1.12 * S, 0.6 * S, (x, y, MH * 0.62), shade, verts=4, smooth=False))
+            o.append(cone("tip", 0.84 * S, 0.0, 9.0 * S, (x, y, MH + 4.5 * S), white, verts=4, smooth=False))
 
 
 def faisal_mosque():
-    white = mat("fm_white", "#f6f4ee"); shade = mat("fm_shade", "#c9ccd2"); glass = mat("fm_glass", "#33506b")
+    white = mat("fm_white", "#f8f6f0"); shade = mat("fm_shade", "#c9cdd6"); glass = mat("fm_glass", "#33506b")
     gold = mat("fm_gold", "#e8b923"); base_m = mat("fm_base", "#d8d0bf")
     o = []
-    _faisal(o, 1.8, white, shade, glass, gold, base_m)
+    _faisal(o, 1.6, white, shade, glass, gold, base_m)
     register(o, "faisal_mosque", ao=False)
 
 
 def landmark_faisal():
     """Trackside Faisal Mosque (one per lap in Faisal Avenue)."""
-    white = mat("lf_white", "#f6f4ee"); shade = mat("lf_shade", "#cdd0d6"); glass = mat("lf_glass", "#33506b")
+    white = mat("lf_white", "#f8f6f0"); shade = mat("lf_shade", "#c6cad4"); glass = mat("lf_glass", "#33506b")
     gold = mat("lf_gold", "#e8b923"); base_m = mat("lf_base", "#d8d0bf")
     o = []
     _faisal(o, 1.0, white, shade, glass, gold, base_m)
     register(o, "landmark_faisal", ao=False)
 
 
-def _petal(name, ang, r0, r1, H, half0, material, inner, thick=0.35, segs=7, cols=5, cy=0.0, z0=0.0):
-    """One curved Pakistan Monument petal: a shell cut from a flaring vase surface, pointed at the top."""
+def _leaf_petal(name, ang, r0, r1, H, half0, outer, inner, thick, cy=0.0, z0=0.0, segs=8, cols=5, lean=1.4):
+    """One Pakistan Monument petal: a thin curved leaf that rises and splays strongly OUTWARD
+    (r grows faster than height), pointed at the tip. Outer face dark granite, inner face light."""
     verts, faces = [], []
     for side in (0, 1):
         for i in range(segs + 1):
             t = i / segs
-            r = r0 + (r1 - r0) * (t ** 2.0) - side * thick
-            z = z0 + H * t
-            half = half0 * (1 - 0.75 * t ** 3.0)
+            r = r0 + (r1 - r0) * (t ** lean) - side * thick * (1 - 0.7 * t)
+            z = z0 + H * math.sin(t * math.pi / 2) ** 0.85
+            half = half0 * math.sin(math.pi * (0.15 + 0.85 * t)) ** 0.7 * (1 - t ** 4) + 0.004
             for j in range(cols + 1):
                 a = ang + (-half + 2 * half * j / cols)
                 verts.append((math.cos(a) * r, cy + math.sin(a) * r, z))
@@ -122,12 +148,12 @@ def _petal(name, ang, r0, r1, H, half0, material, inner, thick=0.35, segs=7, col
     for i in range(segs):
         for j in range(cols):
             a = i * n + j
-            faces.append((a, a + 1, a + n + 1, a + n))                          # outer
-            faces.append((off + a, off + a + n, off + a + n + 1, off + a + 1))  # inner
-    for i in range(segs):   # side rims
+            faces.append((a, a + 1, a + n + 1, a + n))
+            faces.append((off + a, off + a + n, off + a + n + 1, off + a + 1))
+    for i in range(segs):
         faces.append((i * n, (i + 1) * n, off + (i + 1) * n, off + i * n))
         faces.append((i * n + cols, off + i * n + cols, off + (i + 1) * n + cols, (i + 1) * n + cols))
-    p = mesh_from(name, verts, faces, material, smooth=True)
+    p = mesh_from(name, verts, faces, outer, smooth=True)
     p.data.materials.append(inner)
     half_faces = segs * cols
     for poly in p.data.polygons:
@@ -137,86 +163,133 @@ def _petal(name, ang, r0, r1, H, half0, material, inner, thick=0.35, segs=7, col
 
 
 def _monument(o, S, granite, inner, grey, steel):
-    cy = 6.5 * S
-    o.append(cyl("plinth", 7.5 * S, 0.8 * S, (0, cy, 0.4 * S), grey, verts=20))
-    o.append(cyl("step", 6.2 * S, 0.5 * S, (0, cy, 1.05 * S), mat("pm_step", "#a9a39a"), verts=20))
-    z0 = 1.3 * S
-    for k, a in enumerate((0, 90, 180, 270)):          # 4 big petals = the provinces
-        o.append(_petal(f"petal_{k}", math.radians(a + 45), 4.2 * S, 7.6 * S, 10.5 * S, math.radians(40), granite, inner, thick=0.32 * S, cy=cy, z0=z0))
-    for k, a in enumerate((0, 120, 240)):              # 3 small inner petals = the territories
-        o.append(_petal(f"spetal_{k}", math.radians(a + 15), 2.2 * S, 3.8 * S, 6.2 * S, math.radians(52), granite, inner, thick=0.25 * S, segs=5, cols=4, cy=cy, z0=z0))
-    o.append(cyl("star_col", 0.35 * S, 3.0 * S, (0, cy, z0 + 1.5 * S), steel, verts=8))
+    """Pakistan Monument: four big petals (provinces) + three small (territories) opening outward like a
+    blooming flower -- about twice as wide as it is tall -- on a round granite platform."""
+    cy = 9.0 * S
+    o.append(cyl("plinth", 11.0 * S, 0.8 * S, (0, cy, 0.4 * S), grey, verts=20))
+    o.append(cyl("step", 9.0 * S, 0.4 * S, (0, cy, 1.0 * S), mat("pm_step", "#b8b2a6"), verts=20))
+    z0 = 1.2 * S
+    # two big petals open sideways (left/right of the road view), two front/back
+    for k, a in enumerate((0, 90, 180, 270)):
+        o.append(_leaf_petal(f"petal_{k}", math.radians(a + 45), 1.6 * S, 10.0 * S, 10.5 * S, math.radians(38), granite, inner,
+                             0.35 * S, cy=cy, z0=z0, lean=1.5))
+    for k, a in enumerate((0, 120, 240)):
+        o.append(_leaf_petal(f"spetal_{k}", math.radians(a + 15), 0.9 * S, 4.6 * S, 6.4 * S, math.radians(40), granite, inner,
+                             0.25 * S, cy=cy, z0=z0, segs=6, cols=4, lean=1.3))
+    o.append(cone("star_col", 0.5 * S, 0.05 * S, 4.0 * S, (0, cy, z0 + 2.0 * S), steel, verts=5))
 
 
 def pakistan_monument():
     o = []
-    _monument(o, 1.6, mat("pm_granite", "#c1714a"), mat("pm_inner", "#e3a77c"), mat("pm_grey", "#8a8f94"), mat("pm_steel", "#d9dde2"))
+    _monument(o, 1.4, mat("pm_granite", "#a8603f"), mat("pm_inner", "#f1c9a0"), mat("pm_grey", "#8a8f94"), mat("pm_steel", "#e3e6ea"))
     register(o, "pakistan_monument", ao=False)
 
 
 def landmark_monument():
     o = []
-    _monument(o, 1.0, mat("lm_granite", "#c1714a"), mat("lm_inner", "#e8ae84"), mat("lm_grey", "#8a8f94"), mat("lm_steel", "#d9dde2"))
+    _monument(o, 1.0, mat("lm_granite", "#a8603f"), mat("lm_inner", "#f3cda6"), mat("lm_grey", "#8a8f94"), mat("lm_steel", "#e3e6ea"))
     register(o, "landmark_monument", ao=False)
 
 
 def centaurus():
-    """The Centaurus: three rounded towers in stone + glass bands on an arched mall base."""
-    glass = mat("ct_glass", "#3e6c8c"); stone = mat("ct_stone", "#e4dccb"); mall = mat("ct_mall", "#cfd5dc")
-    roof = mat("ct_roof", "#9aa6b2")
-    o = [box("mall", (44, 22, 9), (0, 11, 4.5), mall)]
-    for k in range(5):   # arched mall roof (barrel vaults)
-        a = cyl("vault", 4.2, 22, (-17.6 + k * 8.8, 11, 9), roof, rot=(90, 0, 0), verts=10)
-        o.append(a)
-    for i, x in enumerate((-14, 0, 14)):
-        h = 52 if i == 1 else 46
+    """The Centaurus: three cylindrical towers (glass + pale stone bands) rising from a mall whose roof
+    rolls in a long wave. Front (-Y) faces the road."""
+    glass = mat("ct_glass", "#7fa9c4"); stone = mat("ct_stone", "#e4dccb"); mall = mat("ct_mall", "#d9dee4")
+    roof = mat("ct_roof", "#b9c4ce"); dark = mat("ct_dark", "#36485a")
+    o = [box("mall", (52, 24, 8), (0, 12, 4), mall),
+         box("mall_glass", (50, 0.2, 4.5), (0, -0.05, 3.2), dark)]
+    # wave roof: a strip of quads following a sine across the width
+    N = 26
+    verts, faces = [], []
+    for i in range(N + 1):
+        x = -27 + 54 * i / N
+        z = 8.0 + 3.2 * (0.5 + 0.5 * math.sin(i / N * math.pi * 3 - 0.6))
+        verts += [(x, -1.5, z), (x, 25.5, z)]
+    for i in range(N):
+        a = i * 2
+        faces.append((a, a + 2, a + 3, a + 1))
+    o.append(mesh_from("wave_roof", verts, faces, roof, both=True))
+    fv = [(-27 + 54 * i / N, -1.5, 8.0) for i in range(N + 1)] + [v for i, v in enumerate(verts) if i % 2 == 0]
+    ff = []
+    for i in range(N):
+        ff.append((i, i + 1, N + 2 + i, N + 1 + i))
+    o.append(mesh_from("wave_front", fv, ff, mat("ct_roof_front", "#e8edf2"), both=True))
+    for i, x in enumerate((-15, 0, 15)):
+        h = 56 if i == 1 else 50
         bands = 9
         for b in range(bands):
-            z = 9 + b * h / bands
-            o.append(cyl("tower_glass", 4.6, h / bands * 0.72, (x, 11, z + h / bands * 0.36), glass, verts=12))
-            o.append(cyl("tower_band", 4.75, h / bands * 0.28, (x, 11, z + h / bands * 0.86), stone, verts=12))
-        o.append(cyl("crown", 4.9, 2.4, (x, 11, 9 + h + 1.2), stone, verts=12))
-        o.append(cyl("helipad", 3.2, 0.4, (x, 11, 9 + h + 2.6), roof, verts=12))
+            z = 11 + b * h / bands
+            o.append(cyl("tower_glass", 5.0, h / bands * 0.84, (x, 12, z + h / bands * 0.42), glass, verts=16))
+            o.append(cyl("tower_band", 5.15, h / bands * 0.16, (x, 12, z + h / bands * 0.92), stone, verts=16))
+        o.append(cyl("tower_foot", 5.2, 3.0, (x, 12, 9.5), stone, verts=16))
+        o.append(cyl("crown", 5.4, 2.6, (x, 12, 11 + h + 1.3), stone, verts=16))
     register(o, "centaurus", ao=False)
 
 
 def margalla_hills():
-    """Three layered Margalla ridgelines (~260 m wide): front ridge dark CDA-forest green, back ridges
-    hazier blue-green, jagged faceted crests, plus the Pir Sohawa TV mast. Far skyline prop."""
-    rng = random.Random(3)
-    layers = [   # (y offset, base height, amplitude, colour_low, colour_high, roughness)
-        (60, 44, 9, "#6a8b93", "#93aeb2", 0.6),
-        (30, 34, 10, "#46714f", "#729872", 0.9),
-        (0, 21, 8, "#2f5a33", "#5a864a", 1.2),
+    """Margalla Hills (~270 m wide skyline prop): low, ROUNDED, densely forested ridges -- dark forest
+    green in front, softer blue-green behind -- with the Pir Sohawa mast and Daman-e-Koh viewpoint."""
+    rng = random.Random(5)
+    layers = [   # (y offset, base height, amplitude, colour_low, colour_high)
+        (70, 36, 7, "#5f8a6c", "#7fa487"),
+        (36, 28, 7, "#3f6e42", "#5c8b52"),
+        (0, 17, 5, "#2e5c2f", "#4c7d3c"),
     ]
     o = []
-    for li, (y, h0, amp, c_lo, c_hi, rough) in enumerate(layers):
+    for li, (y, h0, amp, c_lo, c_hi) in enumerate(layers):
         lo = mat(f"hill_lo_{li}", c_lo); hi = mat(f"hill_hi_{li}", c_hi)
-        N = 46
+        N = 54
         ph = rng.uniform(0, 6)
         verts, faces = [], []
         for i in range(N + 1):
-            x = -135 + 270 * i / N
-            crest = h0 + amp * (0.6 * math.sin(i * 0.17 + ph) + 0.3 * math.sin(i * 0.53 + ph * 2) + 0.2 * math.sin(i * 1.7)) \
-                + rng.uniform(-2, 2) * rough
-            crest *= 1.0 - 0.55 * (abs(x) / 135) ** 3          # taper at the ends
-            yy = y + rng.uniform(-3, 3)
-            verts += [(x, yy + 14, 0), (x, yy + 6, crest * 0.55), (x + rng.uniform(-1.5, 1.5), yy, max(4, crest))]
+            x = -140 + 280 * i / N
+            crest = h0 + amp * (0.7 * math.sin(i * 0.12 + ph) + 0.3 * math.sin(i * 0.31 + ph * 2))
+            crest *= 1.0 - 0.6 * (abs(x) / 140) ** 4
+            # rows: foot, lower slope, shoulder, crest -- a rounded (convex) profile, no crags
+            verts += [(x, y + 18, 0), (x, y + 9, crest * 0.62), (x, y + 3, crest * 0.92), (x, y, crest)]
         for i in range(N):
-            a = i * 3; b = (i + 1) * 3
-            faces.append((a, b, b + 1, a + 1))
-            faces.append((a + 1, b + 1, b + 2, a + 2))
-        m = mesh_from(f"ridge_{li}", verts, faces, lo)
+            a = i * 4; b = (i + 1) * 4
+            for r in range(3):
+                faces.append((a + r, b + r, b + r + 1, a + r + 1))
+        m = mesh_from(f"ridge_{li}", verts, faces, lo, smooth=True)
         m.data.materials.append(hi)
         for p in m.data.polygons:
-            p.material_index = p.index % 2      # upper faces lighter: sunlit slopes under the crest
+            p.material_index = 1 if p.index % 3 == 2 else 0
         o.append(m)
-    # Pir Sohawa TV mast + the Daman-e-Koh viewpoint on the front ridge
+        # tree-crown bumps along the front crest (dense forest silhouette), merged in the same mesh
+        if li == 2:
+            fm = mat("forest_bump", "#355f30")
+            for k in range(22):
+                x = -120 + k * 11 + rng.uniform(-3, 3)
+                i = (x + 140) / 280 * N
+                crest = h0 + amp * (0.7 * math.sin(i * 0.12 + ph) + 0.3 * math.sin(i * 0.31 + ph * 2))
+                crest *= 1.0 - 0.6 * (abs(x) / 140) ** 4
+                o.append(blob("crown", rng.uniform(3, 5), (x, y + 1.5, crest - 1.0), fm, seed=200 + k, subdiv=1, scale=(1.4, 1.0, 0.7)))
     steel = mat("mast", "#e8e8e8"); red = mat("mast_red", "#d6202b")
-    o.append(cyl("mast", 0.6, 16, (38, 2, 40), steel, verts=4, r2=0.15))
-    o.append(box("mast_band", (1.0, 1.0, 1.0), (38, 2, 44), red))
-    o.append(box("damanekoh", (8, 4, 2.2), (-30, -1, 22), mat("dk_white", "#f2efe6")))
-    register(o, "margalla_hills", ao=False)
+    o.append(cyl("mast", 0.6, 14, (38, 38, 37), steel, verts=4, r2=0.15))
+    o.append(box("mast_band", (1.0, 1.0, 1.0), (38, 38, 41), red))
+    o.append(box("damanekoh", (8, 4, 2.2), (-30, 1, 17), mat("dk_white", "#f2efe6")))
+    register(o, "margalla_hills", tex="foliage", uv_scale=10.0, ao=False)
+
+
+def landmark_supreme_court():
+    """Supreme Court of Pakistan: white marble block, deep vertical fins, a raised central bay with a
+    flat projecting canopy, wide steps; lawns in front. Front (-Y) faces the road. ~40 x 16 m."""
+    white = mat("sc_white", "#f4f1e8"); trim = mat("sc_trim", "#d8d2c2"); lawn = mat("sc_lawn", "#5f9c45")
+    o = [box("lawn", (44, 14, 0.15), (0, -7, 0.07), lawn),
+         box("steps", (16, 3, 0.8), (0, -1.5, 0.4), trim),
+         box("wing", (40, 14, 10), (0, 7, 5), white),
+         box("centre", (16, 15, 15), (0, 7.5, 7.5), white),
+         box("canopy", (18, 4, 0.6), (0, -1.2, 13.2), white),
+         box("roof", (41, 15, 0.6), (0, 7, 10.3), trim)]
+    o.append(atlas_quad("wing_l", 12, 9, (-14, -0.02, 4.8), "fac_court", '-Y', (1, 3)))
+    o.append(atlas_quad("wing_r", 12, 9, (14, -0.02, 4.8), "fac_court", '-Y', (1, 3)))
+    o.append(atlas_quad("centre_f", 14, 12, (0, -0.52, 6.5), "fac_court", '-Y', (1, 4)))
+    for k in range(6):
+        o.append(box("col", (0.8, 0.8, 12.6), (-6.5 + k * 2.6, -2.8, 6.6), white))
+    o.append(cyl("flagpole", 0.1, 6, (0, 7, 18), trim, verts=6))
+    o.append(box("flag", (1.6, 0.05, 1.0), (0.85, 7, 20.4), mat("sc_flag", "#0f7a3d")))
+    register(o, "landmark_supreme_court")
 
 
 # ============================================================================ buildings
@@ -353,20 +426,6 @@ def buildings():
 
 
 # ============================================================================ trees
-def tree():
-    """Broadleaf avenue tree (Islamabad's sukh-chain / amaltas mix): faceted crown, warm trunk."""
-    trunk = mat("trunk", "#6b4a2b")
-    leaf1 = mat("leaf1", "#3f9b3f"); leaf2 = mat("leaf2", "#2f7d34"); leaf3 = mat("leaf3", "#6cc04f")
-    o = [cyl("trunk", 0.24, 2.4, (0, 0, 1.2), trunk, verts=6, r2=0.16),
-         beam("branch_l", (0, 0, 2.0), (0.7, 0.2, 3.0), 0.10, trunk),
-         beam("branch_r", (0, 0, 2.2), (-0.6, -0.3, 3.1), 0.09, trunk),
-         blob("l1", 1.5, (0, 0, 3.3), leaf1, seed=1, subdiv=1),
-         blob("l2", 1.1, (0.85, 0.3, 3.9), leaf2, seed=2, subdiv=1),
-         blob("l3", 1.0, (-0.75, -0.4, 3.8), leaf2, seed=3, subdiv=1),
-         blob("l4", 0.8, (0.1, 0.6, 4.5), leaf3, seed=4, subdiv=1)]
-    register(o, "tree", tex="foliage", uv_scale=1.6)
-
-
 def pine():
     """Chir pine (Pinus roxburghii) -- THE Margalla / Islamabad tree: tall bare reddish trunk with a
     slight lean, a couple of dead lower stubs, and dark blue-green needle clumps in flat tiers up top."""
@@ -602,9 +661,228 @@ def landmark_metro_bridge():
     register(o, "landmark_metro_bridge")
 
 
+# ============================================================================ broadleaf trees + frontages
+def _canopy_tree(o, base, kind, seed):
+    """Broadleaf street tree with a real clumped canopy, appended to o at base=(x, y). kind:
+    amaltas (golden-shower: green + hanging yellow racemes), jacaranda (lilac), kachnar (pink-white),
+    green (plain sukh-chain)."""
+    rng = random.Random(seed)
+    bx, by = base
+    trunk = mat("bl_trunk", "#6e4a30")
+    pal = {"amaltas": ("#3f8a3a", "#5aa646", "#ffd21f"), "jacaranda": ("#7c6bd6", "#9a86ea", "#5f9a46"),
+           "kachnar": ("#e9a6c8", "#f4c9dc", "#5f9a46"), "green": ("#3a8a3c", "#5bb04c", "#2f7034")}[kind]
+    c_dark, c_light, c_acc = (mat(f"cn_{kind}_{i}", c) for i, c in enumerate(pal))
+    h = rng.uniform(3.6, 4.4)
+    o.append(beam("trunk", (bx, by, 0), (bx + 0.2, by, h), 0.28, trunk))
+    for k in range(3):
+        a = k * 2.1 + rng.uniform(-0.3, 0.3)
+        o.append(beam("limb", (bx + 0.1, by, h * 0.75), (bx + math.cos(a) * 1.3, by + math.sin(a) * 1.3, h + 0.6), 0.12, trunk))
+    clumps = []
+    for k in range(7):
+        a = k * 2 * math.pi / 7 + rng.uniform(-0.3, 0.3)
+        r = rng.uniform(0.9, 1.6)
+        clumps.append(((bx + math.cos(a) * r, by + math.sin(a) * r, h + rng.uniform(0.3, 1.1)), rng.uniform(0.95, 1.25)))
+    clumps.append(((bx + 0.1, by, h + 1.6), 1.3))
+    for k, (c, r) in enumerate(clumps):
+        m = c_light if c[2] > h + 0.9 else c_dark
+        if kind in ("jacaranda", "kachnar") and k % 3 == 2:
+            m = c_acc        # a few green clumps through the flowers
+        o.append(blob("clump", r, c, m, seed=seed * 10 + k, subdiv=1, jitter=0.22, scale=(1.15, 1.15, 0.78)))
+    if kind == "amaltas":   # hanging golden racemes under the canopy
+        for k in range(9):
+            a = rng.uniform(0, 6.28); r = rng.uniform(0.6, 1.8)
+            c = (bx + math.cos(a) * r, by + math.sin(a) * r, h + rng.uniform(-0.3, 0.3))
+            o.append(blob("raceme", 0.28, c, c_acc, seed=seed * 7 + k, subdiv=0, jitter=0.1, scale=(0.6, 0.6, 1.6)))
+
+
+def tree():
+    o = []
+    _canopy_tree(o, (0, 0), "green", 3)
+    register(o, "tree", tex="foliage", uv_scale=1.4)
+
+
+def tree_amaltas():
+    o = []
+    _canopy_tree(o, (0, 0), "amaltas", 5)
+    register(o, "tree_amaltas", tex="foliage", uv_scale=1.4)
+
+
+def tree_jacaranda():
+    o = []
+    _canopy_tree(o, (0, 0), "jacaranda", 7)
+    register(o, "tree_jacaranda", tex="foliage", uv_scale=1.4)
+
+
+def _pine_parts(o, base):
+    bx, by = base
+    trunk = mat("pine_trunk", "#8a5236")
+    d1 = mat("pine_dark", "#24502f"); d2 = mat("pine_mid", "#2f6438"); d3 = mat("pine_light", "#4d8a46")
+    o.append(beam("trunk", (bx, by, 0), (bx + 0.4, by + 0.1, 8.0), 0.3, trunk))
+    o.append(beam("limb_a", (bx + 0.28, by + 0.07, 5.6), (bx + 1.5, by + 0.4, 6.3), 0.12, trunk))
+    for k, (c, r, m) in enumerate((((1.6, 0.4, 6.4), 1.1, d1), ((-1.0, -0.3, 7.0), 1.05, d1), ((0.4, 0.1, 7.9), 1.4, d2), ((0.2, -0.2, 8.9), 0.9, d3))):
+        o.append(blob("pclump", r, (bx + c[0], by + c[1], c[2]), m, seed=60 + k, jitter=0.3, subdiv=1, scale=(1.45, 1.3, 0.5)))
+
+
+# Frontages: one 12 m slice of street (building + its kerbside clutter) per tile per side, so the
+# corridor is continuous and costs ONE draw call per side per tile. Local frame: X along the road
+# (-6..6), front faces -Y, origin on the outer edge of the footpath (Track: x = +-7.2). Local y < 0 is
+# the green belt (trees sit at y = -2.0 -> x ~ 5.2); the arcade/shopfront line is at y = 0..2.2.
+FW = 11.8
+
+
+def _frontage_common(o, rng, h):
+    o.append(box("plinth", (12.0, 2.4, 0.16), (0, 1.0, 0.08), mat("fr_plinth", "#cbbd9f")))
+    _roof_clutter(o, FW, 9.0, h, rng)
+
+
+def _blade_sign(o, x, z, idx, y0):
+    """A signboard sticking out perpendicular to the facade -- readable as you approach."""
+    yc = y0 - 0.85
+    o.append(box("blade_arm", (0.08, 1.6, 0.08), (x, y0 - 0.8, z + 0.6), mat("sign_frame", "#2b2b2b")))
+    o.append(box("blade_back", (0.12, 1.3, 0.75), (x, yc, z), mat("sign_frame", "#2b2b2b")))
+    o.append(atlas_quad("blade_a", 1.2, 0.68, (x + 0.07, yc, z), f"shop_{idx % 8}", '+X'))
+    o.append(atlas_quad("blade_b", 1.2, 0.68, (x - 0.07, yc, z), f"shop_{(idx + 3) % 8}", '-X'))
+
+
+def frontage_bluearea(idx, floors, region, wall_hex, trim_hex, tree_kind=None):
+    """Blue Area plaza: arcaded ground floor (piers + dark corridor + shop signs), office floors above,
+    a rooftop signboard, a projecting blade sign, and optionally a street tree on the green belt."""
+    rng = random.Random(300 + idx)
+    fh = 3.3
+    h = floors * fh
+    wall = mat(f"frb_wall_{idx}", wall_hex); trim = mat(f"frb_trim_{idx}", trim_hex)
+    y0 = 2.2
+    o = [box("body", (FW, 9.0, h), (0, y0 + 4.5, h / 2), wall),
+         box("parapet", (FW + 0.3, 9.3, 0.6), (0, y0 + 4.5, h + 0.3), trim),
+         box("arcade_slab", (12.0, 2.3, 0.4), (0, 1.05, fh - 0.2), trim)]
+    o.append(atlas_quad("arcade", FW, fh, (0, y0 - 0.016, fh / 2), "fac_arcade", '-Y', (1, 1)))
+    for k in range(5):
+        o.append(box("pier", (0.45, 0.45, fh - 0.4), (-5.6 + k * 2.8, 0.25, (fh - 0.4) / 2), mat("pier", "#f1ece0")))
+    o.append(box("sign_back", (FW, 0.14, 1.0), (0, -0.1, fh + 0.45), mat("sign_frame", "#2b2b2b")))
+    o.append(atlas_quad("sign_l", FW / 2 - 0.2, 0.9, (-FW / 4, -0.18, fh + 0.45), f"shop_{idx % 8}", '-Y'))
+    o.append(atlas_quad("sign_r", FW / 2 - 0.2, 0.9, (FW / 4, -0.18, fh + 0.45), f"shop_{(idx + 5) % 8}", '-Y'))
+    o.append(atlas_quad("upper", FW, h - fh, (0, y0 - 0.016, fh + (h - fh) / 2), region, '-Y', (1, floors - 1)))
+    for sx, face in ((-1, '-X'), (1, '+X')):
+        o.append(atlas_quad("side", 9.0, h - fh, (sx * (FW / 2 + 0.015), y0 + 4.5, fh + (h - fh) / 2), region, face, (1, floors - 1)))
+    for f in range(2, floors):
+        if f % 2 == 0:
+            o.append(box("sunshade", (FW, 0.6, 0.12), (0, y0 - 0.3, f * fh + 0.1), trim))
+    o.append(box("roof_sign_back", (7.0, 0.2, 1.6), (0, y0 + 0.4, h + 1.4), mat("sign_frame", "#2b2b2b")))
+    o.append(atlas_quad("roof_sign", 6.8, 1.5, (0, y0 + 0.28, h + 1.4), f"shop_{(idx + 2) % 8}", '-Y'))
+    for x in (-2.4, 2.4):
+        o.append(box("roof_sign_leg", (0.15, 0.15, 1.2), (x, y0 + 0.5, h + 0.4), mat("sign_frame", "#2b2b2b")))
+    _blade_sign(o, 5.4 if idx % 2 else -5.4, fh + 2.2, idx + 1, y0)
+    if tree_kind == "pine":
+        _pine_parts(o, (rng.uniform(-3, 3), -2.0))
+    elif tree_kind:
+        _canopy_tree(o, (rng.uniform(-3, 3), -2.0), tree_kind, 400 + idx)
+    _frontage_common(o, rng, h)
+    register(o, f"fr_bluearea_{idx}", vgrad=(0.75, h))
+
+
+def frontage_market(idx, floors, region, wall_hex, trim_hex, awn_hex, tree_kind=None, containers=False):
+    """Jinnah Super / G-9 / Karachi Company market strip: rolling-shutter shops, striped awnings, stacked
+    signboards, balconies with laundry, blade signs. containers=True puts the lockdown container stack
+    in front of it (Srinagar Chokepoint), replacing the old separate wall + container props."""
+    rng = random.Random(500 + idx)
+    fh = 3.2
+    h = floors * fh
+    wall = mat(f"frm_wall_{idx}", wall_hex); trim = mat(f"frm_trim_{idx}", trim_hex)
+    y0 = 1.2
+    o = [box("body", (FW, 9.0, h), (0, y0 + 4.5, h / 2), wall),
+         box("parapet", (FW + 0.3, 9.3, 0.5), (0, y0 + 4.5, h + 0.25), trim)]
+    o.append(atlas_quad("shops", FW, fh * 0.8, (0, y0 - 0.016, fh * 0.4), "fac_shopfront", '-Y', (1, 1)))
+    o.append(atlas_quad("upper", FW, h - fh, (0, y0 - 0.016, fh + (h - fh) / 2), region, '-Y', (1, floors - 1)))
+    for sx, face in ((-1, '-X'), (1, '+X')):
+        o.append(atlas_quad("side", 9.0, h - fh, (sx * (FW / 2 + 0.015), y0 + 4.5, fh + (h - fh) / 2), region, face, (1, floors - 1)))
+    # two rows of signboards: the bazaar look
+    for row, z in enumerate((fh * 0.9, fh * 1.35)):
+        for k in range(2):
+            x = -FW / 4 + k * FW / 2 + (0.4 if row else 0)
+            w = FW / 2 - (0.3 if row == 0 else 1.6)
+            o.append(box("sb_back", (w + 0.1, 0.12, 0.95 if row == 0 else 0.8), (x, y0 - 0.1, z), mat("sign_frame", "#2b2b2b")))
+            o.append(atlas_quad("sb", w, 0.85 if row == 0 else 0.7, (x, y0 - 0.17, z), f"shop_{(idx * 3 + row * 2 + k) % 8}", '-Y'))
+    awn_a = mat(f"frm_awn_{idx}", awn_hex); awn_b = mat("awn_white", "#f7f7f7")
+    for k in range(6):
+        o.append(box("awning", (FW / 6 - 0.08, 1.4, 0.06), (-FW / 2 + (k + 0.5) * FW / 6, y0 - 0.7, fh * 0.74), awn_a if k % 2 else awn_b, rot=(-24, 0, 0)))
+    for f in range(1, floors):
+        o.append(box("balcony", (FW * 0.9, 0.8, 0.14), (0, y0 - 0.4, fh * f + 0.05), trim))
+        o.append(box("rail", (FW * 0.9, 0.06, 0.85), (0, y0 - 0.78, fh * f + 0.5), mat("rail", "#3a3f44")))
+        if rng.random() < 0.7:   # laundry
+            for k in range(rng.randint(2, 4)):
+                c = mat(f"laundry_{k}", ["#d6202b", "#f5c400", "#1f6fd1", "#ffffff", "#2f9e44"][k % 5])
+                o.append(box("cloth", (0.5, 0.03, 0.6), (rng.uniform(-4.5, 4.5), y0 - 0.8, fh * f + 0.75), c))
+    _blade_sign(o, -5.5 if idx % 2 else 5.5, fh * 1.8, idx + 4, y0)
+    if containers:
+        cols = [mat("cw_blue", "#1f4fa3"), mat("cw_red", "#c8322b"), mat("cw_orange", "#e2771b"), mat("cw_green", "#2a8c4a")]
+        for k in range(2):
+            x = -3.0 + k * 6.0
+            c = cols[(idx + k) % 4]
+            o.append(box("cont", (5.9, 2.4, 2.5), (x, -0.4, 1.25), c))
+            o.append(atlas_quad("cont_mural", 5.6, 2.2, (x, -1.615, 1.25), ["mural_chalking", "mural_posters", "mural_cda"][(idx + k) % 3], '-Y'))
+            if (idx + k) % 2 == 0:
+                o.append(box("cont2", (5.9, 2.4, 2.5), (x + 0.3, -0.2, 3.75), cols[(idx + k + 1) % 4]))
+        o.append(box("razor", (12.0, 0.1, 0.35), (0, -1.2, 2.7), mat("razor", "#9aa0a6")))
+    elif tree_kind == "pine":
+        _pine_parts(o, (rng.uniform(-3, 3), -2.0))
+    elif tree_kind:
+        _canopy_tree(o, (rng.uniform(-3, 3), -2.0), tree_kind, 600 + idx)
+    _frontage_common(o, rng, h)
+    register(o, f"fr_choke_{idx % 10}" if containers else f"fr_market_{idx}", vgrad=(0.75, h))
+
+
+def frontage_govt(idx, wide_lawn=True):
+    """Constitution Avenue: a low white government block (Secretariat style) set back behind a lawn,
+    clipped hedge, white colonnade, flag pole. Open and bright -- no high-rises."""
+    rng = random.Random(700 + idx)
+    white = mat("gv_white", "#f5f2ea"); trim = mat("gv_trim", "#d9d3c4"); lawn = mat("gv_lawn", "#62a548")
+    hedge = mat("hedge", "#3f7f35")
+    yb = 7.0
+    h = 9.0 if idx % 2 == 0 else 11.5
+    o = [box("lawn", (12.0, yb, 0.14), (0, yb / 2, 0.07), lawn),
+         box("hedge", (11.0, 0.6, 0.7), (0, 0.5, 0.35), hedge),
+         box("walk", (2.0, yb - 1.0, 0.16), (0, yb / 2 + 0.5, 0.08), mat("gv_walk", "#e2d8c2")),
+         box("body", (FW, 10.0, h), (0, yb + 5.0, h / 2), white),
+         box("roofcap", (FW + 0.4, 10.4, 0.6), (0, yb + 5.0, h + 0.3), trim),
+         box("podium", (FW + 0.4, 1.2, 0.8), (0, yb - 0.6, 0.4), trim)]
+    floors = 2 if h < 10 else 3
+    o.append(atlas_quad("fac", FW, h - 0.8, (0, yb - 0.016, 0.8 + (h - 0.8) / 2), "fac_govt", '-Y', (2, floors)))
+    for sx, face in ((-1, '-X'), (1, '+X')):
+        o.append(atlas_quad("fac_s", 10.0, h - 0.8, (sx * (FW / 2 + 0.015), yb + 5.0, 0.8 + (h - 0.8) / 2), "fac_govt", face, (1, floors)))
+    for k in range(6):   # giant-order colonnade
+        o.append(box("col", (0.6, 0.6, h - 1.4), (-5.0 + k * 2.0, yb - 1.0, 0.8 + (h - 1.4) / 2), white))
+    o.append(box("entab", (FW, 1.6, 0.8), (0, yb - 0.8, h - 0.4), trim))
+    if idx % 2 == 0:
+        o.append(cyl("flagpole", 0.07, 7.5, (4.5, 1.6, 3.75), mat("gantry", "#6b7280"), verts=6))
+        o.append(box("flag", (1.6, 0.04, 1.05), (3.65, 1.6, 6.9), mat("flag_green", "#0f7a3d")))
+        o.append(box("flag_w", (0.42, 0.05, 1.05), (4.36, 1.6, 6.9), mat("flag_white", "#ffffff")))
+    lamp = mat("street_lamp", "#fff5c2", emissive="#fff5c2", emissive_strength=1.6)
+    o.append(cyl("orn_lamp", 0.07, 3.6, (-4.5, 1.4, 1.8), mat("orn_black", "#22252a"), verts=6))
+    o.append(sphere("orn_globe", 0.28, (-4.5, 1.4, 3.75), lamp, seg=8, rings=5))
+    if rng.random() < 0.6:
+        _canopy_tree(o, (rng.uniform(-2.5, 2.5), 3.4), rng.choice(["amaltas", "green", "kachnar"]), 800 + idx)
+    register(o, f"fr_govt_{idx}", vgrad=(0.85, h))
+
+
+def frontages():
+    frontage_bluearea(0, 7, "fac_office", "#e8dcc2", "#b99f78", "pine")
+    frontage_bluearea(1, 9, "fac_glass_blue", "#dfe3e6", "#9aa6b2", None)
+    frontage_bluearea(2, 5, "fac_market", "#efe3c8", "#2f7d4a", "amaltas")
+    frontage_bluearea(3, 8, "fac_glass_teal", "#e9eceb", "#6f8f86", "jacaranda")
+    frontage_market(0, 4, "fac_pastel", "#efbfa4", "#a85a3c", "#d6202b", "kachnar")
+    frontage_market(1, 5, "fac_market", "#f1e6c8", "#2f7d4a", "#0f7a3d", None)
+    frontage_market(2, 4, "fac_brick", "#b4583e", "#f2eee4", "#1f4fa3", "pine")
+    frontage_market(3, 5, "fac_pastel", "#cfe1d6", "#4b7f63", "#f5a400", "amaltas")
+    for k in range(3):
+        frontage_market(10 + k, 3 + k % 2, ["fac_market", "fac_pastel", "fac_brick"][k], ["#efe3c8", "#e9c9a8", "#b4583e"][k], ["#2f7d4a", "#a85a3c", "#f2eee4"][k], ["#d6202b", "#1f4fa3", "#0f7a3d"][k], containers=True)
+    for k in range(4):
+        frontage_govt(k)
+
+
 if __name__ == "__main__":
     reset()
     faisal_mosque(); centaurus(); pakistan_monument(); margalla_hills(); buildings(); tree(); palm(); pine()
+    tree_amaltas(); tree_jacaranda(); frontages(); landmark_supreme_court()
     for i in range(3):
         billboard(i, i)
     metro_station(); container_yard(); overpass_sign(); lamp_bunting()

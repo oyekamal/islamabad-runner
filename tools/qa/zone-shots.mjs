@@ -3,6 +3,7 @@
 import { chromium } from 'playwright';
 const [, , prefix = 'shots/zones', distArg = '0,800,1600,2400,2900'] = process.argv;
 const base = process.env.BASE || 'http://localhost:5201/';
+const Q = process.env.Q ?? '&weather=clear&day=1';   // pin daylight so shots compare like for like
 const browser = await chromium.launch({
   executablePath: process.env.CHROME || undefined,
   args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox', '--ignore-gpu-blocklist'],
@@ -30,7 +31,7 @@ async function run(url, name, menu) {
   out.push({ name, calls, avgCalls: Math.round(sumC / n), tris, avgTris: Math.round(sumT / n), live, dist: Math.round(dist), errs: errs.length ? errs[0].slice(0, 80) : '' });
   await page.close();
 }
-if (!process.env.NOMENU) await run(base, 'menu', true);
-for (const d of distArg.split(',')) await run(`${base}?auto=1&dist=${d}`, 'd' + d, false);
+if (!process.env.NOMENU) await run(base + '?' + Q.slice(1), 'menu', true);
+for (const d of distArg.split(',')) await run(`${base}?auto=1&dist=${d}${Q}`, 'd' + d, false);
 console.table(out);
 await browser.close();

@@ -647,6 +647,10 @@ _FACING = {'-Y': ((0, -1, 0), (1, 0, 0)), '+Y': ((0, 1, 0), (-1, 0, 0)),
 
 
 def atlas_quad(name, w, h, loc, region, facing='-Y', tiles=(1, 1), sub=None, tint="#ffffff", lean=0.0):
+    return tex_quad(name, w, h, loc, atlas_uv(region, sub), facing, tiles, tint, lean)
+
+
+def tex_quad(name, w, h, loc, uvrect, facing='-Y', tiles=(1, 1), tint="#ffffff", lean=0.0):
     """Flat decal quad (2 tris per tile) facing `facing` with the atlas `region` mapped upright as seen
     from the front. tiles=(nx, ny) repeats the region nx times across and ny times up (one quad each,
     so a facade of 5 floors x 2 groups of 4 bays is 10 quads). lean tilts the top towards the normal (deg)."""
@@ -656,7 +660,7 @@ def atlas_quad(name, w, h, loc, region, facing='-Y', tiles=(1, 1), sub=None, tin
     if lean:
         up = (up * math.cos(math.radians(lean)) + n * math.sin(math.radians(lean))).normalized()
     c = Vector(loc)
-    u0, v0, u1, v1 = atlas_uv(region, sub)
+    u0, v0, u1, v1 = uvrect
     nx, ny = tiles
     bm = bmesh.new()
     uvl = bm.loops.layers.uv.new("UVMap")
@@ -690,10 +694,14 @@ def atlas_box(name, size, loc, material, region_side=None, region_front=None, ti
     return out
 
 
-def plain_uv(objs, region="white"):
-    """Point every UV of the non-decal parts at a flat atlas texel so they render as pure vertex colour."""
-    u0, v0, u1, v1 = atlas_uv(region)
-    cu, cv = (u0 + u1) / 2, (v0 + v1) / 2
+def plain_uv(objs, region="white", at=None):
+    """Point every UV of the non-decal parts at a flat atlas texel so they render as pure vertex colour.
+    at=(u, v) uses an explicit texel instead (e.g. the white patch of road.png)."""
+    if at:
+        cu, cv = at
+    else:
+        u0, v0, u1, v1 = atlas_uv(region)
+        cu, cv = (u0 + u1) / 2, (v0 + v1) / 2
     for o in objs:
         if o.type != 'MESH' or o.get("atlas"):
             continue
