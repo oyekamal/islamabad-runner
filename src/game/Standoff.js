@@ -50,16 +50,19 @@ function backdropTexture(stops = [['0', '#7b3fe4'], ['0.45', '#e0382b'], ['1', '
   for (const [at, col] of stops) g.addColorStop(+at, col);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   // small scattered flowers + dots in the field (drained of colour for the jail and the draw)
-  for (let i = 0; i < 26; i++) {
+  const nFlowers = cool ? 0 : dim ? 26 : 12;                 // half the density behind the group
+  ctx.save(); ctx.globalAlpha = dim ? 1 : 0.55;
+  for (let i = 0; i < nFlowers; i++) {
     const x = ((i * 197) % W), y = ((i * 331) % H), r = 18 + (i % 4) * 7;
     phool(ctx, x, y, r, [['#ffcc33', '#e0382b', '#1fb2a6'], ['#1fb2a6', '#ffcc33', '#e0382b'], ['#fff', '#e0382b', '#2c3e8f']][i % 3]);
   }
-  if (dim || cool) { ctx.save(); ctx.globalAlpha = dim ? 0.92 : 0.85; ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, W, H); ctx.restore(); }   // drain the colour (one fill, not a per-draw filter: ctx.filter stalls software canvases for seconds)
+  ctx.restore();
+  if (true) { ctx.save(); ctx.globalAlpha = dim ? 0.92 : cool ? 0.85 : 0.45; ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, W, H); ctx.restore(); }   // drain the colour (one fill, not a per-draw filter: ctx.filter stalls software canvases for seconds)
   ctx.fillStyle = dim ? 'rgba(8,8,20,.72)' : stops[0][1] === '#7b3fe4' ? 'rgba(26,34,56,.25)' : 'rgba(255,255,255,.12)'; ctx.fillRect(0, 0, W, H);
   // chamak-patti bands top and bottom, big phool-patti flowers on the corners
-  chamakPatti(ctx, 0, 0, W, 70); chamakPatti(ctx, 0, H - 90, W, 90);
+  if (cool) { for (const [y, h] of [[0, 70], [H - 90, 90]]) { ctx.fillStyle = '#44556e'; ctx.fillRect(0, y, W, h); ctx.fillStyle = '#566a87'; for (let x = -h; x < W; x += 46) { ctx.beginPath(); ctx.moveTo(x, y + h); ctx.lineTo(x + 22, y + h); ctx.lineTo(x + 22 + h * 0.6, y); ctx.lineTo(x + h * 0.6, y); ctx.fill(); } ctx.fillStyle = '#2b3850'; ctx.fillRect(0, y, W, 5); ctx.fillRect(0, y + h - 5, W, 5); } } else { chamakPatti(ctx, 0, 0, W, 70); chamakPatti(ctx, 0, H - 90, W, 90); }
   const hues = [['#ffcc33', '#e0382b', '#1fb2a6'], ['#fff', '#7b3fe4', '#ffcc33']];
-  phool(ctx, 62, 118, 58, hues[0]); phool(ctx, W - 62, 118, 58, hues[1]);
+  if (!cool) { ctx.save(); ctx.globalAlpha = dim ? 1 : 0.6; phool(ctx, 62, 118, 58, hues[0]); phool(ctx, W - 62, 118, 58, hues[1]); ctx.restore(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
@@ -190,8 +193,8 @@ export class Standoff {
     const cam = this.camera; cam.aspect = aspect; cam.fov = 40; cam.updateProjectionMatrix();
     // wide: ranger fills the upper-middle. close: the camera pushes in on his head and shoulders for the reaction.
     const e = this.f * this.f * (3 - 2 * this.f);
-    cam.position.set(0, 1.4 + 0.25 * e, 7.8 - 4.1 * e);
-    cam.lookAt(0, 0.5 + 0.78 * e + 1.6 * this.lw * (1 - e), 0);
+    cam.position.set(0, 1.4 + 0.15 * e, 6.2 - 2.9 * e);
+    cam.lookAt(0, 0.85 + 0.51 * e + 0.75 * this.lw * (1 - e), 0);
     const d = 20, hgt = 2 * d * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
     const ta = 512 / 910, vw = hgt * aspect;       // cover-fit the backdrop art
     this.bg.position.set(0, 0, -d);
@@ -212,7 +215,7 @@ export class Standoff {
       if (!this.goldTex) this.goldTex = backdropTexture([['0', '#fff4a8'], ['0.5', '#ffcf2e'], ['1', '#ff9a1a']]);
       this.bg.material.map = this.goldTex; this.bg.material.needsUpdate = true;
     } else if (m === 'draw') {                          // neutral blue-grey, nothing that reads as win or lose
-      if (!this.drawTex) this.drawTex = backdropTexture([['0', '#8fa4c2'], ['0.5', '#6b82a6'], ['1', '#4d6488']], 'cool');
+      if (!this.drawTex) this.drawTex = backdropTexture([['0', '#6f84a3'], ['0.5', '#5d7290'], ['1', '#4a5d7a']], 'cool');
       this.bg.material.map = this.drawTex; this.bg.material.needsUpdate = true;
     } else if (m === 'lose') {                          // dim, dull backdrop: a jail, not a party
       if (!this.loseTex) this.loseTex = backdropTexture([['0', '#4a4560'], ['0.5', '#4a2c38'], ['1', '#5a3328']], 'dim');

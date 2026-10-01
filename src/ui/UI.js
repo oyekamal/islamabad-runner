@@ -747,22 +747,22 @@ export class UI {
       <div class="rps-bars">${'<i></i>'.repeat(9)}</div>
       <div class="busted-head"><div class="stamp"><b class="nast">پکڑا گیا!</b><small>Pakra gaya</small></div></div>
       <div class="bz-card">
-        <div class="bz-label">${isBest ? '★ NEW HIGH SCORE! ★' : 'SCORE'}</div>
+        <div class="bz-label ${isBest ? 'record' : ''}">${isBest ? 'NAYA RECORD' : 'SCORE'}</div>
         <div class="bz-score"><div class="bz-col"><b data-count="score">0</b></div><div class="bz-col best"><small>BEST</small><b>${fmt(bestScore)}</b></div></div>
       </div>
       <div class="bz-actions">
-        <div class="bz-coins">+<b data-count="coins">0</b>${perkBonus ? ` (+${perkBonus})` : ''} coins <span>· ${fmt(dist)} m</span></div>
+        <div class="bz-coins">${run.coins > 0 ? `+<b data-count="coins">0</b>${perkBonus ? ` (+${perkBonus})` : ''} coins <span>· ${fmt(dist)} m</span>` : `<span>${fmt(dist)} m</span>`}</div>
         <div class="bz-row"><button class="bz-home" data-act="home" aria-label="Home">${HOME_ICON}</button><button class="btn orange bz-play" data-act="again">PLAY AGAIN</button></div>
       </div>
     </div></div>`;
     const el = luckLost ? h(bustedHtml) : h(`<div class="overlay ui-block fade-in"><div class="panel gameover ${canLuck ? 'arrested' : 'final'} ${luckLost ? 'busted' : ''}">
-      ${luckLost ? '<div class="busted-head"><i class="lights"></i><div class="stamp"><b class="nast">پکڑا گیا!</b><small>Pakra gaya</small></div></div>' : '<div class="caught-title">ARRESTED!</div>'}
+      ${luckLost ? '<div class="busted-head"><i class="lights"></i><div class="stamp"><b class="nast">پکڑا گیا!</b><small>Pakra gaya</small></div></div>' : '<div class="caught-title eyebrow">ARRESTED!</div>'}
       ${canLuck ? `<button class="luck-hero" data-act="luck"><span class="luck-face"><svg class="luck-ring" viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" cx="50" cy="50" r="46"/></svg>${rangerFaceSVG()}<em class="luck-sec">6</em></span><b>TRY YOUR LUCK?</b><i>Beat Ranger sahab — win and ride free</i><span class="luck-shine"></span></button>` : ''}
       ${canLuck ? actions : finalBlock}
       ${canLuck ? finalBlock : actions}
     </div></div>`);
     countUp(el.querySelector('[data-count=score]'), Math.floor(run.score));
-    countUp(el.querySelector('[data-count=coins]'), run.coins);
+    { const ce = el.querySelector('[data-count=coins]'); if (ce) countUp(ce, run.coins); }
     const timer = el.querySelector('.timer');
     const ring = el.querySelector('.luck-ring .fg');
     if (ring) { ring.style.strokeDasharray = '289'; ring.style.strokeDashoffset = '0'; }
@@ -819,6 +819,7 @@ export class UI {
         <button class="rps-pick" data-pick="paper"><i>${handSVG('paper', ME_STYLE)}</i><b>Kaghaz</b><small>Paper</small></button>
         <button class="rps-pick" data-pick="scissors"><i>${handSVG('scissors', ME_STYLE)}</i><b>Qainchi</b><small>Scissors</small></button>
       </div>
+      <div class="rps-prize"><small>FREE RIDE · SAVED</small><b>+Rs <span class="n">0</span></b></div>
       <div class="rps-countwrap"></div>
       <canvas class="rps-fx"></canvas><canvas class="rps-fx-front"></canvas>
       <div class="rps-bars">${'<i></i>'.repeat(9)}<span class="rps-bust"><b class="nast">پکڑا گیا!</b><small>Pakra gaya</small></span></div>
@@ -836,51 +837,41 @@ export class UI {
       msg.innerHTML = 'Chuno! <small>Pick your hand</small>';
       g.standoff.setPose('idle'); g.standoff.setExpression('neutral'); g.standoff.setFocus(false); g.standoff.setLower(false); g.standoff.setMood('neutral');
     };
-    // coin spray + confetti on a win, drawn on a throwaway 2D canvas
+    // WIN payoff: a stream of coins flies into the "+Rs N" prize counter, passing down the screen edges (never over his face or the hands)
     const celebrate = () => {
-      // a dense coin fountain from the bottom of the frame: most behind hands/verdict, some glossy ones in FRONT at the far sides; the head zone is always clear
       const W = fx.width = el.clientWidth, H = fx.height = el.clientHeight, ctx = fx.getContext('2d');
-      const fxf = el.querySelector('.rps-fx-front'); fxf.width = W; fxf.height = H; const ctf = fxf.getContext('2d');
-      const cols = ['#e0382b', '#ffcc33', '#1fb2a6', '#7b3fe4', '#ff7a1a', '#ffffff'];
-      // coins may only be seen in the left margin and the lower-right margin: never over his face, torso, raised arm or the hands, never clipped by the screen edge
-      const allowed = (q) => q.x - q.r > 8 && q.x + q.r < W - 8 && ((q.x < W * 0.115 && q.y > H * 0.09 && q.y < H * 0.76) || (q.x > W * 0.915 && q.y > H * 0.5 && q.y < H * 0.76) || (q.y > H * 0.085 && q.y < H * 0.165 && (q.x < W * 0.3 || q.x > W * 0.7)));   // + a strip of sky above the cap
-      const ps = Array.from({ length: 220 }, (_, i) => {
-        const coin = i < 140, lane = i % 3, ang = -Math.PI / 2 + (lane === 0 ? 0 : lane === 1 ? -1 : 1) * (0.2 + Math.random() * 0.65) + (Math.random() - 0.5) * (lane === 0 ? 0.8 : 0.15), v = 750 + Math.random() * 900;
-        return { coin, front: false, x: W * (lane === 0 ? 0.5 : lane === 1 ? 0.1 : 0.9), y: H * 0.82, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, r: coin ? 13 + Math.random() * 7 : 6 + Math.random() * 4, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14, c: cols[i % cols.length], delay: Math.random() * 0.5 };
-      });
-      // plus a slow coin rain down the left margin and across the sky strip, so the payoff reads even though the middle is kept clear
-      for (let i = 0; i < 70; i++) {
-        const side = i % 3;
-        ps.push({ coin: true, front: false, rain: true, x: side === 0 ? W * (0.03 + Math.random() * 0.07) : side === 1 ? W * (0.04 + Math.random() * 0.22) : W * (0.74 + Math.random() * 0.2), y: -20 - Math.random() * 40, vx: 0, vy: 160 + Math.random() * 120, r: 14 + Math.random() * 8, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 8, c: '#fff', delay: Math.random() * 1.6 });
-      }
-      let last = performance.now();
-      const drawCoin = (c, q, gloss) => {
-        c.scale(Math.abs(Math.cos(q.rot)) * 0.9 + 0.1, 1);
-        const g2 = c.createRadialGradient(-q.r * 0.3, -q.r * 0.35, q.r * 0.1, 0, 0, q.r);
-        g2.addColorStop(0, gloss ? '#fffbd0' : '#ffe27a'); g2.addColorStop(0.5, '#ffcc33'); g2.addColorStop(1, '#c98a00');
-        c.fillStyle = g2; c.strokeStyle = '#7a5200'; c.lineWidth = gloss ? 4 : 3;
-        c.beginPath(); c.arc(0, 0, q.r, 0, 6.3); c.fill(); c.stroke();
-        c.strokeStyle = 'rgba(122,82,0,.6)'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, q.r * 0.72, 0, 6.3); c.stroke();
-        c.fillStyle = '#8a5d00'; c.font = `900 ${q.r * 0.9}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('Rs', 0, 1);
-        if (gloss) { c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(-q.r * 0.3, -q.r * 0.4, q.r * 0.35, q.r * 0.16, -0.6, 0, 6.3); c.fill(); }
+      const prize = el.querySelector('.rps-prize'), nEl = prize.querySelector('.n');
+      const er = el.getBoundingClientRect(), pr = prize.getBoundingClientRect();
+      const T = { x: pr.left - er.left + pr.width / 2, y: pr.top - er.top + pr.height / 2 };
+      const total = g.reviveCost().coinsNeeded;               // what a coin revive would have cost: the real value of the free ride
+      const N = 48, per = total / N;
+      let landed = 0;
+      const lanes = [{ p0: { x: 20, y: H * 0.8 }, c: { x: 6, y: H * 0.06 } }, { p0: { x: W - 20, y: H * 0.3 }, c: { x: W - 6, y: H * 0.05 } }];
+      const ps = Array.from({ length: N }, (_, i) => { const ln = lanes[i % 2]; return { ...ln, t0: Math.random() * 1.3, dur: 0.9 + Math.random() * 0.35, r: 14 + Math.random() * 5, rot: Math.random() * 6, vr: 8 + Math.random() * 8, done: false }; });
+      const quad = (p0, c, t2, u) => ({ x: (1 - u) * (1 - u) * p0.x + 2 * (1 - u) * u * c.x + u * u * t2.x, y: (1 - u) * (1 - u) * p0.y + 2 * (1 - u) * u * c.y + u * u * t2.y });
+      const drawCoin = (q, pos) => {
+        ctx.save(); ctx.translate(pos.x, pos.y); ctx.scale(Math.abs(Math.cos(q.rot)) * 0.9 + 0.1, 1);
+        const g2 = ctx.createRadialGradient(-q.r * 0.3, -q.r * 0.35, q.r * 0.1, 0, 0, q.r);
+        g2.addColorStop(0, '#fffbd0'); g2.addColorStop(0.5, '#ffcc33'); g2.addColorStop(1, '#c98a00');
+        ctx.fillStyle = g2; ctx.strokeStyle = '#7a5200'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, q.r, 0, 6.3); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#8a5d00'; ctx.font = `900 ${q.r * 0.9}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Rs', 0, 1);
+        ctx.restore();
       };
+      const t0 = performance.now();
       const step = (now) => {
         if (!el.isConnected) return;
-        const dt = Math.min(0.05, (now - last) / 1000); last = now;
-        ctx.clearRect(0, 0, W, H); ctf.clearRect(0, 0, W, H);
+        const t = (now - t0) / 1000;
+        ctx.clearRect(0, 0, W, H);
         for (const q of ps) {
-          if ((q.delay -= dt) > 0) continue;
-          q.vy += (q.rain ? 120 : 1500) * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.rot += q.vr * dt;
-          if (!allowed(q)) continue;
-          const inFront = q.front && (q.x < W * 0.15 || q.x > W * 0.85);                      // front coins only at the far sides, so they never cover the hands
-          const c = inFront ? ctf : ctx;
-          c.save(); c.translate(q.x, q.y);
-          if (q.coin) drawCoin(c, q, inFront); else { c.rotate(q.rot); c.fillStyle = q.c; c.fillRect(-q.r, -q.r * 0.5, q.r * 2, q.r); }
-          c.restore();
+          if (q.done || t < q.t0) continue;
+          const u = Math.min(1, (t - q.t0) / q.dur), e = u * u * (3 - 2 * u * 0.6);   // eases in, accelerates into the counter
+          q.rot += q.vr * 0.016;
+          if (u >= 1) { q.done = true; landed++; nEl.textContent = String(Math.round(Math.min(total, landed * per))); prize.classList.remove('bump'); void prize.offsetWidth; prize.classList.add('bump'); continue; }
+          drawCoin(q, quad(q.p0, q.c, T, e));
         }
-        if (now - this._t0 < 2800) requestAnimationFrame(step);
+        if (landed < N && t < 4) requestAnimationFrame(step); else nEl.textContent = String(total);
       };
-      this._t0 = performance.now(); requestAnimationFrame(step);
+      requestAnimationFrame(step);
     };
     el.addEventListener('click', (e) => {
       const b = e.target.closest('[data-pick]'); if (!b || el.dataset.phase !== 'pick') return;

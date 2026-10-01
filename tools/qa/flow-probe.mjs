@@ -54,6 +54,7 @@ async function freshPage(auto = false) {
   const tutorialDoneAtDeath = await page.evaluate(() => window.__game.save.data.tutorialDone);
   check('GAP1: tutorialDone still false after dying mid-tutorial (step 4-5 never shown)', tutorialDoneAtDeath === false, String(tutorialDoneAtDeath));
 
+  await page.evaluate(() => document.querySelector('.panel.gameover')?.classList.add('expired'));   // Play again / Home appear once the Try-your-luck window ends
   await page.click('[data-act="home"]');
   await page.waitForSelector('[data-act="play"]', { timeout: 5000 });
   await page.click('[data-act="play"]');
@@ -65,6 +66,7 @@ async function freshPage(auto = false) {
   await page.evaluate(() => { const s = window.__game.save.data; s.tutorialStep = 4; s.tutorialDone = false; s.write ? s.write() : window.__game.save.write(); });
   await page.evaluate(() => window.__game._die('container'));
   await page.waitForSelector('.panel.gameover', { timeout: 5000 });
+  await page.evaluate(() => document.querySelector('.panel.gameover')?.classList.add('expired'));   // Play again / Home appear once the Try-your-luck window ends
   await page.click('[data-act="home"]');
   await page.waitForSelector('[data-act="play"]', { timeout: 5000 });
   await page.click('[data-act="play"]');
@@ -109,6 +111,7 @@ async function freshPage(auto = false) {
   const keysText = (await keysBtn.textContent()).replace(/\s+/g, ' ').trim();
   check('GAP2a: key-revive option present with actionable "you have" label', /you have/i.test(keysText), keysText);
 
+  await page.evaluate(() => document.querySelector('.panel.gameover')?.classList.add('expired'));   // Play again / Home appear once the Try-your-luck window ends
   await page.click('[data-act="home"]');
   await page.waitForSelector('[data-act="play"]', { timeout: 5000 });
   await page.click('[data-act="play"]');
