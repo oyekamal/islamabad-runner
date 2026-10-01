@@ -1,0 +1,117 @@
+// "Try your luck?" police standoff probe.
+// CHROME=... BASE=http://localhost:5202/ SHOTS=shots/rps node tools/qa/rps-probe.mjs
+// ?rps=win|lose|draw seeds the cop's pick (debug only, active only with that querystring).
+// Fails (exit 1) if: win does not resume running, lose does not reach plain game over, draw does not
+// replay, Try-your-luck is offered twice in one run, or the cop's un-seeded pick is not ~uniform.
+import { chromium } from 'playwright';
+import fs from 'fs';
+
+const BASE = process.env.BASE || 'http://localhost:5202/';
+const SHOTS = process.env.SHOTS || 'shots/rps';
+fs.mkdirSync(SHOTS, { recursive: true });
+let failures = 0;
+const check = (name, cond, ev = '') => { console.log(`${cond ? 'PASS' : 'FAIL'} — ${name}${ev ? ' — ' + ev : ''}`); if (!cond) failures++; };
+
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME,
+  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'],
+});
+
+async function open(mode) {
+  const ctx = await browser.newContext({ viewport: { width: 450, height: 800 }, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage();
+  const errs = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  await page.goto(`${BASE}?auto=1${mode ? '&rps=' + mode : ''}`, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.__ready === true, null, { timeout: 60000 });
+  await page.waitForFunction(() => window.__game.state === 'running', null, { timeout: 30000 });
+  return { ctx, page, errs };
+}
+const die = async (page) => {
+  await page.evaluate(() => window.__game._die('caught'));
+  await page.waitForSelector('.panel.gameover', { timeout: 40000 });
+};
+const shot = (page, n) => page.screenshot({ path: `${SHOTS}/${n}.png` });
+
+// ---------------------------------------------------------------- WIN
+{
+  const { ctx, page, errs } = await open('win');
+  const before = await page.evaluate(() => ({ keys: window.__game.save.data.keys, coins: window.__game.save.data.coins, rc: window.__game.reviveCount }));
+  await die(page);
+  check('offer: Try-your-luck button is on the game-over panel', await page.locator('[data-act="luck"]').count() === 1);
+  await shot(page, '1-offer');
+  await page.click('[data-act="luck"]');
+  await page.waitForSelector('.rps [data-pick="rock"]', { timeout: 5000 });
+  const txt = await page.textContent('.rps');
+  check('standoff opens with Urdu+English labels', /Pathar/.test(txt) && /Kaghaz/.test(txt) && /Qainchi/.test(txt));
+  await shot(page, '2-pick');
+  const t0 = Date.now();
+  await page.click('.rps [data-pick="rock"]');
+  await page.waitForSelector('.rps .rps-count', { timeout: 5000 });
+  await page.waitForTimeout(600);
+  await shot(page, '3-countdown');
+  await page.waitForSelector('.rps[data-result="win"]', { timeout: 15000 });
+  await page.waitForTimeout(250);
+  await shot(page, '4-reveal-win');
+  const revealMs = Date.now() - t0;
+  await page.waitForFunction(() => window.__game.state === 'running', null, { timeout: 15000 }).catch(() => {});
+  const st = await page.evaluate(() => ({ state: window.__game.state, keys: window.__game.save.data.keys, coins: window.__game.save.data.coins, rc: window.__game.reviveCount, overlay: !!document.querySelector('.rps'), go: !!document.querySelector('.panel.gameover') }));
+  check('WIN resumes running', st.state === 'running', `state=${st.state}`);
+  check('WIN overlays removed', !st.overlay && !st.go);
+  check('WIN charges no keys/coins and no revive-cost escalation', st.keys === before.keys && st.coins >= before.coins && st.rc === before.rc, JSON.stringify({ before, st }));
+  check('standoff is snappy (pick to reveal < 6 s of wall time)', revealMs < 6000, `${revealMs} ms`);
+  // second death in the same run
+  await die(page);
+  check('ONCE PER RUN: no Try-your-luck on the second death', await page.locator('[data-act="luck"]').count() === 0);
+  const again = await page.evaluate(() => window.__game.beginLuck());
+  check('ONCE PER RUN: beginLuck() refuses a second offer', again === false);
+  const offers = await page.evaluate(() => window.__game.run.luckOffers);
+  check('ONCE PER RUN: exactly one offer recorded', offers === 1, `luckOffers=${offers}`);
+  // fairness: un-seeded cop pick is uniform
+  const dist = await page.evaluate(() => { const g = window.__game; g.rpsForce = null; const c = [0, 0, 0]; for (let i = 0; i < 6000; i++) c[g.rpsCopPick('rock')]++; return c; });
+  check('cop pick is uniform when not seeded (no rigging)', dist.every((n) => n > 1700 && n < 2300), JSON.stringify(dist));
+  check('no page errors (win)', errs.length === 0, errs.join(' | '));
+  await ctx.close();
+}
+
+// ---------------------------------------------------------------- LOSE
+{
+  const { ctx, page, errs } = await open('lose');
+  await die(page);
+  await page.click('[data-act="luck"]');
+  await page.click('.rps [data-pick="paper"]');
+  await page.waitForSelector('.rps[data-result="lose"]', { timeout: 15000 });
+  await page.waitForTimeout(250);
+  await shot(page, '5-reveal-lose');
+  await page.waitForFunction(() => !document.querySelector('.rps'), null, { timeout: 10000 }).catch(() => {});
+  await page.waitForSelector('.panel.gameover', { timeout: 10000 }).catch(() => {});
+  const st = await page.evaluate(() => ({ state: window.__game.state, go: !!document.querySelector('.panel.gameover'), luck: !!document.querySelector('[data-act="luck"]'), rev: !!document.querySelector('[data-act="revive"]') || !!document.querySelector('[data-act="revive-coins"]') }));
+  check('LOSE reaches plain game over', st.state === 'dead' && st.go, JSON.stringify(st));
+  check('LOSE offers no luck and no revive again', !st.luck && !st.rev, JSON.stringify(st));
+  await shot(page, '6-after-lose');
+  check('no page errors (lose)', errs.length === 0, errs.join(' | '));
+  await ctx.close();
+}
+
+// ---------------------------------------------------------------- DRAW
+{
+  const { ctx, page, errs } = await open('draw');
+  await die(page);
+  await page.click('[data-act="luck"]');
+  await page.click('.rps [data-pick="scissors"]');
+  await page.waitForSelector('.rps[data-result="draw"]', { timeout: 15000 });
+  await shot(page, '7-draw');
+  await page.waitForFunction(() => { const r = document.querySelector('.rps'); return r && !r.dataset.result && document.querySelector('.rps [data-pick="rock"]'); }, null, { timeout: 8000 }).catch(() => {});
+  const replay = await page.locator('.rps [data-pick="rock"]').count();
+  check('DRAW replays instantly (picker returns, still dead)', replay === 1 && await page.evaluate(() => window.__game.state) === 'dead');
+  await page.evaluate(() => { window.__game.rpsForce = 'win'; });
+  await page.click('.rps [data-pick="scissors"]');
+  await page.waitForFunction(() => window.__game.state === 'running', null, { timeout: 20000 }).catch(() => {});
+  check('after a draw, a win still resumes the run (one offer total)', await page.evaluate(() => window.__game.state) === 'running' && await page.evaluate(() => window.__game.run.luckOffers) === 1);
+  check('no page errors (draw)', errs.length === 0, errs.join(' | '));
+  await ctx.close();
+}
+
+await browser.close();
+console.log(failures ? `\n${failures} FAILED` : '\nALL PASS');
+process.exit(failures ? 1 : 0);

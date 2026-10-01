@@ -677,8 +677,12 @@ export class UI {
     return unaffordable[0] || null;
   }
 
-  showGameOver({ run, canRevive, keysNeeded, cause, coinsNeeded, canReviveWithCoins }) {
+  showGameOver(args) {
+    const { run, canRevive, keysNeeded, cause, coinsNeeded, canReviveWithCoins } = args;
+    this._goArgs = args;
     const g = this.game, s = g.save.data;
+    const canLuck = !run.luckOffers && !run.luckLost;     // one "Try your luck?" per run
+    const luckLost = !!run.luckLost;                       // lost the standoff: plain game over, no revive
     if (this.hud) this.hud.style.display = 'none';   // don't let pause/turbo/HUD bleed through the game-over overlay
     // Defensive: if a previous game-over overlay is still in the DOM (only reachable today by a
     // harness driving Game.emit('gameOver', …) more than once without a real death between calls —
@@ -722,8 +726,9 @@ export class UI {
       ${closeCalls > 0 ? `<div class="small-note close-calls">⚡ ${closeCalls} close call${closeCalls > 1 ? 's' : ''}</div>` : ''}
       <div class="go-missions">${missions.map((m) => `<div class="mission-card mini ${m.done ? 'done' : ''}"><div class="t"><span>${m.text}</span><span class="${m.done ? 'done' : ''}">${m.done ? '✔' : `${fmt(m.value)}/${fmt(m.target)}`}</span></div><div class="bar"><i style="width:${Math.min(100, m.value / m.target * 100)}%"></i></div></div>`).join('')}</div>
       <div class="row" style="flex-direction:column">
-        <button class="btn yellow saveme" data-act="revive" ${canRevive ? '' : 'disabled'}>SAVE ME ⚷${keysNeeded} <small>· you have ${s.keys}</small><span class="timer" style="width:100%"></span></button>
-        <button class="btn purple saveme coins-revive" data-act="revive-coins" ${canCoinRevive ? '' : 'disabled'}>${canCoinRevive ? `Save me for ${fmt(coinsNeeded)} coins` : `Need ${fmt(Math.max(0, coinsNeeded - s.coins))} more coins <small>· have ${fmt(s.coins)} of ${fmt(coinsNeeded)}</small>`}</button>
+        ${canLuck ? '<button class="btn luck" data-act="luck"><span class="luck-top">Try your luck?</span><small>Cop se muqabla · rock-paper-scissors · free</small></button>' : ''}
+        ${luckLost ? '<div class="small-note luck-lost">Thaane wale ne jeet liya. No saving this time.</div>' : `<button class="btn yellow saveme" data-act="revive" ${canRevive ? '' : 'disabled'}>SAVE ME ⚷${keysNeeded} <small>· you have ${s.keys}</small><span class="timer" style="width:100%"></span></button>
+        <button class="btn purple saveme coins-revive" data-act="revive-coins" ${canCoinRevive ? '' : 'disabled'}>${canCoinRevive ? `Save me for ${fmt(coinsNeeded)} coins` : `Need ${fmt(Math.max(0, coinsNeeded - s.coins))} more coins <small>· have ${fmt(s.coins)} of ${fmt(coinsNeeded)}</small>`}</button>`}
         <div class="row"><button class="btn ghost" data-act="home">Home</button><button class="btn orange" data-act="again">Play again</button></div>
       </div>
     </div></div>`);
@@ -731,18 +736,20 @@ export class UI {
     countUp(el.querySelector('[data-count=coins]'), run.coins);
     const timer = el.querySelector('.timer');
     let t = 6.0;
-    const iv = setInterval(() => {
+    const iv = timer ? setInterval(() => {
       t -= 0.1; timer.style.width = Math.max(0, t / 6 * 100) + '%';
       if (t <= 0) {
         clearInterval(iv);
         const b = el.querySelector('[data-act=revive]'); b.disabled = true; b.textContent = 'Too late…';
         const c = el.querySelector('[data-act=revive-coins]'); if (c) c.remove();
+        const lk = el.querySelector('[data-act=luck]'); if (lk) lk.remove();
       }
-    }, 100);
+    }, 100) : 0;
     el.addEventListener('click', (e) => {
       const a = e.target.closest('[data-act]'); if (!a || a.disabled) return;
       g.audio.click();
       const act = a.dataset.act;
+      if (act === 'luck') { clearInterval(iv); if (g.beginLuck()) { el.remove(); this.showStandoff(); } }
       if (act === 'revive') { clearInterval(iv); if (g.revive()) el.remove(); }
       if (act === 'revive-coins') { clearInterval(iv); if (typeof g.reviveWithCoins === 'function' && g.reviveWithCoins()) el.remove(); }
       if (act === 'home') { clearInterval(iv); g.goToMenu(); }
@@ -750,6 +757,61 @@ export class UI {
       // followed by "Play again" silently dropped the rest of the tutorial — tutorialStep froze and
       // no caption ever appeared again until the player went Home and back in through the menu.
       if (act === 'again') { clearInterval(iv); g.finishRun(); g.startRun(); this.showHUD(); if (!g.save.data.tutorialDone) this.showTutorial(); }
+    });
+    this.root.appendChild(el);
+  }
+
+  // ------------------------------------------------------------------ "Try your luck?" police standoff
+  showStandoff() {
+    const g = this.game;
+    const HAND = { rock: '✊', paper: '✋', scissors: '✌️' };
+    const NAMES = ['rock', 'paper', 'scissors'];
+    const el = h(`<div class="overlay ui-block fade-in"><div class="rps" data-phase="pick">
+      <div class="rps-ribbon">TRY YOUR LUCK?</div>
+      <div class="rps-sub">Thaane wale se muqabla!</div>
+      <div class="rps-stage">
+        <div class="rps-side"><div class="rps-who">🏍️ TUM <small>YOU</small></div><div class="rps-hand me">✊</div></div>
+        <div class="rps-vs">VS</div>
+        <div class="rps-side"><div class="rps-who">👮 SIPAHI <small>COP</small></div><div class="rps-hand cop">✊</div></div>
+      </div>
+      <div class="rps-msg">Chuno! <small>Pick your hand</small></div>
+      <div class="rps-picks">
+        <button class="rps-pick" data-pick="rock"><i>✊</i><b>Pathar</b><small>Rock</small></button>
+        <button class="rps-pick" data-pick="paper"><i>✋</i><b>Kaghaz</b><small>Paper</small></button>
+        <button class="rps-pick" data-pick="scissors"><i>✌️</i><b>Qainchi</b><small>Scissors</small></button>
+      </div>
+    </div></div>`);
+    const box = el.querySelector('.rps');
+    const msg = el.querySelector('.rps-msg'), me = el.querySelector('.rps-hand.me'), cop = el.querySelector('.rps-hand.cop');
+    const later = (fn, ms) => setTimeout(() => { if (el.isConnected) fn(); }, ms);
+    const reset = () => {
+      delete box.dataset.result; box.dataset.phase = 'pick';
+      me.textContent = cop.textContent = '✊'; me.className = 'rps-hand me'; cop.className = 'rps-hand cop';
+      msg.innerHTML = 'Chuno! <small>Pick your hand</small>';
+    };
+    el.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-pick]'); if (!b || box.dataset.phase !== 'pick') return;
+      g.audio.click();
+      const pick = b.dataset.pick;
+      const round = g.rpsRound(pick);               // decided now, hidden until the reveal
+      box.dataset.phase = 'count';
+      me.textContent = cop.textContent = '✊'; me.classList.add('shake'); cop.classList.add('shake');
+      ['EK...', 'DO...', 'TEEN!'].forEach((w, i) => later(() => {
+        msg.innerHTML = `<span class="rps-count">${w}</span>`;
+        if (i < 2) g.audio.click();
+      }, i * 520));
+      later(() => {
+        box.dataset.phase = 'reveal'; box.dataset.result = round.result;
+        me.classList.remove('shake'); cop.classList.remove('shake');
+        me.textContent = HAND[pick]; cop.textContent = HAND[NAMES[round.cop]];
+        me.classList.add('pop'); cop.classList.add('pop');
+        const say = { win: ['MAAN GAYA!', 'The cop gives in. You ride on!'], lose: ['CHALO THANE!', 'Cop wins. Off to the station.'], draw: ['BARABAR!', 'Same hand. Phir se!'] }[round.result];
+        msg.innerHTML = `<span class="rps-verdict">${say[0]}</span><small>${say[1]}</small>`;
+        if (round.result === 'win') g.audio.say('rpsWin'); else if (round.result === 'lose') g.audio.say('rpsLose');
+        if (round.result === 'draw') later(reset, 900);
+        else if (round.result === 'win') later(() => { if (g.luckWin()) el.remove(); }, 1500);
+        else later(() => { g.luckLose(); el.remove(); this.showGameOver(this._goArgs); }, 1500);
+      }, 3 * 520 + 80);
     });
     this.root.appendChild(el);
   }

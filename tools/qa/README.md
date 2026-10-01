@@ -9,3 +9,4 @@ Headed Playwright against the dev server (`npx vite --port 5199`). Run each with
 - `soak_deaths.mjs` — 150 s bot soak; logs geometry + trail at every death (fair-death audit).
 - `ramp_repro.mjs` / `wall_repro.mjs` — ramp onto container must succeed; container face without ramp must kill. `Q="&dist=4000"` for max speed.
 - `qa3_*.mjs` — collision edge cases (roof ends, roof-to-roof, side-swipe, ramps, jeeps, pillars, jetpack, revive, stumbles, close calls, turbo save). `qa3_lib.mjs` is the shared harness.
+- `rps-probe.mjs` — "Try your luck?" police standoff: win resumes, lose reaches plain game over, draw replays, one offer per run, cop pick uniform. `?rps=win|lose|draw` seeds the cop (debug only).

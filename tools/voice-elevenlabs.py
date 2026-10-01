@@ -32,6 +32,7 @@ CAST = {
  'hs_zabardast':'rahul','hs_record':'raju','hs_ustaad':'fareed',
  'dd_hayehaye':'fareed','dd_gaya':'rahul','dd_afsos':'rian','dd_phirse':'fareed',
  'rv_wapas':'rahul','rv_chalo':'rian','rv_shukriya':'fareed',
+ 'rw_ustaad':'rahul','rw_chalja':'rian','rw_haar':'fareed','rl_thane':'rahul','rl_baitho':'rian',
  'dz_ankhen':'rahul','dz_kuch':'rian','dz_ghoom':'fareed',
 }
 VOICE_ID = os.environ.get('VOICE_ID')   # set to override the cast and force one voice everywhere
@@ -68,6 +69,11 @@ LINES = {
  'rv_wapas':     ('[shouting, triumphant] واپس آ گیا!', ),
  'rv_chalo':     ('[energetic, rallying] چلو پھر سے!', ),
  'rv_shukriya':  ('[grateful, warm] شکریہ!', ),
+ 'rw_ustaad':    ('[grudgingly impressed, sighing then laughing, loud] مان گیا استاد!', ),
+ 'rw_chalja':    ('[gruff policeman waving him off, reluctant, loud] چل جا، مان گیا!', ),
+ 'rw_haar':      ('[comically defeated, theatrical groan] ہار گیا میں!', ),
+ 'rl_thane':     ('[gloating policeman, stern shout, triumphant] چلو تھانے!', ),
+ 'rl_baitho':    ('[bossy policeman barking an order] چل گاڑی میں بیٹھ!', ),
  'dz_ankhen':    ('[coughing hard, choking, dazed] آنکھیں بند ہو گئیں!', ),
  'dz_kuch':      ('[dazed, disoriented, coughing] کچھ نظر نہیں آ رہا!', ),
  'dz_ghoom':     ('[slurred, woozy, stumbling] سب گھوم رہا ہے!', ),

@@ -19,6 +19,7 @@ assets.load((p) => ui.showLoading(p)).then(() => {
   window.__updates = updates;
   updates.checkOnLaunch();
   const q = new URLSearchParams(location.search);
+  if (['win', 'lose', 'draw'].includes(q.get('rps'))) game.rpsForce = q.get('rps');   // debug only: seeds the cop's pick for tools/qa/rps-probe.mjs
   if (q.get('auto')) { game.startRun({ startDistance: +(q.get('dist') || 0) }); ui.showHUD(); if (q.get('pu')) setTimeout(() => game._pickup(q.get('pu')), 1500); if (q.get('hover')) setTimeout(() => game.useHoverboard(), 1200); if (q.get('coins')) game.save.data.coins = +q.get('coins'); }
   else ui.showMenu();
   window.__ready = true;
