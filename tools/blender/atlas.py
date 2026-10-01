@@ -412,9 +412,9 @@ def billboard_ad(idx):
     W, H = 512, 192
     if idx == 0:
         im = vgrad(W, H, (31, 178, 166), (14, 120, 112)); d = ImageDraw.Draw(im)
-        en_text(d, (W * 0.42, 70), "ISLAMABAD", 64, (255, 255, 255), stroke=3, stroke_fill=(10, 70, 64))
-        en_text(d, (W * 0.42, 130), "RUNNER", 56, (255, 214, 50), stroke=3, stroke_fill=(10, 70, 64))
-        ur_text(d, (W * 0.86, 96), "دوڑو!", 46, (255, 255, 255))
+        en_text(d, (W * 0.38, 70), "ISLAMABAD", 58, (255, 255, 255), stroke=3, stroke_fill=(10, 70, 64))
+        en_text(d, (W * 0.38, 130), "RUNNER", 52, (255, 214, 50), stroke=3, stroke_fill=(10, 70, 64))
+        ur_text(d, (W * 0.865, 92), "دوڑو", 42, (255, 255, 255))
     elif idx == 1:
         im = vgrad(W, H, (255, 206, 30), (240, 160, 10)); d = ImageDraw.Draw(im)
         ur_text(d, (W * 0.7, 80), "چائے  پراٹھا", 56, (120, 20, 20))
@@ -427,7 +427,7 @@ def billboard_ad(idx):
         pts = [(0, 150)] + [(x, 150 - 50 * abs(math.sin(x * 0.012 + 0.6)) - 14 * math.sin(x * 0.05)) for x in range(0, W + 1, 8)] + [(W, 150)]
         d.polygon(pts + [(W, H), (0, H)], fill=(40, 100, 70))
         en_text(d, (W * 0.5, 52), "MARGALLA TOURS", 46, (255, 255, 255), stroke=3, stroke_fill=(30, 40, 100))
-        ur_text(d, (W * 0.5, 120), "مارگلہ ٹورز  •  دامن کوہ", 30, (255, 236, 120))
+        ur_text(d, (W * 0.5, 120), "مارگلہ ٹورز   ۔   دامن کوہ", 30, (255, 236, 120))
     d.rectangle([0, 0, W - 1, H - 1], outline=(255, 255, 255), width=4)
     return im
 

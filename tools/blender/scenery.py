@@ -456,7 +456,7 @@ def billboard(idx, style):
     body = register(o, f"billboard_{idx}")
     # the screen: one quad, its own material/texture, child of the billboard node
     bm = bmesh.new(); uvl = bm.loops.layers.uv.new("UVMap")
-    y = 0.5 - 0.18
+    y = 0.5 - 0.2   # 2.5 cm proud of the backing box: no z-fighting at distance
     vs = [bm.verts.new((-SCREEN_W / 2, y, zc - SCREEN_H / 2)), bm.verts.new((SCREEN_W / 2, y, zc - SCREEN_H / 2)),
           bm.verts.new((SCREEN_W / 2, y, zc + SCREEN_H / 2)), bm.verts.new((-SCREEN_W / 2, y, zc + SCREEN_H / 2))]
     f = bm.faces.new(vs)
