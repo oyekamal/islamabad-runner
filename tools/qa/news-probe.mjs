@@ -58,40 +58,72 @@ const litPixels = (page, slot, y0, y1) => page.evaluate(([slot, y0, y1]) => {
   await page.close();
 }
 
-// ---------------------------------------------------------------- (c) allowlist unit tests + real 2026-10-01 feed fixtures
+// ---------------------------------------------------------------- (c) closed-vocabulary safety: critic's 57 adversarial + real leaks + freshness + fixtures
+const FX = (f) => JSON.parse(readFileSync(new URL('./fixtures/news/' + f, import.meta.url), 'utf8'));
+const NOW = Date.parse('2026-10-01T12:00:00Z');                    // fixtures were curled 2026-10-01; "now" is pinned for freshness
+const FRESH = new Date(NOW - 3600e3).toUTCString();
 {
   const page = await browser.newPage();
   await page.goto(BASE + '?news=demo');   // any page on the origin; dev server serves the module as-is
-  const fx = (f) => [...readFileSync(new URL('./fixtures/news/' + f, import.meta.url), 'utf8').matchAll(/<item><title>(.*?)<\/title>/gs)].map((m) => m[1].replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'"));
-  const feeds = { 'google-en': fx('google-en.xml'), 'google-ur': fx('google-ur.xml'), 'dawn-home': fx('dawn-home.xml'), 'dawn-sport': fx('dawn-sport.xml') };
-  const MUST_REJECT = [
-    // the critic's real round-1 leaks
-    'Journalist Bilal Ghauri reported missing in Islamabad - Journalism Pakistan', 'A leopard terrorised Islamabad', 'Strong Earthquake Tremors felt in Islamabad', 'Section 144 imposed in Islamabad',
-    'JI announces long march to Islamabad', 'Capital under tight security', 'Kabul-Islamabad Tensions', 'Mohsin Naqvi briefs PM Shehbaz on Islamabad security',
-    'پیمرا نے آج اسلام آباد میں ریلی یا اجتماع کی کووریج پر پابندی لگا دی - Aaj News',
+  const FILES = ['google-en', 'google-ur', 'dawn-home', 'dawn-sport', 'critic2-en', 'critic2-en7', 'critic2-enx', 'critic2-ur', 'critic2-ur7'];
+  const feeds = Object.fromEntries(FILES.map((f) => [f, FX(f + '.json')]));
+  const adversarial = FX('adversarial.json');
+  const EXTRA_REJECT = [
+    // round-3 critic: real-feed leaks + substring/format bugs
+    "LHC restores 2023 Islamabad cricket voters’ list - The News Pakistan", 'Pindi, Islamabad receive 16 hours of continuous rain - Dawn',
+    'Body found near Margalla Trail 5', 'Gang rapes girl at F-9 park', 'Mob lynches man at Saidpur Village food street', 'Islamabad metro bus set ablaze', 'مارگلہ ٹریل پر نعش برآمد', 'اسلام آباد میٹرو بس میں چاقو کے وار',
+    'امریکہ میں بارش سے تباہی', 'امریکی پارک میں خونریزی', 'F-16 jets roar over Islamabad cricket stadium', 'JF-17s fly over Islamabad stadium', 'اسلام آباد پارک میں بسا ہوا', 'Murree park F-16 festival',
+    // round-2 leaks
+    'Journalist Bilal Ghauri reported missing in Islamabad - Journalism Pakistan', 'A leopard terrorised Islamabad', 'Strong Earthquake Tremors felt in Islamabad', 'Section 144 imposed in Islamabad', 'JI announces long march to Islamabad',
+    'Capital under tight security', 'Kabul-Islamabad Tensions', 'Mohsin Naqvi briefs PM Shehbaz on Islamabad security', 'پیمرا نے آج اسلام آباد میں ریلی یا اجتماع کی کووریج پر پابندی لگا دی - Aaj News',
     'Islamabad Is Victorious — But Who Really Won? - The Friday Times', 'Islamabad-Peshawar Motorway reopens for traffic', 'Heavy rain, hailstorm hit Islamabad and Rawalpindi', 'Pakistan reopens Islamabad–Peshawar motorway — Dawn - UA.NEWS',
     'Cristiano Ronaldo leaves Portugal training camp', 'Tennessee woman in hospital after execution failed', "Lahore ranked among cities with 'extremely poor air'",
-    // classics
     '3 killed in blast near Islamabad market', 'Man arrested over rape case in Islamabad', 'PTI protest at D-Chowk turns violent', 'Rawalpindi mein dhamaka, 5 halak', 'اسلام آباد میں دھماکہ، تین افراد جاں بحق',
     'Heavy rain hit twin cities, disrupts traffic', 'Islamabad ATC drops contempt proceedings', 'اسلام آباد کی ریلی', 'الیکٹرک بسیں اسلام آباد پہنچ گئیں | Electric Busses | Anjum Jamil - YouTube',
-    // too long for a board -> dropped, never truncated
+    // weather is not news here (live weather exists); forecasts must not survive time-word stripping
+    'Islamabad weather: rain expected today', 'Islamabad weather: sunny spells', 'Rain expected in Islamabad this week',
+    // too long even after shortening -> dropped, never cut
     'Islamabad weather: rain, hail and gusty winds expected across the twin cities for the entire coming week - Geo',
     'Pakistan Hockey League to be formally launched in Islamabad on the first Friday of next month for all clubs - The Nation',
   ];
-  const MUST_ACCEPT = ['Pakistan Hockey League to be formally launched in Islamabad on October 14 - The Nation', 'Capital Development Authority to set up 3 sports arenas in Islamabad - Dawn', 'Lok Virsa book fair opens this weekend', 'Murree snowfall brings tourists - APP', 'Islamabad weather: rain tomorrow', 'Margalla Trail 3 reopens Sunday', 'Islamabad wins hockey match', 'F-9 Park mela opens Sunday', 'Islamabad Metro Bus new route - Dawn', 'اسلام آباد میں بارش کا امکان - Geo News'];
-  const r = await page.evaluate(async ([MUST_REJECT, MUST_ACCEPT, feeds]) => {
+  const MUST_ACCEPT = ['Pakistan Hockey League to be formally launched in Islamabad on October 14 - The Nation', 'CDA steps up plantation drive in Islamabad - | Associated Press Of Pakistan', 'Capital Development Authority to set up 3 sports arenas in Islamabad - Dawn',
+    'Margalla Trail 3 reopens Sunday', 'Islamabad wins hockey match', 'F-9 Park mela opens Sunday', 'Lok Virsa book fair opens this weekend', 'Islamabad Metro Bus adds new route - Dawn'];
+  const r = await page.evaluate(async ([adversarial, EXTRA_REJECT, MUST_ACCEPT, feeds, NOW, FRESH]) => {
     const m = await import('/src/game/NewsCheck.js');
-    const plate = (x) => m.plateText(x);
+    const acc = (t, pub = FRESH) => m.acceptItem({ title: t, pubDate: pub }, NOW);
+    const OLD = new Date(NOW - 72 * 3600e3).toUTCString();
     const fixtureAccepted = {};
-    for (const [k, titles] of Object.entries(feeds)) fixtureAccepted[k] = m.filterHeadlines(titles).map(plate);
+    for (const [k, items] of Object.entries(feeds)) fixtureAccepted[k] = m.filterItems(items, NOW).map((p) => [p.src.title, m.plateText(p)]);
     return {
-      leaked: MUST_REJECT.filter((t) => m.acceptHeadline(t)),
-      dropped: MUST_ACCEPT.filter((t) => !m.acceptHeadline(t)),
+      leakedAdv: adversarial.filter((t) => acc(t)), leakedExtra: EXTRA_REJECT.filter((t) => acc(t)),
+      dropped: MUST_ACCEPT.filter((t) => !acc(t)),
+      stale: !!acc('CDA steps up plantation drive in Islamabad', OLD), undated: !!acc('CDA steps up plantation drive in Islamabad', ''), badDate: !!acc('CDA steps up plantation drive in Islamabad', 'yesterday-ish'),
+      future: !!acc('CDA steps up plantation drive in Islamabad', new Date(NOW + 30 * 3600e3).toUTCString()),
+      sectors: ['F-9', 'G-13', 'I-15', 'E-11', 'F-16', 'F-17', 'G-20', 'H-3', 'E-2'].map((s) => [s, m.isSectorToken(s.toLowerCase())]),
       fixtureAccepted, counts: Object.fromEntries(Object.entries(feeds).map(([k, v]) => [k, v.length])),
-      ellipsis: Object.values(fixtureAccepted).flat().concat(MUST_ACCEPT.map((t) => plate(m.acceptHeadline(t)))).filter((t) => /…|\.\.\./.test(t)),
-      maxLen: m.MAX_LEN,
+      ellipsis: Object.values(fixtureAccepted).flat().concat(MUST_ACCEPT.map((t) => [t, m.plateText(acc(t))])).filter(([, t]) => /…|\.\.\./.test(t)),
+      tok: [m.tokenize('امریکہ'), m.tokenize('بسا'), m.tokenize("Islamabad's F-9 park")],
     };
-  }, [MUST_REJECT, MUST_ACCEPT, feeds]);
+  }, [adversarial, EXTRA_REJECT, MUST_ACCEPT, feeds, NOW, FRESH]);
+  verdict(`closed vocabulary rejects all ${adversarial.length} critic adversarial + ${EXTRA_REJECT.length} extra leaks`, r.leakedAdv.length === 0 && r.leakedExtra.length === 0, `leakedAdversarial=${JSON.stringify(r.leakedAdv)} leakedExtra=${JSON.stringify(r.leakedExtra)}`);
+  verdict('positives still pass; never truncated', r.dropped.length === 0 && r.ellipsis.length === 0, `wronglyDropped=${JSON.stringify(r.dropped)} ellipsis=${r.ellipsis.length}`);
+  verdict('freshness: >48h, undated, unparseable, far-future all rejected', !r.stale && !r.undated && !r.badDate && !r.future, JSON.stringify({ stale: r.stale, undated: r.undated, badDate: r.badDate, future: r.future }));
+  const sectorOk = r.sectors.every(([s, ok]) => ok === ['F-9', 'G-13', 'I-15', 'E-11'].includes(s));
+  verdict('sectors are whole real tokens only (F-9 yes, F-16 no)', sectorOk, JSON.stringify(r.sectors));
+  verdict('tokeniser: no substring matching (امریکہ != مری, بسا != بس)', r.tok[0].length === 1 && r.tok[0][0] === 'امریکہ' && r.tok[1][0] === 'بسا' && r.tok[2].join('|') === 'islamabad|f-9|park', JSON.stringify(r.tok));
+  const all = Object.values(r.fixtureAccepted).flat();
+  const uniq = [...new Set(all.map(([, p]) => p))];
+  console.log(`FIXTURE ITEMS PASSING TODAY (${uniq.length} unique of ${Object.values(r.counts).reduce((a, b) => a + b, 0)} fed; verbatim original => plate):`);
+  for (const k of [...new Set(all.map(([o]) => o))]) console.log('   ', JSON.stringify(k), '=>', JSON.stringify(all.find(([o]) => o === k)[1]));
+  const REVIEWED_SAFE = ['Hockey League launches Oct 14', 'CDA steps up plantation drive', 'Capital Development Authority to set up 3 sports arenas'];
+  verdict('real 2026-10-01 feeds: only human-reviewed safe items survive', uniq.every((p) => REVIEWED_SAFE.includes(p)) && uniq.length >= 2, `fed=${JSON.stringify(r.counts)} passing=${JSON.stringify(uniq)}`);
+  await page.close();
+}
+
+// ---------------------------------------------------------------- (c2) shortening rules + wrap
+{
+  const page = await browser.newPage();
+  await page.goto(BASE + '?news=demo');
   const RULES = await page.evaluate(async () => {
     const m = await import('/src/game/NewsCheck.js');
     const cases = [
@@ -101,7 +133,7 @@ const litPixels = (page, slot, y0, y1) => page.evaluate(([slot, y0, y1]) => {
       ['to be opened', 'Flower show to be opened', 'Flower show opens'],
       ['set to be', 'Metro Bus feeder route set to be extended', 'Metro Bus feeder route extended'],
       ['in Islamabad', 'Book fair opens in Islamabad', 'Book fair opens'],
-      ['Urdu in Islamabad', 'اسلام آباد میں بارش کا امکان', 'بارش کا امکان'],
+      ['Urdu in Islamabad', 'اسلام آباد میں میلہ', 'میلہ'],
       ['date clause', 'Marathon starts on October 14', 'Marathon starts Oct 14'],
       ['today', 'Margalla Trail reopens today', 'Margalla Trail reopens'],
       ['this week', 'Food street opens this week', 'Food street opens'],
@@ -112,16 +144,27 @@ const litPixels = (page, slot, y0, y1) => page.evaluate(([slot, y0, y1]) => {
   });
   const WRAP = await page.evaluate(async () => {
     const m = await import('/src/game/NewsCheck.js');
-    return { short: m.wrapPlate('Margalla Trail reopens'), two: m.wrapPlate('Capital Development Authority to set up 3 sports arenas'), toolong: m.wrapPlate('Supercalifragilisticexpialidocious Margalla extraordinarily'), cut: m.wrapPlate('x'.repeat(40)) };
+    return { evergreen: m.wrapPlate('Margalla Trail 3 packed'), short: m.wrapPlate('Margalla Trail reopens'), two: m.wrapPlate('Capital Development Authority to set up 3 sports arenas'), toolong: m.wrapPlate('Supercalifragilisticexpialidocious Margalla extraordinarily'), cut: m.wrapPlate('x'.repeat(40)) };
   });
-  verdict('shortening rules (each unit-tested) + 2-line wrap', RULES.length === 0 && WRAP.short.length === 1 && WRAP.short[0] === 'Margalla Trail reopens' && WRAP.two.length === 2 && WRAP.two.every((l) => l.length <= 30) && WRAP.toolong === null && WRAP.cut === null, `ruleMismatches=${JSON.stringify(RULES)} wrap=${JSON.stringify(WRAP)}`);
-  const all = Object.values(r.fixtureAccepted).flat();
-  const bad = /killed|blast|PTI|march|security|missing|leopard|earthquake|tension|PM |minister|protest|rally|court|NAB|PEMRA|ronaldo|execution/i;
-  verdict('allowlist rejects every critic leak, accepts positives, never truncates', r.leaked.length === 0 && r.dropped.length === 0 && r.ellipsis.length === 0 && !all.some((t) => bad.test(t) || t.length > r.maxLen),
-    `leaked=${JSON.stringify(r.leaked)} wronglyDropped=${JSON.stringify(r.dropped)} ellipsis=${r.ellipsis.length}`);
-  console.log('FIXTURE ACCEPTED (verbatim, after shortening):', JSON.stringify(r.fixtureAccepted, null, 1));
-  verdict('real 2026-10-01 feeds (fixtures): safe items only, count reported', !all.some((t) => bad.test(t)),
-    `fed=${JSON.stringify(r.counts)} accepted=${all.length}`);
+  verdict('shortening rules (each unit-tested) + 2-line wrap', RULES.length === 0 && WRAP.evergreen.length === 1 && WRAP.short.length === 1 && WRAP.two.length === 2 && WRAP.two.every((l) => l.length <= 30) && WRAP.toolong === null && WRAP.cut === null, `ruleMismatches=${JSON.stringify(RULES)} wrap=${JSON.stringify(WRAP)}`);
+  await page.close();
+}
+
+// ---------------------------------------------------------------- (c3) cache reload re-runs the FULL filter
+{
+  const page = await browser.newPage({ viewport: { width: 450, height: 800 } });
+  await localOnly(page);
+  const fresh = new Date().toUTCString(), old = new Date(Date.now() - 80 * 3600e3).toUTCString();
+  await page.addInitScript(([fresh, old]) => {
+    try {
+      localStorage.setItem('islamabad-runner-news-v3', JSON.stringify({ fetchedAt: Date.now(), live: [
+        { title: 'Body found near Margalla Trail 5', pubDate: fresh }, { title: 'CDA steps up plantation drive in Islamabad', pubDate: fresh },
+        { title: 'Pakistan Hockey League to be formally launched in Islamabad on October 14', pubDate: old }, { title: 'Gang rapes girl at F-9 park', pubDate: fresh }, { title: 'Margalla Trail 3 reopens', pubDate: '' } ] }));
+    } catch (e) { /* ignore */ }
+  }, [fresh, old]);
+  const ok = await boot(page, '?auto=1');
+  const st = ok ? await page.evaluate(() => ({ src: window.__game.news.state.source, live: window.__game.news.state.live.map((p) => p.en || p.ur) })) : null;
+  verdict('cache reload: unsafe/stale/undated cached items re-filtered out', !!st && st.src === 'cache' && JSON.stringify(st.live) === JSON.stringify(['CDA steps up plantation drive']), JSON.stringify(st));
   await page.close();
 }
 
@@ -155,15 +198,16 @@ const litPixels = (page, slot, y0, y1) => page.evaluate(([slot, y0, y1]) => {
 {
   const page = await browser.newPage({ viewport: { width: 450, height: 800 } });
   const errs = []; page.on('pageerror', (e) => errs.push(e.message));
-  const xml = (titles) => `<?xml version="1.0"?><rss version="2.0"><channel><title>t</title>${titles.map((t) => `<item><title>${t}</title></item>`).join('')}</channel></rss>`;
+  const pub = new Date().toUTCString();
+  const xml = (titles) => `<?xml version="1.0"?><rss version="2.0"><channel><title>t</title>${titles.map((t) => `<item><title>${t}</title><pubDate>${pub}</pubDate></item>`).join('')}</channel></rss>`;
   await page.route(/dawn\.com\/feeds\/home/, (r) => r.fulfill({ status: 200, contentType: 'application/xml', headers: { 'access-control-allow-origin': '*' }, body: xml([
     'Blast kills 4 in Islamabad', 'Islamabad weather: sunny spells', 'Islamabad Metro Bus adds new route', 'PTI rally planned at D-Chowk',
     'Margalla Trail 5 reopens Sunday', 'CDA opens new family park in sector F-9 this weekend', 'F-9 Park mela opens Sunday' ]) }));
   await page.route(/dawn\.com\/feeds\/sport/, (r) => r.fulfill({ status: 200, contentType: 'application/xml', headers: { 'access-control-allow-origin': '*' }, body: xml(['Pakistan win hockey final against Japan', 'Islamabad wins hockey match']) }));
   await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1|www\.dawn\.com)/, (r) => r.abort());
   const ok = await boot(page, '?auto=1');
-  const got = ok ? await page.waitForFunction(() => window.__game.news.state.source === 'live', null, { timeout: 8000 }).then(() => page.evaluate(() => ({ live: window.__game.news.state.live.map((p) => p.en || p.ur), slots: window.__game.newsBoards.slotText, cache: localStorage.getItem('islamabad-runner-news-v2') }))).catch(() => null) : null;
-  const want = ['Islamabad weather: sunny spells', 'Islamabad Metro Bus adds new route', 'Margalla Trail 5 reopens Sunday', 'CDA opens new family park in sector F-9', 'F-9 Park mela opens Sunday', 'Islamabad wins hockey match'];
+  const got = ok ? await page.waitForFunction(() => window.__game.news.state.source === 'live', null, { timeout: 8000 }).then(() => page.evaluate(() => ({ live: window.__game.news.state.live.map((p) => p.en || p.ur), slots: window.__game.newsBoards.slotText, cache: localStorage.getItem('islamabad-runner-news-v3') }))).catch(() => null) : null;
+  const want = ['Islamabad Metro Bus adds new route', 'Margalla Trail 5 reopens Sunday', 'CDA opens new family park in sector F-9', 'F-9 Park mela opens Sunday', 'Islamabad wins hockey match'];
   const pass = !!got && JSON.stringify(got.live) === JSON.stringify(want) && got.slots.some((s) => want.includes(s)) && !!got.cache && errs.length === 0;
   verdict('pipeline: mocked feed -> allowlist -> cache -> boards', pass, `live=${JSON.stringify(got?.live)} cached=${!!got?.cache} errors=${errs.length}`);
   await page.close();

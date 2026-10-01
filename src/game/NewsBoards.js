@@ -1,27 +1,40 @@
 // Draws NewsCheck plates onto the roadside billboards (billboard_0/1/2 decor in Track.js).
 //
-// Look: Islamabad directional-sign style (blue plate, white rule, Urdu over English — cf. the
-// "Sectors F-6, F-7 / Poly Clinic / Blue Area" road signs) with a small yellow NEWS label.
+// Look: Islamabad directional-sign style (blue plate with rounded corners, inset white rule, chevron
+// end, Urdu in Nastaliq over English at roughly equal weight — cf. the "Sectors F-6, F-7 / Poly Clinic /
+// Blue Area" road signs) with a small yellow NEWS label.
 //
-// Cost model: ONE shared 640x1536 canvas atlas (6 slots of 640x256) -> ONE CanvasTexture -> ONE shared
-// MeshBasicMaterial. Every pooled billboard gets exactly one thin plane (4 verts, its own UVs pointing at
-// a slot). Re-placing a pooled board just moves its UVs to the next slot (no canvas work, no allocation);
-// the atlas is only repainted when the plates or the weather change (rare, async).
+// Cost model: ONE shared 960x2208 canvas atlas (6 slots of 960x368, drawn at 1.5x a 640x245 logical
+// plate) -> ONE CanvasTexture -> ONE shared MeshBasicMaterial. Every pooled billboard gets exactly one
+// thin plane (4 verts, its own UVs pointing at a slot). Re-placing a pooled board just moves its UVs to
+// the next slot (no canvas work, no allocation); the atlas is only repainted when the plates, the
+// weather or the Nastaliq font change (rare, async). Plate corners are transparent (alphaTest) so the
+// board's own panel shows behind the rounded sign.
 //
 // Screen geometry: the asset builder will add a front-facing mesh named `billboard_screen`. If a board
 // has one we skin that mesh (and keep preferring it); otherwise we add our own plane IN FRONT of the
 // board's own 3D lettering. Measured from scenery.glb: the inner panel face is at z=-0.15 and the raised
-// lettering reaches z=-0.05, so the plane sits at z=+0.02 — clear of every vertex of the original mesh,
-// which is what stops the old lettering ghosting through (round-1 bug at z=-0.12).
+// lettering reaches z=-0.05, so the plane sits at z=+0.02 — clear of every vertex of the original mesh.
 import * as THREE from 'three';
 import { bucketIcon } from './WeatherCheck.js';
 import { wrapPlate } from './NewsCheck.js';
 
-const SLOT_W = 640, SLOT_H = 256, SLOTS = 6;
+const K = 1.5;                                   // canvas pixels per logical unit
+const LW = 640, LH = 245.33;                     // logical plate size (aspect of the 7.8 x 3.0 m panel)
+const SLOT_W = LW * K, SLOT_H = Math.round(LH * K), SLOTS = 6;
 const FONT = "'Noto Sans','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
-const FONT_UR = "'Noto Naskh Arabic','Noto Nastaliq Urdu','Noto Sans Arabic','Jameel Noori Nastaleeq','Segoe UI',Tahoma,'DejaVu Sans',Arial,sans-serif";
+const FONT_UR = "'IRNastaliq','Noto Nastaliq Urdu','Jameel Noori Nastaleeq','Noto Naskh Arabic','Noto Sans Arabic','Segoe UI',Tahoma,'DejaVu Sans',Arial,sans-serif";
+const FONT_URL = 'fonts/NotoNastaliqUrdu-Bold.ttf';   // bundled in public/fonts (OFL), relative to the page
 // fallback plane (see header): metres, in the billboard's local space
 const PANEL = { w: 7.8, h: 3.0, x: 0, y: 7.4, z: 0.02 };
+
+function roundRectPath(c, x, y, w, h, r) {
+  c.beginPath();
+  c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
+  c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r);
+  c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath();
+}
 
 export class NewsBoards {
   /** @param news NewsCheck  @param getWeather () => WeatherCheck.state | null */
@@ -35,11 +48,22 @@ export class NewsBoards {
     this.texture = new THREE.CanvasTexture(this.canvas);
     this.texture.colorSpace = THREE.SRGBColorSpace;
     this.texture.anisotropy = 4;
-    this.material = new THREE.MeshBasicMaterial({ map: this.texture, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+    this.material = new THREE.MeshBasicMaterial({ map: this.texture, toneMapped: false, alphaTest: 0.45, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
     this._cursor = 0;
     this.boards = [];           // every board we've skinned (QA + bookkeeping)
+    this.fontReady = false;
     this.paint();
     news.on(() => this.paint());
+    this._loadFont();
+  }
+
+  /** Bundled Nastaliq face; repaint once it arrives (until then a system Urdu font is used). Never throws. */
+  _loadFont() {
+    try {
+      if (typeof FontFace === 'undefined' || !document.fonts) return;
+      const f = new FontFace('IRNastaliq', `url(${FONT_URL})`, { weight: '700' });
+      f.load().then((ff) => { document.fonts.add(ff); this.fontReady = true; this.paint(); }).catch(() => {});
+    } catch (e) { /* font is cosmetic */ }
   }
 
   /** Repaint all slots from the current plates + weather. Never throws. */
@@ -50,6 +74,7 @@ export class NewsBoards {
       const temp = w && typeof w.tempC === 'number' ? `${bucketIcon(w.bucket)} ${w.tempC}°C` : '';
       this.slotText = [];
       this.slotPlates = [];
+      this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
       for (let s = 0; s < SLOTS; s++) {
         const p = plates[s % plates.length] || { ur: '', en: 'Islamabad' };
         this.slotPlates.push(p);
@@ -61,42 +86,47 @@ export class NewsBoards {
   }
 
   _drawSlot(i, plate, temp) {
-    const c = this.ctx, y0 = i * SLOT_H;
+    const c = this.ctx;
     c.save();
-    c.beginPath(); c.rect(0, y0, SLOT_W, SLOT_H); c.clip();
-    c.translate(0, y0);
+    c.translate(0, i * SLOT_H);
+    c.scale(K, K);
+    c.beginPath(); c.rect(0, 0, LW, LH); c.clip();
     c.shadowBlur = 0;
-    // blue road-sign plate with a white rule
-    c.fillStyle = '#0b5fb0'; c.fillRect(0, 0, SLOT_W, SLOT_H);
-    c.strokeStyle = '#ffffff'; c.lineWidth = 7; c.lineJoin = 'round';
-    c.strokeRect(14, 14, SLOT_W - 28, SLOT_H - 28);
+    // rounded blue road-sign plate, inset white rule
+    roundRectPath(c, 0, 0, LW, LH, 30); c.fillStyle = '#0b5fb0'; c.fill();
+    roundRectPath(c, 11, 11, LW - 22, LH - 22, 22); c.strokeStyle = '#ffffff'; c.lineWidth = 5; c.stroke();
+    // chevron end (the arrow of a directional sign)
+    c.strokeStyle = '#ffffff'; c.lineWidth = 11; c.lineCap = 'round'; c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(LW - 66, LH / 2 - 34); c.lineTo(LW - 38, LH / 2); c.lineTo(LW - 66, LH / 2 + 34); c.stroke();
     // small news label: yellow chip, top-left; weather (same icon + temp as the menu pill), top-right
-    c.fillStyle = '#ffc20e'; c.fillRect(30, 28, 150, 36);
+    roundRectPath(c, 32, 26, 128, 30, 8); c.fillStyle = '#ffc20e'; c.fill();
     c.fillStyle = '#10223f'; c.textBaseline = 'middle';
-    c.direction = 'ltr'; c.textAlign = 'left'; c.font = `900 24px ${FONT}`;
-    c.fillText('NEWS', 40, 47);
-    c.direction = 'rtl'; c.textAlign = 'right'; c.font = `700 24px ${FONT_UR}`;
-    c.fillText('خبریں', 172, 46);
-    if (temp) { c.direction = 'ltr'; c.textAlign = 'right'; c.fillStyle = '#d9ecff'; c.font = `800 26px ${FONT}`; c.fillText(temp, SLOT_W - 34, 47); }
-    // body: Urdu over English, each auto-fit to ONE line (plates are short by construction; nothing is cut)
-    const area = { top: 72, bottom: SLOT_H - 26, w: SLOT_W - 80 };
+    c.direction = 'ltr'; c.textAlign = 'left'; c.font = `900 21px ${FONT}`;
+    c.fillText('NEWS', 41, 42);
+    c.direction = 'rtl'; c.textAlign = 'right'; c.font = `700 19px ${FONT_UR}`;
+    c.fillText('خبریں', 152, 42);
+    if (temp) { c.direction = 'ltr'; c.textAlign = 'right'; c.fillStyle = '#d9ecff'; c.font = `800 22px ${FONT}`; c.fillText(temp, LW - 84, 42); }
+    // body: Urdu (Nastaliq) over English at roughly equal weight; each row auto-fits, nothing is cut
+    const area = { top: 66, bottom: LH - 22, left: 38, w: LW - 38 - 90 };
+    const cx = area.left + area.w / 2;
     c.fillStyle = '#ffffff'; c.textAlign = 'center';
     const both = plate.ur && plate.en;
     const rows = [];
-    if (plate.ur) rows.push({ t: plate.ur, rtl: true, max: both ? 70 : 92 });
-    if (plate.en) rows.push({ t: plate.en, rtl: false, max: both ? 54 : 84 });
-    const slotH = (area.bottom - area.top) / rows.length;
+    if (plate.ur) rows.push({ t: plate.ur, rtl: true, max: both ? 52 : 66, lh: 1.55, share: both ? 0.55 : 1 });
+    if (plate.en) rows.push({ t: plate.en, rtl: false, max: both ? 50 : 62, lh: 1.12, share: both ? 0.45 : 1 });
     rows.forEach((r, k) => {
+      const top = area.top + (k === 1 ? (area.bottom - area.top) * rows[0].share : 0);
+      const h = (area.bottom - area.top) * r.share;
       c.direction = r.rtl ? 'rtl' : 'ltr';
       const lines = wrapPlate(r.t) || [r.t];           // <= 2 balanced lines, never cut
-      let size = lines.length > 1 ? Math.min(r.max, 58) : r.max;
-      for (; size > 22; size -= 2) {
+      let size = lines.length > 1 ? Math.min(r.max, 46) : r.max;
+      for (; size > 20; size -= 2) {
         c.font = r.rtl ? `700 ${size}px ${FONT_UR}` : `900 ${size}px ${FONT}`;
         const wide = Math.max(...lines.map((l) => c.measureText(l).width));
-        if (wide <= area.w && lines.length * size * 1.15 <= slotH) break;
+        if (wide <= area.w && lines.length * size * r.lh <= h) break;
       }
-      const lh = size * 1.15, y = area.top + slotH * (k + 0.5) - (lines.length - 1) * lh / 2 + (r.rtl ? 2 : 0);
-      lines.forEach((l, j) => c.fillText(l, SLOT_W / 2, y + j * lh));
+      const lh = size * r.lh, y = top + h / 2 - (lines.length - 1) * lh / 2 + (r.rtl ? size * 0.04 : 0);
+      lines.forEach((l, j) => c.fillText(l, cx, y + j * lh));
     });
     c.restore();
   }
