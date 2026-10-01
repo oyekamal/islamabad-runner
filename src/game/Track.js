@@ -153,6 +153,12 @@ export class Track {
       m.lampT = (m.lampT || 0) + dt;
       if (m.lamp) m.lamp.visible = Math.floor(m.lampT * 6) % 2 === 0;
     }
+    // Decor is generated up to ~320 m ahead but the fog is opaque well before that: don't spend a
+    // draw call on scenery that would render as solid fog colour anyway. Purely visual (decor has no
+    // collision) and follows the live fog distance, so hazy weather culls even more.
+    const fogFar = this.scene.fog ? this.scene.fog.far : 1e9;
+    const hideBeyond = fogFar + 8;
+    for (const d of this.decor) d.mesh.visible = (playerZ - d.z) < hideBeyond;
     for (const p of this.pickups) {
       p.mesh.rotation.y += dt * 2.2;
       p.mesh.position.y = p.y + Math.sin(this.game.time * 3 + p.z) * 0.12;
@@ -533,15 +539,15 @@ export class Track {
   _sideScenery(zoneId, tz, i) {
     const both = [-1, 1];
     this._landmark(zoneId, tz, i);
-    const streetProp = (s, z) => this._decor(pick(['dhaba', 'rickshaw', 'bench', 'bench', 'tree', 'palm']), s * rnd(8.2, 10.5), 0, z, s > 0 ? Math.PI / 2 : -Math.PI / 2);
+    const streetProp = (s, z) => this._decor(pick(['dhaba', 'rickshaw', 'rickshaw_cng', 'bench', 'tree', 'pine']), s * rnd(8.2, 10.5), 0, z, s > 0 ? Math.PI / 2 : -Math.PI / 2);
     switch (zoneId) {
       case 'avenue':
-        for (const s of both) { const r = Math.random(); const name = r < 0.35 ? 'palm' : r < 0.6 ? 'tree_pipal' : 'tree'; this._decor(name, s * (name === 'palm' ? rnd(5.6, 6.2) : rnd(4.8, 5.6)), 0, tz - rnd(1, 9)); }
-        if (i % 2 === 1) for (const s of both) this._decor('lamp_post', s * 6.4, 0, tz - 4, s > 0 ? Math.PI : 0);
+        for (const s of both) { const r = Math.random(); const name = r < 0.15 ? 'palm' : r < 0.55 ? 'pine' : r < 0.75 ? 'tree_pipal' : 'tree'; this._decor(name, s * (name === 'palm' ? rnd(5.6, 6.2) : name === 'pine' ? rnd(5.4, 6.0) : rnd(4.8, 5.6)), 0, tz - rnd(1, 9)); }
+        if (i % 2 === 1) this._decor('lamp_bunting', 0, 0, tz - 4);   // one prop = both lamps + Jashn-e-Azadi bunting
         if (i === 2) this._building(pick(both), tz);
         if (i === 3 && chance(0.7)) streetProp(pick(both), tz - 4);
-        if (i === 4 && chance(0.5)) { const s = pick(both); this._decor(pick(['billboard_0', 'billboard_1', 'billboard_2']), s * 10.5, 0, tz, s > 0 ? -0.35 : 0.35); }
-        if (i === 0 && chance(0.4)) for (const s of both) this._decor('tree', s * rnd(9, 13), 0, tz - rnd(0, 6));
+        if (i === 4) { const s = pick(both); if (chance(0.5)) this._decor(pick(['billboard_0', 'billboard_1', 'billboard_2']), s * 10.5, 0, tz, s > 0 ? -0.35 : 0.35); else this._building(s, tz, ['building_0', 'building_1', 'building_3', 'building_5']); }
+        if (i === 0 && chance(0.4)) for (const s of both) this._decor(chance(0.6) ? 'pine' : 'tree', s * rnd(9, 13), 0, tz - rnd(0, 6));
         break;
       case 'chokepoint':
         for (const s of both) this._wall(s, tz);
@@ -554,16 +560,16 @@ export class Track {
         break;
       case 'redzone':
         for (const s of both) this._wall(s, tz);
-        if (i % 2 === 0) for (const s of both) this._building(s, tz, ['building_2', 'building_4', 'building_5', 'building_1'], rnd(1.2, 2.2));
+        if (i % 2 === 0) for (const s of both) this._building(s, tz, ['building_2', 'building_4', 'building_5', 'building_1']);   // towers are modelled tall: no Y-stretch (it smeared the window decals)
         if (i === 1 && chance(0.6)) { const s = pick(both); this._decor(pick(['billboard_0', 'billboard_2']), s * 10.5, 0, tz, s > 0 ? -0.35 : 0.35); }
         if (i === 3) for (const s of both) this._decor('lamp_post', s * 6.4, 0, tz - 4, s > 0 ? Math.PI : 0);
         if (i === 4 && chance(0.5)) this._decor('overpass_sign', 0, 0, tz);
         if (i === 2 && chance(0.6)) { const s = pick(both); this._decor('police_van', s * 6.0, 0, tz - 2, s > 0 ? Math.PI : 0); }
         break;
       case 'dchowk':
-        for (const s of both) this._decor(chance(0.4) ? 'tree_pipal' : 'tree', s * rnd(4.6, 5.4), 0, tz - rnd(1, 9));
+        for (const s of both) { const r = Math.random(); this._decor(r < 0.35 ? 'pine' : r < 0.65 ? 'tree_pipal' : 'tree', s * rnd(4.8, 5.6), 0, tz - rnd(1, 9)); }
         if (i % 2 === 0) for (const s of both) this._decor('flag_pole', s * 6.6, 0, tz - 3);
-        if (i === 1) for (const s of both) this._decor('lamp_post', s * 6.4, 0, tz - 6, s > 0 ? Math.PI : 0);
+        if (i === 1) this._decor('lamp_bunting', 0, 0, tz - 6);
         if (i === 2) this._decor('metro_station', 7.4, 0, tz, 0);
         if (i === 3) { const s = pick(both); this._building(s, tz, ['building_1', 'building_3', 'building_5']); }
         if (i === 4 && chance(0.6)) this._decor('overpass_sign', 0, 0, tz);

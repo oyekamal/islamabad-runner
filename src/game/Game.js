@@ -182,7 +182,7 @@ export class Game {
     add('pakistan_monument', -35, -300, 0, 1.3);
     for (let i = 0; i < 10; i++) {
       const s = i % 2 ? 1 : -1;
-      add('building_' + (i % 6), s * (45 + Math.random() * 40), -160 - i * 18, s * Math.PI / 2 + (Math.random() - 0.5), 1.6 + Math.random() * 1.6);
+      add('building_' + (i % 6), s * (45 + Math.random() * 40), -160 - i * 18, s * Math.PI / 2 + (Math.random() - 0.5), 1.0 + Math.random() * 0.7);   // new Blue Area towers are modelled at real height
     }
     this.scene.add(this.skyline);
   }

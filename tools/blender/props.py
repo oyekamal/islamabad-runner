@@ -20,10 +20,15 @@ PROPS = []
 _cursor_x = 0.0
 
 
-def register(objs, name, origin=(0, 0, 0), tex="grime", uv_scale=2.0, alpha=None, ao=True):
-    """Join parts into a prop, set origin, and shelve it to the side."""
+def register(objs, name, origin=(0, 0, 0), tex="grime", uv_scale=2.0, alpha=None, ao=True, flip=False):
+    """Join parts into a prop, set origin, and shelve it to the side. flip: turn it 180 deg about Z."""
     global _cursor_x
+    if tex == "atlas":
+        plain_uv(objs)
     o = join(objs, name)
+    if flip:
+        from mathutils import Matrix
+        o.data.transform(o.matrix_world.inverted() @ Matrix.Rotation(math.pi, 4, 'Z') @ o.matrix_world)
     set_origin(o, origin)
     o["tex"] = tex; o["uv_scale"] = uv_scale; o["ao"] = ao
     if alpha is not None: o["alpha"] = alpha
@@ -89,11 +94,11 @@ def train_passenger():
 
 
 def train_metro():
-    """Islamabad Metro Bus style: bright red with white roof and big windows."""
+    """Islamabad Metro Bus: bright red, black window band with white pinstripe, bilingual livery (atlas)."""
     red = mat("metro_red", "#d6202b")
     white = mat("metro_white", "#f7f7f7")
     dark = mat("pr_dark", "#2b2b2b")
-    glass = mat("glass", "#8fd3ff", rough=0.2)
+    glass = mat("glass_dark", "#1f2a36")
     grey = mat("metro_grey", "#9aa3ad")
     o = []
     L = COACH_L
@@ -101,29 +106,20 @@ def train_metro():
     o.append(box("roof", (TRAIN_W - 0.15, L - 0.5, 0.35), (0, L / 2, TRAIN_H - 0.17), white, bevel=0.10))
     o.append(box("ac", (1.2, 2.2, 0.16), (0, L / 2, TRAIN_H + 0.05), grey, bevel=0.04))
     o.append(box("skirt", (TRAIN_W - 0.2, L - 0.5, 0.35), (0, L / 2, 0.55), dark))
-    # long window strip
-    for sx in (-1, 1):
-        o.append(box("winstrip", (0.05, L - 1.2, 0.7), (sx * (TRAIN_W / 2 + 0.005), L / 2, 1.85), glass))
-        o.append(box("stripe", (0.05, L - 0.3, 0.10), (sx * (TRAIN_W / 2 + 0.01), L / 2, 1.15), white))
-    for yy in (2.2, L - 2.2):
-        for sx in (-1, 1):
-            o.append(box("door", (0.06, 1.2, 1.5), (sx * (TRAIN_W / 2 + 0.015), yy, 1.25), grey))
+    for sx, face in ((-1, '-X'), (1, '+X')):
+        o.append(atlas_quad("livery", L - 1.0, 1.25, (sx * (TRAIN_W / 2 + 0.012), L / 2, 1.75), "metro_side", face, (3, 1)))
     for yy, face in ((0.0, -1), (L, 1)):
         o.append(box("windshield", (TRAIN_W - 0.4, 0.06, 0.9), (0, yy + face * 0.02, 1.9), glass))
         o.append(box("bumper", (TRAIN_W - 0.1, 0.2, 0.3), (0, yy + face * 0.1, 0.65), dark))
         for sx in (-1, 1):
             o.append(box("headlight", (0.3, 0.06, 0.18), (sx * 0.65, yy + face * 0.03, 1.0), white))
-    # road wheels
     for yy in (1.8, L - 1.8):
         for sx in (-1, 1):
-            o.append(cyl("wheel", 0.45, 0.3, (sx * 0.85, yy, 0.45), dark, rot=(0, 90, 0), verts=14))
-            o.append(cyl("hubcap", 0.2, 0.32, (sx * 0.85, yy, 0.45), grey, rot=(0, 90, 0), verts=10))
+            o.append(cyl("wheel", 0.45, 0.3, (sx * 0.85, yy, 0.45), dark, rot=(0, 90, 0), verts=10))
     for sx in (-1, 1):
-        o.append(text_mesh("METRO BUS", 0.28, (sx * (TRAIN_W / 2 + 0.06), L / 2, 1.3), white, rot=(90, 0, 90 if sx > 0 else -90), extrude=0.01))
-        o.append(box("mirror_arm", (0.3, 0.04, 0.04), (sx * 1.15, 0.5, 1.9), dark))
-        o.append(box("mirror", (0.06, 0.18, 0.3), (sx * 1.3, 0.5, 1.95), dark))
+        o.append(box("mirror", (0.06, 0.18, 0.3), (sx * 1.2, 0.3, 1.95), dark))
     o.append(box("dest_sign", (1.2, 0.04, 0.3), (0, -0.02, 2.35), mat("dest_amber", "#ffb300", emissive="#ffb300", emissive_strength=1.2)))
-    register(o, "train_metro", tex="rust_metal", uv_scale=3.0)
+    register(o, "train_metro", tex="atlas")
 
 
 def train_freight():
@@ -358,23 +354,30 @@ def ground_tile():
     register(o, "ground_tile", tex="asphalt", uv_scale=4.0)
 
 
-def wall_segment():
-    """Side wall (12 m) with poster panels; placed at x = +/-4.3 in game."""
-    brick = mat("wall_brick", "#c47a4a")
-    plaster = mat("wall_plaster", "#e8dcc8")
-    poster1 = mat("poster1", "#1fb2a6")
-    poster2 = mat("poster2", "#f5c400")
-    poster3 = mat("poster3", "#d6202b")
-    dark = mat("pr_dark", "#2b2b2b")
+def _wall(name, murals, base_col="#e9e1cf", seed=0):
+    """12 m boundary wall (placed at x = +/-7.6, road-facing side = -X): plaster + brick base + cap,
+    murals/chalking painted on as atlas decals, a bit of rain staining via vertex gradient."""
+    import random
+    rng = random.Random(seed)
+    plaster = mat("wall_" + base_col, base_col)
+    brick = mat("wall_brick", "#b4583e")
     o = []
     L = 12.0
-    o.append(box("wall", (0.6, L, 3.2), (0, L / 2, 1.6), plaster))
-    o.append(box("base", (0.7, L, 0.6), (0, L / 2, 0.3), brick))
-    o.append(box("cap", (0.8, L, 0.2), (0, L / 2, 3.3), brick))
-    for i, pm in enumerate((poster1, poster2, poster3)):
-        o.append(box("poster", (0.06, 2.4, 1.5), (-0.33, 2.2 + i * 3.8, 1.9), pm))
-        o.append(box("pframe", (0.04, 2.6, 1.7), (-0.31, 2.2 + i * 3.8, 1.9), dark))
-    register(o, "wall_segment", tex="plaster", uv_scale=3.0)
+    o.append(box("wall", (0.5, L, 3.0), (0, L / 2, 1.5), plaster))
+    o.append(box("base", (0.6, L, 0.5), (0, L / 2, 0.25), brick))
+    o.append(box("cap", (0.7, L, 0.18), (0, L / 2, 3.08), brick))
+    for k in range(3):   # pilasters break up the long run
+        o.append(box("pilaster", (0.62, 0.45, 3.2), (0, k * 6.0 + 0.2, 1.6), plaster))
+    y = 0.8
+    for reg in murals:
+        w = 4.6
+        o.append(atlas_quad("mural", w, w * 0.5, (-0.262, y + w / 2, 1.55 + rng.uniform(-0.1, 0.1)), reg, '-X'))
+        y += w + 0.9
+    register(o, name, tex="atlas")
+
+
+def wall_segment():
+    _wall("wall_segment", ["mural_chalking"], seed=1)
 
 
 def container_stack():
@@ -388,70 +391,52 @@ def container_stack():
 
 
 def wall_graffiti(idx):
-    """Side wall variants (12 m) with bold graffiti blocks and Islamabad street details."""
-    import random
-    random.seed(100 + idx)
-    sand = mat("wall_sand", "#e3cfa6")
-    sand2 = mat("wall_sand2", "#d7bf90")
-    brick = mat("wall_brick", "#c47a4a")
-    dark = mat("pr_dark", "#2b2b2b")
-    palette = [mat("g_teal", "#1fb2a6"), mat("g_orange", "#ff7a1a"), mat("g_pink", "#e83e8c"), mat("g_yellow", "#ffcc33"),
-               mat("g_purple", "#7b3fe4"), mat("g_blue", "#2c7be5"), mat("g_green", "#2fbf71"), mat("g_white", "#f7f7f7")]
-    o = []
-    L = 12.0
-    o.append(box("wall", (0.6, L, 3.2), (0, L / 2, 1.6), sand if idx % 2 == 0 else sand2))
-    o.append(box("base", (0.7, L, 0.5), (0, L / 2, 0.25), brick))
-    o.append(box("cap", (0.8, L, 0.2), (0, L / 2, 3.3), brick))
-    # graffiti: layered blobs on the -X face
-    y = 0.8
-    while y < L - 1.0:
-        w = random.uniform(1.2, 3.2)
-        h = random.uniform(0.8, 1.8)
-        z = random.uniform(1.0, 2.4)
-        c = random.choice(palette)
-        o.append(box("g", (0.05, w, h), (-0.32, y + w / 2, z), c, bevel=0.1))
-        # highlight / outline layers
-        c2 = random.choice(palette)
-        o.append(box("g2", (0.04, w * 0.6, h * 0.5), (-0.345, y + w / 2 + random.uniform(-0.3, 0.3), z + random.uniform(-0.2, 0.2)), c2, bevel=0.08))
-        if random.random() < 0.5:
-            o.append(cyl("g3", h * 0.35, 0.04, (-0.35, y + w / 2 + random.uniform(-0.5, 0.5), z + random.uniform(-0.3, 0.3)), random.choice(palette), rot=(0, 90, 0), verts=14))
-        y += w + random.uniform(0.3, 1.2)
-    # occasional drain pipe / lamp bracket
-    if idx % 3 == 0:
-        o.append(cyl("pipe", 0.06, 3.2, (-0.36, 1.0, 1.6), dark, verts=8))
-    register(o, f"wall_graffiti_{idx}", tex="plaster", uv_scale=3.0)
+    sets = [["mural_chalking", "mural_posters"], ["mural_cda", "mural_cda"], ["mural_truckart", "mural_chalking"], ["mural_posters", "mural_cda"]]
+    cols = ["#ece4d2", "#f3efe6", "#e3d5b8", "#efe7d4"]
+    _wall(f"wall_graffiti_{idx}", sets[idx], cols[idx], seed=10 + idx)
 
 
 def lamp_post():
     grey = mat("gantry", "#6b7280")
     lamp = mat("street_lamp", "#fff5c2", emissive="#fff5c2", emissive_strength=2.0)
-    o = [cyl("post", 0.08, 5.0, (0, 0, 2.5), grey, verts=8),
-         box("arm", (1.4, 0.1, 0.1), (-0.65, 0, 4.95), grey),
-         box("head", (0.6, 0.3, 0.15), (-1.3, 0, 4.9), grey),
-         box("bulb", (0.5, 0.24, 0.05), (-1.3, 0, 4.81), lamp)]
+    o = [cyl("post", 0.09, 6.0, (0, 0, 3.0), grey, verts=6, r2=0.06),
+         box("arm", (1.4, 0.1, 0.1), (-0.65, 0, 5.95), grey),
+         box("head", (0.6, 0.3, 0.15), (-1.3, 0, 5.9), grey),
+         box("bulb", (0.5, 0.24, 0.05), (-1.3, 0, 5.81), lamp),
+         box("band", (0.22, 0.22, 0.5), (0, 0, 0.25), mat("lamp_band", "#f2c230"))]
     register(o, "lamp_post", tex="rust_metal", uv_scale=2.0)
 
 
 def dhaba():
-    """Roadside chai dhaba: counter, awning, kettle, stools."""
-    wood = mat("dh_wood", "#8b5a2b")
-    awn = mat("dh_awning", "#e0382b")
-    awn2 = mat("dh_awning2", "#f7f7f7")
-    steel = mat("dh_steel", "#c9d1d9")
-    o = [box("counter", (2.4, 1.0, 1.0), (0, 0.5, 0.5), wood, bevel=0.03),
-         box("top", (2.6, 1.2, 0.08), (0, 0.5, 1.04), steel),
-         cyl("pole1", 0.05, 2.6, (-1.2, 0.05, 1.3), steel, verts=8), cyl("pole2", 0.05, 2.6, (1.2, 0.05, 1.3), steel, verts=8),
-         cyl("pole3", 0.05, 2.6, (-1.2, 1.15, 1.3), steel, verts=8), cyl("pole4", 0.05, 2.6, (1.2, 1.15, 1.3), steel, verts=8)]
-    for i in range(6):
-        o.append(box("awn", (0.45, 1.5, 0.06), (-1.15 + i * 0.46, 0.6, 2.62), awn if i % 2 == 0 else awn2))
-    o.append(cyl("kettle", 0.18, 0.3, (-0.6, 0.5, 1.22), steel, verts=10))
-    o.append(cyl("kettle2", 0.14, 0.25, (-0.2, 0.6, 1.2), steel, verts=10))
-    for i in range(3):
-        o.append(cyl("cup", 0.05, 0.08, (0.3 + i * 0.25, 0.4, 1.12), mat("cup", "#ffffff"), verts=8))
-    for x in (-0.8, 0.0, 0.8):
-        o.append(cyl("stool", 0.2, 0.05, (x, -0.8, 0.45), wood, verts=8))
-        o.append(cyl("stool_leg", 0.04, 0.45, (x, -0.8, 0.22), steel, verts=6))
-    register(o, "dhaba", tex="grime", uv_scale=1.5)
+    """Roadside chai dhaba: blue tarpaulin awning on bamboo, counter with the steaming degchi,
+    clay tandoor, two charpais and red plastic chairs, bilingual sign."""
+    wood = mat("dh_wood", "#8b5a2b"); bamboo = mat("dh_bamboo", "#c8a46a")
+    tarp = mat("dh_tarp", "#1f6fd1"); steel = mat("dh_steel", "#c9d1d9")
+    clay = mat("dh_clay", "#b5714a"); rope = mat("dh_rope", "#e8d7a8"); chair = mat("dh_chair", "#d6202b")
+    o = [box("counter", (2.6, 1.0, 1.0), (0, 0.6, 0.5), mat("dh_counter", "#2f7d4a")),
+         box("top", (2.8, 1.2, 0.08), (0, 0.6, 1.04), steel),
+         atlas_quad("counter_front", 2.4, 0.8, (0, 0.085, 0.5), "truck_b", '-Y')]
+    for x, y in ((-1.6, -0.6), (1.6, -0.6), (-1.6, 1.4), (1.6, 1.4)):
+        o.append(cyl("pole", 0.05, 2.7, (x, y, 1.35), bamboo, verts=5))
+    o.append(box("tarp", (3.6, 2.4, 0.05), (0, 0.4, 2.65), tarp, rot=(-8, 0, 0)))
+    o.append(box("sign_back", (1.8, 0.08, 0.9), (0, 1.35, 2.15), wood))
+    o.append(atlas_quad("sign", 1.7, 0.85, (0, 1.30, 2.15), "dhaba_sign", '-Y'))
+    o.append(cyl("degchi", 0.24, 0.32, (-0.7, 0.6, 1.24), steel, verts=8))
+    o.append(cyl("stove", 0.3, 0.12, (-0.7, 0.6, 1.1), mat("dh_dark", "#2b2b2b"), verts=8))
+    o.append(cyl("kettle", 0.14, 0.25, (-0.1, 0.7, 1.2), steel, verts=8))
+    o.append(cyl("tandoor", 0.45, 0.9, (2.0, 1.0, 0.45), clay, verts=8, r2=0.35))
+    for k, (x, y, a) in enumerate(((-1.0, -1.6, 8), (1.2, -1.9, -12))):   # charpais
+        o.append(box("charpai_frame", (1.0, 1.9, 0.12), (x, y, 0.45), wood, rot=(0, 0, a)))
+        o.append(box("charpai_weave", (0.86, 1.76, 0.04), (x, y, 0.52), rope, rot=(0, 0, a)))
+        for lx in (-0.42, 0.42):
+            for ly in (-0.85, 0.85):
+                ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
+                o.append(box("charpai_leg", (0.1, 0.1, 0.45), (x + lx * ca - ly * sa, y + lx * sa + ly * ca, 0.22), wood))
+    for x in (0.4, 1.0):
+        o.append(box("chair_seat", (0.45, 0.45, 0.06), (x, -0.6, 0.45), chair))
+        o.append(box("chair_back", (0.45, 0.06, 0.45), (x, -0.4, 0.7), chair))
+        o.append(box("chair_legs", (0.4, 0.4, 0.42), (x, -0.6, 0.21), chair))
+    register(o, "dhaba", tex="atlas", flip=True)
 
 
 def bench():
@@ -463,25 +448,47 @@ def bench():
 
 
 def rickshaw():
-    """Parked auto-rickshaw with truck-art colours — side decoration."""
-    green = mat("rk_green", "#1f8f4a")
-    yellow = mat("pr_yellow", "#f5c400")
-    dark = mat("pr_dark", "#2b2b2b")
-    red = mat("bar_red", "#e0382b")
-    o = [box("body", (1.3, 2.2, 1.0), (0, 0, 0.75), green, bevel=0.1),
-         box("roof", (1.4, 2.4, 0.1), (0, 0, 1.7), yellow, bevel=0.03),
-         box("hood", (1.0, 0.8, 0.6), (0, 1.4, 0.6), green, bevel=0.1),
-         box("windshield", (0.9, 0.05, 0.6), (0, 1.0, 1.35), mat("glass", "#8fd3ff", rough=0.2)),
-         cyl("wheel_f", 0.3, 0.2, (0, 1.5, 0.3), dark, rot=(0, 90, 0), verts=12),
-         cyl("wheel_l", 0.3, 0.2, (-0.7, -0.6, 0.3), dark, rot=(0, 90, 0), verts=12),
-         cyl("wheel_r", 0.3, 0.2, (0.7, -0.6, 0.3), dark, rot=(0, 90, 0), verts=12)]
-    for i in range(4):
-        o.append(box("deco", (0.06, 0.3, 0.3), (-0.66, -0.7 + i * 0.45, 0.9), red if i % 2 else yellow))
-        o.append(box("deco2", (0.06, 0.3, 0.3), (0.66, -0.7 + i * 0.45, 0.9), red if i % 2 else yellow))
-    for x in (-0.4, 0.4):
-        o.append(cyl("pole", 0.04, 0.7, (x, -1.0, 1.35), dark, verts=6))
-    register(o, "rickshaw", tex="rust_metal", uv_scale=1.5)
+    """Qingqi: motorbike front + passenger cabin with canopy and fringe, green truck-art panels."""
+    green = mat("rk_green", "#1f8f4a"); yellow = mat("pr_yellow", "#f5c400")
+    dark = mat("pr_dark", "#2b2b2b"); chrome = mat("rk_chrome", "#d0d6dc"); seat = mat("rk_seat", "#7a1f2a")
+    o = [box("cabin", (1.3, 1.6, 0.6), (0, -0.4, 0.75), green),
+         box("seat_a", (1.2, 0.5, 0.25), (0, -0.85, 1.1), seat), box("seat_b", (1.2, 0.5, 0.25), (0, 0.05, 1.1), seat),
+         box("canopy", (1.45, 2.0, 0.08), (0, -0.4, 2.0), yellow),
+         box("fringe_l", (0.04, 2.0, 0.18), (-0.72, -0.4, 1.88), mat("rk_red", "#e0382b")),
+         box("fringe_r", (0.04, 2.0, 0.18), (0.72, -0.4, 1.88), mat("rk_red", "#e0382b")),
+         box("tank", (0.35, 0.7, 0.3), (0, 1.0, 0.9), green),
+         box("bike_seat", (0.3, 0.6, 0.12), (0, 0.6, 1.0), dark),
+         beam("fork", (0, 1.35, 1.25), (0, 1.75, 0.35), 0.06, chrome),
+         box("handlebar", (0.8, 0.06, 0.06), (0, 1.35, 1.3), chrome),
+         box("headlight", (0.2, 0.08, 0.2), (0, 1.45, 1.12), mat("headlamp", "#fff2b0", emissive="#fff2b0", emissive_strength=2)),
+         cyl("wheel_f", 0.3, 0.14, (0, 1.75, 0.3), dark, rot=(0, 90, 0), verts=10),
+         cyl("wheel_l", 0.3, 0.16, (-0.62, -0.5, 0.3), dark, rot=(0, 90, 0), verts=10),
+         cyl("wheel_r", 0.3, 0.16, (0.62, -0.5, 0.3), dark, rot=(0, 90, 0), verts=10)]
+    for x in (-0.68, 0.68):
+        for y in (-1.3, 0.5):
+            o.append(cyl("pole", 0.03, 0.9, (x, y, 1.55), chrome, verts=4))
+    for sx, face in ((-1, '-X'), (1, '+X')):
+        o.append(atlas_quad("panel", 1.5, 0.55, (sx * 0.662, -0.4, 0.75), "qingqi", face))
+    o.append(atlas_quad("back", 1.2, 0.55, (0, -1.213, 0.75), "chamak", '-Y'))
+    register(o, "rickshaw", tex="atlas")
 
+
+def rickshaw_cng():
+    """Blue CNG auto-rickshaw: three-wheeler body with black canvas hood."""
+    blue = mat("cng_blue", "#1f5fd1"); dark = mat("pr_dark", "#2b2b2b"); hood = mat("cng_hood", "#1e1f22")
+    chrome = mat("rk_chrome", "#d0d6dc")
+    o = [box("body", (1.3, 2.3, 0.75), (0, 0, 0.7), blue, bevel=0.08),
+         box("nose", (0.9, 0.6, 0.9), (0, 1.25, 0.8), blue, bevel=0.1),
+         box("hood", (1.35, 1.9, 0.9), (0, -0.15, 1.55), hood, bevel=0.12),
+         box("windshield", (0.9, 0.05, 0.55), (0, 0.85, 1.45), mat("glass", "#8fd3ff", rough=0.2)),
+         box("headlight", (0.22, 0.06, 0.18), (0, 1.56, 1.0), mat("headlamp", "#fff2b0", emissive="#fff2b0", emissive_strength=2)),
+         cyl("wheel_f", 0.28, 0.16, (0, 1.2, 0.28), dark, rot=(0, 90, 0), verts=10),
+         cyl("wheel_l", 0.28, 0.18, (-0.62, -0.7, 0.28), dark, rot=(0, 90, 0), verts=10),
+         cyl("wheel_r", 0.28, 0.18, (0.62, -0.7, 0.28), dark, rot=(0, 90, 0), verts=10),
+         box("bumper", (1.2, 0.1, 0.12), (0, -1.18, 0.45), chrome)]
+    for sx, face in ((-1, '-X'), (1, '+X')):
+        o.append(atlas_quad("panel", 1.6, 0.6, (sx * 0.662, -0.3, 0.72), "cng", face))
+    register(o, "rickshaw_cng", tex="atlas")
 
 
 def gantry():
@@ -531,34 +538,31 @@ def station_roof():
 # Islamabad road theme
 # ----------------------------------------------------------------------------
 def road_tile():
-    """3-lane asphalt road tile (12 m): dashed lane lines, kerbs, greenbelt strips, footpath."""
-    asphalt = mat("asphalt", "#5a5d63")
-    asphalt2 = mat("asphalt2", "#555860")
-    paint = mat("road_paint", "#f2f2e6")
-    yellow = mat("road_yellow", "#f2c230")
-    kerb = mat("kerb", "#d9d3c5")
-    kerb_stripe = mat("kerb_stripe", "#2b2b2b")
-    grass = mat("grass", "#6fa84f")
-    path = mat("footpath", "#c9b8a0")
+    """3-lane asphalt road tile (12 m): dashed lane lines, black/white kerbs, CDA green belt with a
+    clipped hedge and marigold beds, footpath."""
+    asphalt = mat("asphalt", "#5a5d63"); asphalt2 = mat("asphalt2", "#52555c")
+    paint = mat("road_paint", "#f2f2e6"); yellow = mat("road_yellow", "#f2c230")
+    kerb = mat("kerb", "#e8e2d4"); kerb_stripe = mat("kerb_stripe", "#232323")
+    grass = mat("grass", "#6fae4c"); grass2 = mat("grass2", "#5e9c40"); path = mat("footpath", "#cdb79a")
+    hedge = mat("hedge", "#3f7f35"); marigold = mat("marigold", "#ff9a1a"); rose = mat("rosebed", "#e8366d")
     o = []
     L = 12.0
     o.append(box("road", (7.2, L, 0.2), (0, L / 2, -0.1), asphalt))
-    # patches for texture variety
     o.append(box("patch", (2.0, 3.0, 0.005), (1.6, 3.0, 0.002), asphalt2))
     o.append(box("patch2", (1.4, 4.0, 0.005), (-2.4, 8.5, 0.002), asphalt2))
-    # dashed lane lines between the 3 lanes
     for x in (-1.1, 1.1):
         for i in range(4):
             o.append(box("dash", (0.12, 1.6, 0.01), (x, 1.5 + i * 3.0, 0.005), paint))
-    # solid edge lines
     for sx in (-1, 1):
         o.append(box("edge", (0.12, L, 0.01), (sx * 3.45, L / 2, 0.005), yellow))
-        # kerb with black/white stripes
         o.append(box("kerb", (0.4, L, 0.3), (sx * 3.8, L / 2, 0.05), kerb))
         for i in range(6):
             o.append(box("kstripe", (0.41, 1.0, 0.31), (sx * 3.8, 1.0 + i * 2.0, 0.05), kerb_stripe))
-        # greenbelt + footpath
         o.append(box("grass", (2.0, L, 0.22), (sx * 5.0, L / 2, 0.0), grass))
+        o.append(box("grass_band", (0.7, L, 0.225), (sx * 4.35, L / 2, 0.0), grass2))
+        o.append(box("hedge", (0.55, L * 0.42, 0.55), (sx * 5.75, L * 0.25, 0.38), hedge))
+        o.append(box("hedge2", (0.55, L * 0.42, 0.55), (sx * 5.75, L * 0.75, 0.38), hedge))
+        o.append(box("bed", (0.9, 1.3, 0.12), (sx * 5.1, L * 0.5, 0.15), marigold if sx > 0 else rose))
         o.append(box("path", (1.2, L, 0.24), (sx * 6.6, L / 2, 0.0), path))
     register(o, "road_tile", tex="asphalt", uv_scale=3.0)
 
@@ -584,22 +588,18 @@ def container(idx):
     for k in range(4):   # roof ribs
         o.append(box("roof_rib", (TRAIN_W - 0.2, 0.08, 0.04), (0, 1.5 + k * 3.0, TRAIN_H + 0.02), cd))
     # corrugation ribs on both sides
-    for k in range(13):
-        ry = 0.5 + k * (L - 1.0) / 12
+    for k in range(8):   # corrugation ribs (was 13 + 48 rivets: invisible at phone scale, ~1.4k tris)
+        ry = 0.6 + k * (L - 1.2) / 7
         for sx in (-1, 1):
             o.append(box("rib", (0.06, 0.12, TRAIN_H - 0.5), (sx * (TRAIN_W / 2 - 0.01), ry, TRAIN_H / 2), cm))
     for sx in (-1, 1):
         o.append(box("rail", (0.08, L, 0.08), (sx * (TRAIN_W / 2 - 0.02), L / 2, TRAIN_H - 0.02), dark))
         o.append(box("rail_b", (0.08, L, 0.12), (sx * (TRAIN_W / 2 - 0.02), L / 2, 0.11), dark))
-        # rivet rows
-        for k in range(12):
-            o.append(box("rivet", (0.03, 0.05, 0.05), (sx * (TRAIN_W / 2 + 0.03), 0.5 + k * 0.95, 0.4), dark))
-            o.append(box("rivet_t", (0.03, 0.05, 0.05), (sx * (TRAIN_W / 2 + 0.03), 0.5 + k * 0.95, TRAIN_H - 0.3), dark))
         # rust patches
         for k in range(3):
             o.append(box("rust", (0.03, rng.uniform(0.4, 1.2), rng.uniform(0.2, 0.6)), (sx * (TRAIN_W / 2 + 0.035), rng.uniform(1.5, L - 1.5), rng.uniform(0.35, 1.2)), rust if k == 0 else cd))
-        # stencil id text
-        o.append(text_mesh(f"ISB {2000 + idx * 137 % 900}", 0.32, (sx * (TRAIN_W / 2 + 0.045), L * 0.7, 1.9), white, rot=(90, 0, 90 if sx > 0 else -90), extrude=0.01))
+        # stencil id plate (was an extruded text mesh: ~600 tris for a label nobody can read at speed)
+        o.append(box("id_plate", (0.03, 1.4, 0.3), (sx * (TRAIN_W / 2 + 0.035), L * 0.7, 1.9), white))
     # corner castings + fork pockets
     for sx in (-1, 1):
         for yy in (0.15, L - 0.15):
@@ -615,39 +615,48 @@ def container(idx):
         for zz in (0.5, TRAIN_H - 0.6):
             o.append(box("bracket", (0.12, 0.10, 0.10), (x, -0.03, zz), dark))
     for sx in (-1, 1):
-        for zz in (0.6, 1.3, 2.0):
-            o.append(cyl("hinge", 0.04, 0.16, (sx * (TRAIN_W / 2 - 0.06), -0.02, zz), dark, verts=8))
+        for zz in (0.6, 2.0):
+            o.append(box("hinge", (0.08, 0.08, 0.16), (sx * (TRAIN_W / 2 - 0.06), -0.02, zz), dark))
     o.append(box("handle", (0.5, 0.06, 0.06), (0, -0.05, 1.1), dark))
     o.append(box("placard", (0.3, 0.02, 0.3), (0.6, -0.05, 1.7), mat("placard_orange", "#f08a1d")))
     register(o, f"container_{idx}", tex="rust_metal", uv_scale=2.6)
 
 
 def container_truck():
-    """Truck cab pulling a container trailer: 12 m total, roof ridable like a container."""
-    cab = mat("truck_cab", "#f5c400")
-    cab_dark = mat("truck_dark", "#2b2b2b")
+    """Pakistani Bedford truck (12 m, roof ridable at 2.6 m like a container): truck-art cargo body
+    painted on every side, chamak-patti strips and chains, a decorated cab at the far end."""
+    body_m = mat("ta_wood", "#f5b400"); dark = mat("truck_dark", "#2b2b2b")
+    cab = mat("truck_cab", "#1f6fd1"); steel = mat("steel", "#5b6770")
     glass = mat("glass", "#8fd3ff", rough=0.2)
-    cm = mat("cont_red", "#c8322b")
-    steel = mat("steel", "#5b6770")
     o = []
     L = COACH_L
-    # trailer with a 20ft container (near end) - full height so the roof is continuous
-    o.append(box("chassis", (TRAIN_W, L - 3.2, 0.25), (0, (L - 3.2) / 2, 0.75), steel))
-    o.append(box("cont", (TRAIN_W, L - 3.4, TRAIN_H - 0.9), (0, (L - 3.4) / 2 + 0.05, 0.9 + (TRAIN_H - 0.9) / 2), cm, bevel=0.03))
-    for k in range(7):
-        for sx in (-1, 1):
-            o.append(box("rib", (0.06, 0.14, TRAIN_H - 1.2), (sx * (TRAIN_W / 2 - 0.01), 0.6 + k * 1.2, 1.75), cm))
-    # cab at the far end (truck drives away from the runner)
-    o.append(box("cab", (TRAIN_W, 2.6, 1.6), (0, L - 1.4, 1.5), cab, bevel=0.08))
-    o.append(box("cab_roof", (TRAIN_W - 0.2, 2.4, 0.6), (0, L - 1.4, TRAIN_H - 0.3), cab, bevel=0.08))
-    o.append(box("windshield", (TRAIN_W - 0.4, 0.06, 0.8), (0, L - 0.1, 1.9), glass))
-    o.append(box("grille", (1.4, 0.08, 0.6), (0, L - 0.08, 1.1), cab_dark))
+    bl = L - 3.2
+    o.append(box("chassis", (TRAIN_W - 0.2, L - 0.4, 0.3), (0, L / 2, 0.75), steel))
+    o.append(box("cargo", (TRAIN_W, bl, TRAIN_H - 0.95), (0, bl / 2 + 0.05, 0.95 + (TRAIN_H - 0.95) / 2), body_m))
+    o.append(box("cargo_rim", (TRAIN_W + 0.06, bl, 0.12), (0, bl / 2 + 0.05, TRAIN_H - 0.06), mat("ta_red", "#d6202b")))
+    zc = 0.95 + (TRAIN_H - 0.95) / 2
+    hh = TRAIN_H - 1.15
+    for sx, face in ((-1, '-X'), (1, '+X')):
+        o.append(atlas_quad("side_art", bl - 0.3, hh, (sx * (TRAIN_W / 2 + 0.012), bl / 2 + 0.05, zc), "truck_a" if sx < 0 else "truck_b", face, (2, 1)))
+        o.append(atlas_quad("side_chamak", bl, 0.3, (sx * (TRAIN_W / 2 + 0.013), bl / 2 + 0.05, 0.8), "chamak", face, (4, 1)))
+    # the rear panel the runner rides up to: poetry panel + hanging chain strip
+    o.append(atlas_quad("rear_art", TRAIN_W - 0.15, hh, (0, 0.038, zc), "truck_front", '-Y'))
+    o.append(atlas_quad("rear_chamak", TRAIN_W, 0.42, (0, 0.03, 0.66), "chamak", '-Y', (2, 1)))
+    o.append(box("bumper", (TRAIN_W, 0.18, 0.22), (0, 0.1, 0.5), dark))
     for sx in (-1, 1):
-        o.append(box("headlight", (0.3, 0.06, 0.2), (sx * 0.7, L - 0.06, 1.2), mat("headlamp", "#fff2b0", emissive="#fff2b0", emissive_strength=2)))
+        o.append(box("taillight", (0.24, 0.05, 0.14), (sx * 0.72, 0.0, 0.52), mat("tail_red", "#ff2a2a", emissive="#ff2a2a", emissive_strength=1.5)))
+    # cab (far end) with the decorated wooden 'taj' crown, flush with the 2.6 m roof
+    o.append(box("cab", (TRAIN_W, 2.6, 1.6), (0, L - 1.4, 1.5), cab, bevel=0.08))
+    o.append(box("taj", (TRAIN_W, 2.9, 0.45), (0, L - 1.3, TRAIN_H - 0.22), mat("ta_crown", "#e0382b")))
+    o.append(atlas_quad("taj_front", TRAIN_W, 0.42, (0, L + 0.21, TRAIN_H - 0.22), "chamak", '+Y', (2, 1)))
+    for sx, face in ((-1, '-X'), (1, '+X')):
+        o.append(atlas_quad("door_art", 1.6, 0.9, (sx * (TRAIN_W / 2 + 0.012), L - 1.4, 1.3), "qingqi", face))
+    o.append(box("windshield", (TRAIN_W - 0.4, 0.06, 0.7), (0, L - 0.1, 1.95), glass))
+    o.append(box("grille", (1.4, 0.08, 0.6), (0, L - 0.08, 1.1), dark))
     for yy in (1.5, 3.0, L - 1.2):
         for sx in (-1, 1):
-            o.append(cyl("wheel", 0.5, 0.35, (sx * 0.85, yy, 0.5), cab_dark, rot=(0, 90, 0), verts=14))
-    register(o, "container_truck", tex="rust_metal", uv_scale=2.6)
+            o.append(cyl("wheel", 0.5, 0.35, (sx * 0.85, yy, 0.5), dark, rot=(0, 90, 0), verts=10))
+    register(o, "container_truck", tex="atlas")
 
 
 def army_jeep():
@@ -909,7 +918,7 @@ if __name__ == "__main__":
         # station_platform, # dead: unused in Track.js, not exported
         # ground_tile,      # dead: unused in Track.js, not exported
         wall_segment, container_stack,
-        lamp_post, dhaba, bench, rickshaw,
+        lamp_post, dhaba, bench, rickshaw, rickshaw_cng,
         # gantry,           # dead: unused in Track.js, not exported
         # wires,            # dead: unused in Track.js, not exported
         # station_roof,     # dead: unused in Track.js, not exported
