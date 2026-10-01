@@ -537,7 +537,7 @@ def station_roof():
 # ----------------------------------------------------------------------------
 # Islamabad road theme
 # ----------------------------------------------------------------------------
-def road_tile():
+def road_tile(zebra=False):
     """3-lane asphalt road tile (12 m): dashed lane lines, black/white kerbs, CDA green belt with a
     clipped hedge and marigold beds, footpath."""
     asphalt = mat("asphalt", "#5a5d63"); asphalt2 = mat("asphalt2", "#52555c")
@@ -564,7 +564,16 @@ def road_tile():
         o.append(box("hedge2", (0.55, L * 0.42, 0.55), (sx * 5.75, L * 0.75, 0.38), hedge))
         o.append(box("bed", (0.9, 1.3, 0.12), (sx * 5.1, L * 0.5, 0.15), marigold if sx > 0 else rose))
         o.append(box("path", (1.2, L, 0.24), (sx * 6.6, L / 2, 0.0), path))
-    register(o, "road_tile", tex="asphalt", uv_scale=3.0)
+    # wear: a manhole cover, a crack seam, a tar patch
+    o.append(cyl("manhole", 0.35, 0.012, (-1.9, 6.5, 0.006), mat("manhole", "#3a3c40"), verts=8))
+    o.append(box("crack", (0.05, 3.2, 0.008), (0.6, 9.0, 0.004), mat("crack", "#3b3d42"), rot=(0, 0, 18)))
+    o.append(box("tar", (1.1, 0.8, 0.006), (2.3, 4.6, 0.003), mat("tar", "#46494f")))
+    if zebra:   # zebra crossing flanked by stop lines
+        for k in range(9):
+            o.append(box("zebra", (0.45, 2.6, 0.012), (-3.0 + k * 0.75, 6.0, 0.007), paint))
+        for yy in (4.2, 7.8):
+            o.append(box("stop_line", (6.8, 0.25, 0.012), (0, yy, 0.007), paint))
+    register(o, "road_tile_zebra" if zebra else "road_tile", tex="asphalt", uv_scale=3.0)
 
 
 def container(idx):
@@ -925,6 +934,7 @@ if __name__ == "__main__":
         road_tile, container_truck, army_jeep, dirt_ramp, police_barricade, road_closed_gantry, cones, teargas, tyre_stack, police_van, flag_pole,
     ):
         fn()
+    road_tile(zebra=True)
     for i in range(4):
         wall_graffiti(i)
     for i in range(6):

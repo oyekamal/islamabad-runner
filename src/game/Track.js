@@ -199,7 +199,7 @@ export class Track {
 
     for (let i = 0; i < BLOCK_TILES; i++) {
       const tz = zNear - i * TILE_L;
-      this._decor('road_tile', 0, 0, tz);
+      this._decor(i === 2 && !warm && !safe && chance(0.2) ? 'road_tile_zebra' : 'road_tile', 0, 0, tz);   // same draw call, painted zebra crossing
       if (tunnel) this._decor('tunnel', 0, 0, tz, 0, [1, 1.6, 1]);
       else this._sideScenery(zone.id, tz, i);
     }
@@ -527,14 +527,16 @@ export class Track {
         if (inZone === 1200) this._decor('landmark_metro_bridge', 0, 0, tz - 6);
         break;
       case 'redzone':
-        if (inZone === 1860) this._decor('landmark_monument', s * 15, 0, tz - 8, face);
-        if (inZone === 2280) this._decor('landmark_parliament', s * 19, 0, tz - 16, face);
+        if (inZone === 1860) this._decor('landmark_monument', s * 16, 0, tz - 34, face);   // mid-block: the cleared block keeps the line of sight open
+        if (inZone === 2280) this._decor('landmark_parliament', s * 19, 0, tz - 30, face);
         break;
       case 'dchowk':
         if (inZone === 2940) this._decor('landmark_dchowk_gate', 0, 0, tz - BLOCK_L + 1);   // ride under it exactly at 3000 m
         break;
     }
   }
+
+  _landmarkBlock() { const z = this.blockDistance % ZONE_LENGTH; return z === 1860 || z === 2280; }
 
   _sideScenery(zoneId, tz, i) {
     const both = [-1, 1];
@@ -546,8 +548,7 @@ export class Track {
         if (i % 2 === 1) this._decor('lamp_bunting', 0, 0, tz - 4);   // one prop = both lamps + Jashn-e-Azadi bunting
         if (i === 2) this._building(pick(both), tz);
         if (i === 3 && chance(0.7)) streetProp(pick(both), tz - 4);
-        if (i === 4) { const s = pick(both); if (chance(0.5)) this._decor(pick(['billboard_0', 'billboard_1', 'billboard_2']), s * 10.5, 0, tz, s > 0 ? -0.35 : 0.35); else this._building(s, tz, ['building_0', 'building_1', 'building_3', 'building_5']); }
-        if (i === 0 && chance(0.4)) for (const s of both) this._decor(chance(0.6) ? 'pine' : 'tree', s * rnd(9, 13), 0, tz - rnd(0, 6));
+        if (i === 4) { const s = pick(both); if (chance(0.5)) this._decor(pick(['billboard_0', 'billboard_1', 'billboard_2']), s * 10.5, 0, tz, s > 0 ? -0.35 : 0.35); else if (chance(0.5)) this._building(s, tz, ['building_0', 'building_1', 'building_3', 'building_5']); }
         break;
       case 'chokepoint':
         for (const s of both) this._wall(s, tz);
@@ -560,7 +561,8 @@ export class Track {
         break;
       case 'redzone':
         for (const s of both) this._wall(s, tz);
-        if (i % 2 === 0) for (const s of both) this._building(s, tz, ['building_2', 'building_4', 'building_5', 'building_1']);   // towers are modelled tall: no Y-stretch (it smeared the window decals)
+        // keep the Pakistan Monument / Parliament blocks open so the landmark isn't hidden behind towers
+        if (i % 2 === 0 && !this._landmarkBlock()) for (const s of both) this._building(s, tz, ['building_2', 'building_4', 'building_5', 'building_1']);   // towers are modelled tall: no Y-stretch (it smeared the window decals)
         if (i === 1 && chance(0.6)) { const s = pick(both); this._decor(pick(['billboard_0', 'billboard_2']), s * 10.5, 0, tz, s > 0 ? -0.35 : 0.35); }
         if (i === 3) for (const s of both) this._decor('lamp_post', s * 6.4, 0, tz - 4, s > 0 ? Math.PI : 0);
         if (i === 4 && chance(0.5)) this._decor('overpass_sign', 0, 0, tz);
