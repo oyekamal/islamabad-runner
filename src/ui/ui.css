@@ -605,3 +605,53 @@ details.go-more.all .btn.compact { width: 100%; box-sizing: border-box; margin-t
 .rps-count .nast { font-size: min(19vw, 84px); line-height: 1.1; }
 .rps-count span { margin-top: 0; font-size: min(7vw, 28px); }
 .panel.gameover.arrested .btn small { display: none; }
+
+/* ------- round 7 ------- */
+/* entry: bigger, fully visible ring; Save Me is the only secondary button, Play again / Home are text links */
+.luck-face { width: 128px; height: 128px; margin: 26px 0 22px; }
+.luck-ring { inset: -26px; width: calc(100% + 52px); height: calc(100% + 52px); }
+.luck-ring circle { stroke-width: 8; }
+.luck-ring .bg { stroke: rgba(255,255,255,.4); }
+.luck-ring .fg { stroke: #fff; filter: drop-shadow(0 0 5px rgba(0,0,0,.6)); }
+.luck-sec { right: -30px; bottom: -22px; }
+.panel.gameover.arrested .row[style] { flex-wrap: wrap; }
+.panel.gameover.arrested .btn[data-act="revive"] { flex: 1 1 100%; max-width: 100%; }
+.panel.gameover.arrested .go-actions { display: flex; flex: 1 1 100%; justify-content: center; gap: 28px; margin-top: 6px; }
+.panel.gameover.arrested .go-actions .btn { flex: 0 0 auto; border: 0; background: transparent !important; color: #4a5368 !important; text-decoration: underline; font-size: 14px; padding: 4px 6px; border-radius: 0; }
+/* countdown: big centred numeral in the band above his lowered cap */
+.rps-countwrap { inset: 8% 0 auto 0; height: 34%; padding-top: 0; align-items: center; justify-content: center; }
+.rps-count { flex-direction: column; gap: 0; }
+.rps-count .nast { font-size: min(34vw, 150px); line-height: 1.15; }
+.rps-count span { margin-top: -4px; font-size: min(6vw, 24px); }
+/* reveal: bars run the full height of the screen, text sits above them */
+.rps-bars { inset: 0; }
+.rps-bars::after { display: none; }
+.rps-bars i { width: 5.5%; margin-right: 1.5%; }
+.rps-bars::before { top: 0; }
+.rps-bars { z-index: 2; }
+.rps-verdict { font-size: clamp(30px, 9.5vw, 40px); }
+/* full-screen aftermath: the lose reveal carries straight into the game-over, jailed ranger still smug behind it */
+.overlay:has(> .panel.gameover.busted.full) { background: transparent; padding: 0; }
+.panel.gameover.busted.full { position: fixed; inset: 0; z-index: 70; width: auto; max-width: none; margin: 0; padding: 0; border-radius: 0; background: transparent; box-shadow: none; color: #fff; overflow: hidden;
+  border: 12px solid; border-image: repeating-linear-gradient(45deg, #e0382b 0 14px, #ffcc33 14px 28px, #1fb2a6 28px 42px, #7b3fe4 42px 56px, #ff7a1a 56px 70px) 12; display: block; }
+.panel.gameover.busted.full::before, .panel.gameover.busted.full::after { display: none; }
+.panel.gameover.busted.full .lights { position: absolute; left: 0; right: 0; top: 0; height: 14px; background: linear-gradient(90deg, #ff2a2a 0 50%, #2a50ff 50% 100%); animation: busted-lights .5s steps(1) infinite; z-index: 3; }
+.panel.gameover.busted.full .rps-bars { position: absolute; display: flex; justify-content: flex-start; transform: none; animation: none; padding: 0; pointer-events: none; }
+.panel.gameover.busted.full .rps-bars i:nth-child(-n+2) { display: block; }
+.panel.gameover.busted.full .busted-head { position: absolute; left: 0; right: 0; top: 49%; margin: 0; padding: 0; background: none; z-index: 3; transform: translateY(-50%); }
+.panel.gameover.busted.full .busted-head .stamp .nast { font-size: 30px; line-height: 1.6; }
+.bz-card { position: absolute; left: 12%; right: 12%; top: 56%; z-index: 3; text-align: center; background: linear-gradient(90deg, transparent, rgba(10,10,24,.82) 8%, rgba(10,10,24,.82) 92%, transparent); padding: 8px 0 10px; }
+.bz-score { display: flex; justify-content: center; align-items: flex-end; gap: 26px; }
+.bz-col { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.bz-col small { font-size: 13px; font-weight: 900; letter-spacing: 2px; color: #cfd5e6; }
+.bz-col b { font-size: clamp(54px, 17vw, 76px); font-weight: 900; color: #ffe14a; -webkit-text-stroke: 3px #0d0f1c; paint-order: stroke fill; text-shadow: 0 5px 0 #0d0f1c; font-variant-numeric: tabular-nums; }
+.bz-col.best b { color: #fff; font-size: clamp(34px, 11vw, 50px); }
+.bz-coins { margin-top: 6px; font-size: 20px; font-weight: 900; color: #ffcc33; text-shadow: 0 2px 0 #000; }
+.bz-coins span { color: #cfd5e6; font-size: 15px; }
+.bz-actions { position: absolute; left: 10%; right: 10%; bottom: calc(4% + var(--safe-bottom)); z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.bz-actions .bz-play { width: 100%; font-size: clamp(26px, 8vw, 32px); padding: 16px 10px; border-radius: 22px; border: 4px solid #0d0f1c; }
+.bz-home { background: none; border: 0; color: #cfd5e6; font-weight: 800; font-size: 15px; text-decoration: underline; padding: 4px 10px; }
+
+.rps-countwrap { inset: 7% 0 auto 0; height: 31%; }
+.rps-count .nast { font-size: min(28vw, 124px); line-height: 1.1; }
+.rps-bust { top: 46%; transform: translateX(-50%) rotate(-8deg) scale(.85); }

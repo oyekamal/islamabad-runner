@@ -679,6 +679,9 @@ export class UI {
     return unaffordable[0] || null;
   }
 
+  /** Tear down the standoff stage if it is still on screen (it stays up behind the post-loss game-over). */
+  _endStage() { const g = this.game; if (g.standoff) { g.standoff.dispose(); g.standoff = null; } }
+
   showGameOver(args) {
     const { run, canRevive, keysNeeded, cause, coinsNeeded, canReviveWithCoins } = args;
     this._goArgs = args;
@@ -737,7 +740,18 @@ export class UI {
         <div class="row go-actions"><button class="btn orange" data-act="again">Play again</button><button class="btn ghost small" data-act="home">Home</button></div>
       </div>
     `;
-    const el = h(`<div class="overlay ui-block fade-in"><div class="panel gameover ${canLuck ? 'arrested' : 'final'} ${luckLost ? 'busted' : ''}">
+    const bestScore = Math.max(s.highScore || 0, Math.floor(run.score));
+    const bustedHtml = `<div class="overlay ui-block fade-in"><div class="panel gameover busted full">
+      <i class="lights"></i>
+      <div class="rps-bars">${'<i></i>'.repeat(9)}</div>
+      <div class="busted-head"><div class="stamp"><b class="nast">پکڑا گیا!</b><small>Pakra gaya</small></div></div>
+      <div class="bz-card">
+        <div class="bz-score"><div class="bz-col"><small>SCORE</small><b data-count="score">0</b></div><div class="bz-col best"><small>${isBest ? '★ NEW BEST' : 'BEST'}</small><b>${fmt(bestScore)}</b></div></div>
+        <div class="bz-coins">+<b data-count="coins">0</b>${perkBonus ? ` (+${perkBonus})` : ''} coins <span>· ${fmt(dist)} m</span></div>
+      </div>
+      <div class="bz-actions"><button class="btn orange bz-play" data-act="again">PLAY AGAIN</button><button class="bz-home" data-act="home">Home</button></div>
+    </div></div>`;
+    const el = luckLost ? h(bustedHtml) : h(`<div class="overlay ui-block fade-in"><div class="panel gameover ${canLuck ? 'arrested' : 'final'} ${luckLost ? 'busted' : ''}">
       ${luckLost ? '<div class="busted-head"><i class="lights"></i><div class="stamp"><b class="nast">پکڑا گیا!</b><small>Pakra gaya</small></div></div>' : '<div class="caught-title">ARRESTED!</div>'}
       ${canLuck ? `<button class="luck-hero" data-act="luck"><span class="luck-face"><svg class="luck-ring" viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" cx="50" cy="50" r="46"/></svg>${rangerFaceSVG()}<em class="luck-sec">6</em></span><b>TRY YOUR LUCK?</b><i>Beat Ranger sahab — win and ride free</i><span class="luck-shine"></span></button>` : ''}
       ${canLuck ? actions : finalBlock}
@@ -750,6 +764,7 @@ export class UI {
     if (ring) { ring.style.strokeDasharray = '289'; ring.style.strokeDashoffset = '0'; }
     let t = 6.0;
     const iv = timer ? setInterval(() => {
+      if (g.offerFreeze) return;   // QA-only: freeze the countdown so a screenshot can catch it mid-drain
       t -= 0.1; if (ring) { ring.style.strokeDashoffset = String(289 * (1 - Math.max(0, t) / 6)); ring.classList.toggle('late', t < 2.2); const sec = el.querySelector('.luck-sec'); if (sec) sec.textContent = String(Math.max(0, Math.ceil(t))); } timer.style.width = Math.max(0, t / 6 * 100) + '%';
       if (t <= 0) {
         clearInterval(iv);
@@ -766,11 +781,11 @@ export class UI {
       if (act === 'luck') { clearInterval(iv); if (g.beginLuck()) { el.remove(); this.showStandoff(); } }
       if (act === 'revive') { clearInterval(iv); if (g.revive()) el.remove(); }
       if (act === 'revive-coins') { clearInterval(iv); if (typeof g.reviveWithCoins === 'function' && g.reviveWithCoins()) el.remove(); }
-      if (act === 'home') { clearInterval(iv); g.goToMenu(); }
+      if (act === 'home') { clearInterval(iv); this._endStage(); g.goToMenu(); }
       // BUG B fix: this used to skip showTutorial() (unlike startFromMenu), so a death mid-tutorial
       // followed by "Play again" silently dropped the rest of the tutorial — tutorialStep froze and
       // no caption ever appeared again until the player went Home and back in through the menu.
-      if (act === 'again') { clearInterval(iv); g.finishRun(); g.startRun(); this.showHUD(); if (!g.save.data.tutorialDone) this.showTutorial(); }
+      if (act === 'again') { clearInterval(iv); this._endStage(); g.finishRun(); g.startRun(); this.showHUD(); if (!g.save.data.tutorialDone) this.showTutorial(); }
     });
     this.root.appendChild(el);
   }
@@ -815,7 +830,7 @@ export class UI {
       delete el.dataset.result; el.dataset.phase = 'pick';
       setHands('rock', 'rock'); me.className = 'rps-hand me'; cop.className = 'rps-hand cop';
       msg.innerHTML = 'Chuno! <small>Pick your hand</small>';
-      g.standoff.setPose('idle'); g.standoff.setExpression('neutral'); g.standoff.setFocus(false); g.standoff.setMood('neutral');
+      g.standoff.setPose('idle'); g.standoff.setExpression('neutral'); g.standoff.setFocus(false); g.standoff.setLower(false); g.standoff.setMood('neutral');
     };
     // coin spray + confetti on a win, drawn on a throwaway 2D canvas
     const celebrate = () => {
@@ -823,10 +838,10 @@ export class UI {
       const W = fx.width = el.clientWidth, H = fx.height = el.clientHeight, ctx = fx.getContext('2d');
       const fxf = el.querySelector('.rps-fx-front'); fxf.width = W; fxf.height = H; const ctf = fxf.getContext('2d');
       const cols = ['#e0382b', '#ffcc33', '#1fb2a6', '#7b3fe4', '#ff7a1a', '#ffffff'];
-      const zone = { x0: W * 0.2, x1: W * 0.8, y0: H * 0.02, y1: H * 0.5 };
-      const ps = Array.from({ length: 300 }, (_, i) => {
-        const coin = i < 200, lane = i % 3, ang = -Math.PI / 2 + (lane === 0 ? 0 : lane === 1 ? -1 : 1) * (0.2 + Math.random() * 0.65) + (Math.random() - 0.5) * (lane === 0 ? 0.8 : 0.15), v = 750 + Math.random() * 900;
-        return { coin, front: coin && i % 4 === 0, x: W * (lane === 0 ? 0.5 : lane === 1 ? 0.1 : 0.9), y: H * 0.82, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, r: coin ? 20 + Math.random() * 18 : 7 + Math.random() * 6, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14, c: cols[i % cols.length], delay: Math.random() * 0.5 };
+      const zones = [{ x0: W * 0.18, x1: W * 0.82, y0: 0, y1: H * 0.52 }, { x0: W * 0.04, x1: W * 0.96, y0: H * 0.5, y1: H * 0.8 }];   // face + torso, and the hands row
+      const ps = Array.from({ length: 220 }, (_, i) => {
+        const coin = i < 140, lane = i % 3, ang = -Math.PI / 2 + (lane === 0 ? 0 : lane === 1 ? -1 : 1) * (0.2 + Math.random() * 0.65) + (Math.random() - 0.5) * (lane === 0 ? 0.8 : 0.15), v = 750 + Math.random() * 900;
+        return { coin, front: false, x: W * (lane === 0 ? 0.5 : lane === 1 ? 0.1 : 0.9), y: H * 0.82, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, r: coin ? 20 + Math.random() * 18 : 7 + Math.random() * 6, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14, c: cols[i % cols.length], delay: Math.random() * 0.5 };
       });
       let last = performance.now();
       const drawCoin = (c, q, gloss) => {
@@ -846,7 +861,7 @@ export class UI {
         for (const q of ps) {
           if ((q.delay -= dt) > 0) continue;
           q.vy += 1500 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.rot += q.vr * dt;
-          if (q.x > zone.x0 && q.x < zone.x1 && q.y > zone.y0 && q.y < zone.y1) continue;   // keep his face clear
+          if (zones.some((z) => q.x > z.x0 && q.x < z.x1 && q.y > z.y0 && q.y < z.y1)) continue;   // keep his face and the hands clear
           const inFront = q.front && (q.x < W * 0.15 || q.x > W * 0.85);                      // front coins only at the far sides, so they never cover the hands
           const c = inFront ? ctf : ctx;
           c.save(); c.translate(q.x, q.y);
@@ -865,7 +880,7 @@ export class UI {
       el.dataset.phase = 'count';
       setHands(pick, 'rock'); me.classList.add('swing'); cop.classList.add('swing');   // your chosen hand shakes with his fist
       msg.innerHTML = '';
-      g.standoff.setPose('beat');
+      g.standoff.setPose('beat'); g.standoff.setLower(true);
       ['EK', 'DO', 'TEEN'].forEach((w, i) => later(() => {
         countWrap.innerHTML = `<div class="rps-count" data-n="${i + 1}"><b class="nast">${NAST[w]}</b><span>${w}${w === 'TEEN' ? '!' : '...'}</span></div>`;
         el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
@@ -878,14 +893,14 @@ export class UI {
         me.classList.remove('swing'); cop.classList.remove('swing');
         setHands(pick, NAMES[round.cop]);
         me.classList.add('land'); cop.classList.add('land');
-        g.standoff.kick(1); g.standoff.setFocus(true);   // every reveal uses the same close camera
+        g.standoff.kick(1); g.standoff.setFocus(true); g.standoff.setLower(false);   // every reveal uses the same close camera
         const say = { win: ['MAAN GAYA!', 'Ranger sahab gives in. You ride on!'], lose: ['CHALO THANE!', 'Ranger sahab wins. Off to the thana.'], draw: ['BARABAR!', 'Same hand. Phir se!'] }[round.result];
         msg.innerHTML = `<span class="rps-verdict">${say[0]}</span><small>${say[1]}</small>`;
         if (round.result === 'win') { g.standoff.setPose('sheepish'); g.standoff.setExpression('sheepish'); g.standoff.setMood('win'); g.audio.say('rpsWin'); later(celebrate, 250); }
         else if (round.result === 'lose') { g.standoff.setPose('smug'); g.standoff.setExpression('smug'); g.standoff.setMood('lose'); g.audio.say('rpsLose'); el.classList.add('jail'); }
         if (round.result === 'draw') later(reset, 900);
         else if (round.result === 'win') later(() => { if (g.luckWin()) finish(); }, 1700 + (g.standoffHold || 0));
-        else later(() => { g.luckLose(); finish(); this.showGameOver(this._goArgs); }, 2300 + (g.standoffHold || 0));   // standoffHold: QA-only screenshot delay
+        else later(() => { g.luckLose(); el.remove(); this.showGameOver(this._goArgs); }, 2300 + (g.standoffHold || 0));   // standoffHold: QA-only screenshot delay
       }, 3 * BEAT + 60 + (g.standoffRevealHold || 0));   // standoffRevealHold / standoffHold: QA-only delays so screenshots can catch a state
     });
     this.root.appendChild(el);

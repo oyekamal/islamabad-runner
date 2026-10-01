@@ -40,11 +40,15 @@ const shot = (page, n) => page.screenshot({ path: `${SHOTS}/${n}.png` });
   await die(page);
   check('offer: Try-your-luck button is on the game-over panel', await page.locator('[data-act="luck"]').count() === 1);
   await page.waitForFunction(() => { const r = document.querySelector('.luck-ring .fg'); return r && parseFloat(r.style.strokeDashoffset) > 70; }, null, { timeout: 20000 });   // mid-countdown: the ring has visibly drained
+  await page.evaluate(() => { window.__game.offerFreeze = true; });   // hold the ring mid-drain for the screenshot
   const off1 = await page.evaluate(() => parseFloat(document.querySelector('.luck-ring .fg').style.strokeDashoffset));
   await shot(page, '1-offer');
   await page.waitForTimeout(500);
   const off2 = await page.evaluate(() => { const r = document.querySelector('.luck-ring .fg'); return r ? parseFloat(r.style.strokeDashoffset) : 289; });
-  check('ENTRY: the countdown ring drains', off2 > off1, `${off1.toFixed(0)} -> ${off2.toFixed(0)} of 289`);
+  await page.evaluate(() => { window.__game.offerFreeze = false; });
+  await page.waitForTimeout(500);
+  const off3 = await page.evaluate(() => { const r = document.querySelector('.luck-ring .fg'); return r ? parseFloat(r.style.strokeDashoffset) : 289; });
+  check('ENTRY: the countdown ring drains', off3 > off1, `${off1.toFixed(0)} -> ${off3.toFixed(0)} of 289`);
   check('ENTRY: arrested state hides the chip, flavour lines, points line and stats', !(await page.locator('.panel.gameover .run-owner').isVisible()) && !(await page.locator('.panel.gameover .go-final').isVisible()) && await page.locator('.luck-hero').isVisible() && await page.locator('[data-act="revive"]').isVisible());
   await page.click('[data-act="luck"]');
   await page.waitForSelector('.rps [data-pick="rock"]', { timeout: 5000 });
@@ -105,6 +109,9 @@ const shot = (page, n) => page.screenshot({ path: `${SHOTS}/${n}.png` });
   check('LOSE reaches plain game over', st.state === 'dead' && st.go, JSON.stringify(st));
   check('LOSE offers no luck and no revive again', !st.luck && !st.rev, JSON.stringify(st));
   await shot(page, '6-after-lose');
+  const bb = await page.locator('.panel.gameover.busted').boundingBox();
+  check('AFTERMATH: the post-loss game-over is full-screen (450x800) with score, best, coins and a PLAY AGAIN', !!bb && bb.width >= 440 && bb.height >= 790 && await page.locator('.bz-score .bz-col.best').isVisible() && await page.locator('.bz-coins').isVisible() && await page.locator('[data-act="again"].bz-play').isVisible(), JSON.stringify(bb));
+  check('AFTERMATH: the jailed ranger stage is still up behind it', await page.evaluate(() => !!window.__game.standoff));
   check('AFTERMATH: loss panel carries the busted header (stamp + bars), not a plain card', await page.locator('.panel.gameover.busted .busted-head .stamp').isVisible());
   check('no page errors (lose)', errs.length === 0, errs.join(' | '));
   await ctx.close();
