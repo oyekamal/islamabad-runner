@@ -8,6 +8,8 @@ import { Input } from './Input.js';
 import { Audio } from './Audio.js';
 import { Save } from './Save.js';
 import { WeatherCheck } from './WeatherCheck.js';
+import { NewsCheck } from './NewsCheck.js';
+import { NewsBoards } from './NewsBoards.js';
 import { CHARACTERS, BIKES } from '../data/characters.js';
 import { MISSION_SETS, MAX_MULTIPLIER, DAILY_WORDS, DAILY_REWARDS } from '../data/missions.js';
 
@@ -70,6 +72,10 @@ export class Game {
     this.player = new Player(assets, this.scene, this.characterDef(), this.bikeDef());
     this.chaser = new Chaser(assets, this.scene);
     for (const root of [this.player.group, this.chaser.group]) root.traverse((o) => { if (o.isMesh || o.isSkinnedMesh) o.castShadow = true; });
+    // Islamabad news headlines on the roadside billboards (NewsCheck.js / NewsBoards.js). Same contract
+    // as weather: boards exist and are readable from frame 1 (evergreen lines), real headlines swap in later.
+    this.news = new NewsCheck();
+    this.newsBoards = new NewsBoards(this.news, () => (this.weather ? this.weather.state : null));
     this.track = new Track(assets, this.scene, this);
     this.fx = new Effects(this.scene);
     this._buildSkyline();
