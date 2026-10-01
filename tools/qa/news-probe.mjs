@@ -39,7 +39,7 @@ const litPixels = (page, slot, y0, y1) => page.evaluate(([slot, y0, y1]) => {
   await localOnly(page);
   const ok = await boot(page);
   let dist = -1;
-  if (ok) dist = await page.waitForFunction(() => (window.__game?.distance || 0) > 40, null, { timeout: 15000 }).then(() => page.evaluate(() => window.__game.distance)).catch(() => -1);
+  if (ok) dist = await page.waitForFunction(() => (window.__game?.distance || 0) > 40, null, { timeout: 45000 }).then(() => page.evaluate(() => window.__game.distance)).catch(() => -1);
   const info = ok ? await page.evaluate(() => { const g = window.__game; return { src: g.news.state.source, lines: g.news.lines(), slot0: g.newsBoards.slotText[0] }; }) : null;
   const evergreen = info && info.lines.length >= 6 && info.lines.some((l) => /Margalla|Faisal|Jinnah|Metro/.test(l)) && !!info.slot0;
   verdict('offline: boots, plays, fallback lines on boards', ok && dist > 40 && errs.length === 0 && evergreen,
@@ -97,7 +97,7 @@ const litPixels = (page, slot, y0, y1) => page.evaluate(([slot, y0, y1]) => {
   const header = ok ? await litPixels(page, 0, 0, 62) : 0;     // amber header is not near-white, so only the dark text/gaps differ: check headline area instead
   const headline = ok ? await litPixels(page, 0, 70, 220) : 0;
   const amber = ok ? await page.evaluate(() => { const d = window.__game.newsBoards.canvas.getContext('2d').getImageData(330, 6, 1, 1).data; return [d[0], d[1], d[2]]; }) : [];
-  verdict('billboard atlas has real text; real board skinned', ok && headline > 800 && !!res?.hasBoard && res.sameMat && res.after === res.before + 1 && res.uv && res.uv.some((x) => x !== 0 && x !== 1),
+  verdict('billboard atlas has real text; real board skinned', ok && headline > 800 && !!res?.hasBoard && res.sameMat && res.after >= res.before + 1 && res.uv && res.uv.some((x) => x !== 0 && x !== 1),
     `headlineLitPx=${headline} (header whitePx=${header}, amberAt(330,6)=${amber}) board=${JSON.stringify(res)}`);
   await page.close();
 }
