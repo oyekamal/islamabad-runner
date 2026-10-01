@@ -509,3 +509,58 @@ details.go-more.all .btn.compact { width: 100%; box-sizing: border-box; margin-t
 .luck-text i { white-space: nowrap; font-size: clamp(11px, 3.3vw, 14px); letter-spacing: 0; }
 .luck-text b { white-space: nowrap; }
 .luck-face { flex-basis: 64px; height: 64px; }
+
+/* ------- round 5 ------- */
+/* headline: high contrast, thick dark outline; dark plate behind it so nothing competes */
+.rps-msg::before { content: ''; position: absolute; left: -2%; right: -2%; top: -6px; bottom: -4px; z-index: -1; background: linear-gradient(90deg, transparent, rgba(12,10,30,.72) 14%, rgba(12,10,30,.72) 86%, transparent); border-radius: 20px; }
+.rps-msg { z-index: 3; }
+.rps-verdict { color: #fff !important; -webkit-text-stroke: 7px #0d0f1c; paint-order: stroke fill; text-shadow: 0 6px 0 #0d0f1c; font-size: clamp(34px, 11vw, 46px); }
+.rps[data-result="win"] .rps-verdict { color: #ffe14a !important; }
+.rps[data-result="lose"] .rps-verdict { color: #fff !important; }
+.rps[data-result="draw"] .rps-verdict { color: #e6d6ff !important; }
+.rps-msg small { text-shadow: 0 2px 0 #0d0f1c; color: #fff; opacity: 1; }
+/* reveal hands: smaller and lower, so his face and torso carry the reaction */
+.rps-stage { top: 57%; padding: 0 14%; }
+.rps-side { flex: 0 0 34%; }
+.rps-hand.land { animation-name: rps-land5; }
+@keyframes rps-land5 { from { transform: translateY(-40px) scale(.5); } to { transform: translateY(4px) scale(1.04); } }
+.rps-vs { margin-top: 56px; }
+/* who is who: chips above the fists, yours left, his right */
+.rps-tag { margin-top: 0; margin-bottom: 4px; font-size: 12px; padding: 2px 10px; border-radius: 999px; border: 2px solid #1a2238; box-shadow: 0 2px 0 #1a2238; white-space: nowrap; text-shadow: none; }
+.rps-tag.you { background: #2c3e8f; color: #fff; }
+.rps-tag.cop { background: #bda56c; color: #1a2238; }
+.rps[data-phase="reveal"] .rps-tag { opacity: 1; }
+/* countdown numeral: dark outline, well below his chin */
+.rps-countwrap { padding-top: 41%; }
+.rps-count .nast { font-size: min(21vw, 96px); line-height: 1.2; -webkit-text-stroke: 7px #0d0f1c; paint-order: stroke fill; text-shadow: 0 6px 0 #0d0f1c; }
+.rps-count span { font-size: min(5.5vw, 22px); -webkit-text-stroke: 4px #0d0f1c; paint-order: stroke fill; }
+/* jail: thick, dark, close-up bars at the edges; hands sit inside them */
+.rps-bars { padding: 0; }
+.rps-bars i { background: linear-gradient(90deg, #07080d, #3b4254 38%, #07080d); border: 3px solid #020308; box-shadow: 0 0 14px rgba(0,0,0,.8); width: 7%; margin-right: 2%; }
+.rps-bars i:nth-child(-n+2) { display: block; }
+.rps-bars i:nth-child(3) { display: none; }
+.rps-bars i:nth-child(7) { display: none; }
+.rps-bars i:nth-child(n+8):nth-child(-n+9) { display: block; margin-left: 0; margin-right: 0; }
+.rps-bars i:nth-child(8) { margin-left: auto; margin-right: 2%; }
+.rps-bars::before { height: 26px; background: linear-gradient(#3b4254, #07080d); border: 3px solid #020308; top: 1%; }
+.rps.jail .rps-flash::before, .rps.jail .rps-flash::after { width: 30%; }
+
+/* ------- entry: arrested state is title + hero + Save Me + small row; the rest waits for the offer to end ------- */
+.panel.gameover.arrested .go-final { display: none; }
+.panel.gameover.arrested.expired .go-final { display: block; }
+.panel.gameover.arrested .caught-title { margin-bottom: 10px; }
+.panel.gameover.arrested .luck-hero { margin-top: 0; }
+.panel.gameover.arrested .btn.compact.wide { font-size: 14px; padding: 7px 8px; width: 88%; margin: 0 auto; }
+.panel.gameover.arrested .go-actions { margin-top: 12px; }
+.panel.gameover.arrested .go-actions .btn.orange { font-size: 15px; padding: 9px 12px; }
+.panel.gameover.arrested .btn.ghost.small { font-size: 13px; padding: 9px 12px; }
+.panel.gameover.arrested.expired .luck-hero { display: none; }
+/* after a loss the header carries the standoff: jail bars + police lights + the stamp */
+.panel.gameover.busted { overflow: hidden; }
+.busted-head { position: relative; margin: -18px -18px 12px; padding: 26px 10px 14px; text-align: center; border-radius: 26px 26px 0 0;
+  background: repeating-linear-gradient(90deg, #07080d 0 12px, #4a5266 12px 17px, #07080d 17px 30px), #07080d; }
+.busted-head .lights { position: absolute; left: 0; right: 0; top: 0; height: 12px; background: linear-gradient(90deg, #ff2a2a 0 50%, #2a50ff 50% 100%); animation: busted-lights .5s steps(1) infinite; }
+@keyframes busted-lights { 0% { transform: none; } 50% { transform: scaleX(-1); } }
+.busted-head .stamp { display: inline-flex; flex-direction: column; align-items: center; background: var(--red); color: #fff; border: 5px solid #fff; box-shadow: 0 0 0 4px var(--red), 0 8px 18px rgba(0,0,0,.5); padding: 4px 22px 4px; transform: rotate(-4deg); }
+.busted-head .stamp .nast { font-family: "NastaliqCount", "Noto Nastaliq Urdu", serif; font-size: 34px; line-height: 1.7; word-spacing: .3em; white-space: nowrap; direction: rtl; }
+.busted-head .stamp small { font-weight: 900; font-size: 12px; letter-spacing: 3px; margin-top: -2px; }

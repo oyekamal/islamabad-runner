@@ -710,17 +710,11 @@ export class UI {
     const distLine = newBestDist
       ? '<div class="newbest dist">★ NEW BEST DISTANCE ★</div>'
       : (s.bestDistance > dist ? `<div class="small-note dist-short">${fmt(s.bestDistance - dist)} m short of your best distance</div>` : '');
-    const el = h(`<div class="overlay ui-block fade-in"><div class="panel gameover">
-      <div class="caught-title">ARRESTED!</div>
+    const finalBlock = `<div class="go-final">
       <div class="run-owner">👤 ${escHtml(s.playerName || 'Guest')}</div>
       <div class="small-note" style="margin:0 0 4px">${causeText}</div>
       <div class="small-note death-line">${this._deathLine(cause)}</div>
-      ${canLuck ? `<button class="luck-hero" data-act="luck"><span class="luck-face"><svg class="luck-ring" viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" cx="50" cy="50" r="46"/></svg>${rangerFaceSVG()}</span><span class="luck-text"><b>TRY YOUR LUCK?</b><i>Beat Ranger sahab — win and ride free</i></span><span class="luck-shine"></span></button>` : ''}
       <div class="go-sum">${isBest ? '★ ' : ''}${fmt(Math.floor(run.score))} pts · ${fmt(dist)} m</div>
-      <div class="row" style="flex-direction:column">
-        ${luckLost ? '<div class="small-note luck-lost">Ranger sahab ne jeet liya. No saving this time.</div>' : `<button class="btn yellow saveme compact wide" data-act="revive" ${canRevive ? '' : 'disabled'}>SAVE ME ⚷${keysNeeded} <small>· you have ${s.keys}</small><span class="timer" style="width:100%"></span></button>`}
-        <div class="row go-actions"><button class="btn orange" data-act="again">Play again</button><button class="btn ghost small" data-act="home">Home</button></div>
-      </div>
       <details class="go-more all"><summary>Run stats, missions &amp; coins</summary>
       ${isBest ? '<div class="newbest">★ NEW HIGH SCORE ★</div>' : ''}
       <div class="stat-grid">
@@ -736,6 +730,18 @@ export class UI {
       <details class="go-more inner"><summary>Missions</summary><div class="go-missions">${missions.map((m) => `<div class="mission-card mini ${m.done ? 'done' : ''}"><div class="t"><span>${m.text}</span><span class="${m.done ? 'done' : ''}">${m.done ? '✔' : `${fmt(m.value)}/${fmt(m.target)}`}</span></div><div class="bar"><i style="width:${Math.min(100, m.value / m.target * 100)}%"></i></div></div>`).join('')}</div></details>
       ${luckLost ? '' : `<button class="btn purple saveme coins-revive compact" data-act="revive-coins" ${canCoinRevive ? '' : 'disabled'}>${canCoinRevive ? `Save me for ${fmt(coinsNeeded)} coins` : `Need ${fmt(Math.max(0, coinsNeeded - s.coins))} more coins <small>· have ${fmt(s.coins)} of ${fmt(coinsNeeded)}</small>`}</button>`}
       </details>
+    </div>`;
+    const actions = `
+      <div class="row" style="flex-direction:column">
+        ${luckLost ? '<div class="small-note luck-lost">Ranger sahab ne jeet liya. No saving this time.</div>' : `<button class="btn yellow saveme compact wide" data-act="revive" ${canRevive ? '' : 'disabled'}>SAVE ME ⚷${keysNeeded} <small>· you have ${s.keys}</small><span class="timer" style="width:100%"></span></button>`}
+        <div class="row go-actions"><button class="btn orange" data-act="again">Play again</button><button class="btn ghost small" data-act="home">Home</button></div>
+      </div>
+    `;
+    const el = h(`<div class="overlay ui-block fade-in"><div class="panel gameover ${canLuck ? 'arrested' : 'final'} ${luckLost ? 'busted' : ''}">
+      ${luckLost ? '<div class="busted-head"><i class="lights"></i><div class="stamp"><b class="nast">پکڑا گیا!</b><small>Pakra gaya</small></div></div>' : '<div class="caught-title">ARRESTED!</div>'}
+      ${canLuck ? `<button class="luck-hero" data-act="luck"><span class="luck-face"><svg class="luck-ring" viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" cx="50" cy="50" r="46"/></svg>${rangerFaceSVG()}</span><span class="luck-text"><b>TRY YOUR LUCK?</b><i>Beat Ranger sahab — win and ride free</i></span><span class="luck-shine"></span></button>` : ''}
+      ${canLuck ? actions : finalBlock}
+      ${canLuck ? finalBlock : actions}
     </div></div>`);
     countUp(el.querySelector('[data-count=score]'), Math.floor(run.score));
     countUp(el.querySelector('[data-count=coins]'), run.coins);
@@ -750,6 +756,7 @@ export class UI {
         const b = el.querySelector('[data-act=revive]'); b.disabled = true; b.textContent = 'Too late…';
         const c = el.querySelector('[data-act=revive-coins]'); if (c) c.remove();
         const lk = el.querySelector('[data-act=luck]'); if (lk) lk.remove();
+        el.querySelector('.panel').classList.add('expired');   // offer gone: the full game-over detail steps in
       }
     }, 100) : 0;
     el.addEventListener('click', (e) => {
@@ -783,9 +790,9 @@ export class UI {
       <div class="rps-sub">Ranger sahab se muqabla!</div>
       <div class="rps-plate">RANGER SAHAB</div>
       <div class="rps-stage">
-        <div class="rps-side me"><div class="rps-hand me">${hand('rock', ME_STYLE)}</div><div class="rps-tag">TUM <small>YOU</small></div></div>
+        <div class="rps-side me"><div class="rps-tag you">TUM · YOU</div><div class="rps-hand me">${hand('rock', ME_STYLE)}</div></div>
         <div class="rps-vs">VS</div>
-        <div class="rps-side"><div class="rps-hand cop">${hand('rock', RANGER_STYLE)}</div><div class="rps-tag">RANGER <small>SAHAB</small></div></div>
+        <div class="rps-side"><div class="rps-tag cop">RANGER SAHAB</div><div class="rps-hand cop">${hand('rock', RANGER_STYLE)}</div></div>
       </div>
       <div class="rps-msg">Chuno! <small>Pick your hand</small></div>
       <div class="rps-picks">
@@ -808,17 +815,17 @@ export class UI {
       delete el.dataset.result; el.dataset.phase = 'pick';
       setHands('rock', 'rock'); me.className = 'rps-hand me'; cop.className = 'rps-hand cop';
       msg.innerHTML = 'Chuno! <small>Pick your hand</small>';
-      g.standoff.setPose('idle'); g.standoff.setExpression('neutral'); g.standoff.setFocus(false);
+      g.standoff.setPose('idle'); g.standoff.setExpression('neutral'); g.standoff.setFocus(false); g.standoff.setMood('neutral');
     };
     // coin spray + confetti on a win, drawn on a throwaway 2D canvas
     const celebrate = () => {
       const W = fx.width = el.clientWidth, H = fx.height = el.clientHeight, ctx = fx.getContext('2d');
       const cols = ['#e0382b', '#ffcc33', '#1fb2a6', '#7b3fe4', '#ff7a1a', '#ffffff'];
-      // two sprays from the bottom corners, aimed up and across; nothing is drawn inside the head zone
-      const zone = { x0: W * 0.22, x1: W * 0.78, y0: H * 0.04, y1: H * 0.46 };
-      const ps = Array.from({ length: 80 }, (_, i) => {
-        const coin = i < 34, side = i % 2 ? 1 : -1, ang = -Math.PI / 2 - side * (0.3 + Math.random() * 0.4), v = 700 + Math.random() * 600;
-        return { coin, x: W / 2 + side * W * 0.46, y: H * 0.74, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, r: coin ? 15 + Math.random() * 6 : 6 + Math.random() * 5, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14, c: cols[i % cols.length] };
+      // a coin fountain from the bottom of the frame: centre jet + both sides, drawn behind hands and verdict, never inside the head zone
+      const zone = { x0: W * 0.2, x1: W * 0.8, y0: H * 0.02, y1: H * 0.5 };
+      const ps = Array.from({ length: 190 }, (_, i) => {
+        const coin = i < 120, lane = i % 3, ang = -Math.PI / 2 + (lane === 0 ? 0 : lane === 1 ? -1 : 1) * (0.25 + Math.random() * 0.6) + (Math.random() - 0.5) * (lane === 0 ? 0.7 : 0.15), v = 750 + Math.random() * 850;
+        return { coin, x: W * (lane === 0 ? 0.5 : lane === 1 ? 0.12 : 0.88), y: H * 0.8, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, r: coin ? 22 + Math.random() * 16 : 7 + Math.random() * 6, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14, c: cols[i % cols.length], delay: Math.random() * 0.45 };
       });
       let last = performance.now();
       const step = (now) => {
@@ -826,6 +833,7 @@ export class UI {
         const dt = Math.min(0.05, (now - last) / 1000); last = now;
         ctx.clearRect(0, 0, W, H);
         for (const q of ps) {
+          if ((q.delay -= dt) > 0) continue;
           q.vy += 1500 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.rot += q.vr * dt;
           if (q.x > zone.x0 && q.x < zone.x1 && q.y > zone.y0 && q.y < zone.y1) continue;   // keep his face clear
           ctx.save(); ctx.translate(q.x, q.y);
@@ -837,7 +845,7 @@ export class UI {
           } else { ctx.rotate(q.rot); ctx.fillStyle = q.c; ctx.fillRect(-q.r, -q.r * 0.5, q.r * 2, q.r); }
           ctx.restore();
         }
-        if (now - this._t0 < 2200) requestAnimationFrame(step);
+        if (now - this._t0 < 2600) requestAnimationFrame(step);
       };
       this._t0 = performance.now(); requestAnimationFrame(step);
     };
@@ -862,11 +870,11 @@ export class UI {
         me.classList.remove('swing'); cop.classList.remove('swing');
         setHands(pick, NAMES[round.cop]);
         me.classList.add('land'); cop.classList.add('land');
-        g.standoff.kick(1);
+        g.standoff.kick(1); g.standoff.setFocus(true);   // every reveal uses the same close camera
         const say = { win: ['MAAN GAYA!', 'Ranger sahab gives in. You ride on!'], lose: ['CHALO THANE!', 'Ranger sahab wins. Off to the thana.'], draw: ['BARABAR!', 'Same hand. Phir se!'] }[round.result];
         msg.innerHTML = `<span class="rps-verdict">${say[0]}</span><small>${say[1]}</small>`;
-        if (round.result === 'win') { g.standoff.setPose('sheepish'); g.standoff.setExpression('sheepish'); g.standoff.setFocus(true); g.audio.say('rpsWin'); later(celebrate, 250); }
-        else if (round.result === 'lose') { g.standoff.setPose('smug'); g.standoff.setExpression('smug'); g.standoff.setFocus(true); g.audio.say('rpsLose'); el.classList.add('jail'); }
+        if (round.result === 'win') { g.standoff.setPose('sheepish'); g.standoff.setExpression('sheepish'); g.standoff.setMood('win'); g.audio.say('rpsWin'); later(celebrate, 250); }
+        else if (round.result === 'lose') { g.standoff.setPose('smug'); g.standoff.setExpression('smug'); g.standoff.setMood('lose'); g.audio.say('rpsLose'); el.classList.add('jail'); }
         if (round.result === 'draw') later(reset, 900);
         else if (round.result === 'win') later(() => { if (g.luckWin()) finish(); }, 1700 + (g.standoffHold || 0));
         else later(() => { g.luckLose(); finish(); this.showGameOver(this._goArgs); }, 2300 + (g.standoffHold || 0));   // standoffHold: QA-only screenshot delay

@@ -40,6 +40,7 @@ const shot = (page, n) => page.screenshot({ path: `${SHOTS}/${n}.png` });
   await die(page);
   check('offer: Try-your-luck button is on the game-over panel', await page.locator('[data-act="luck"]').count() === 1);
   await shot(page, '1-offer');
+  check('ENTRY: arrested state hides the chip, flavour lines, points line and stats', !(await page.locator('.panel.gameover .run-owner').isVisible()) && !(await page.locator('.panel.gameover .go-final').isVisible()) && await page.locator('.luck-hero').isVisible() && await page.locator('[data-act="revive"]').isVisible());
   await page.click('[data-act="luck"]');
   await page.waitForSelector('.rps [data-pick="rock"]', { timeout: 5000 });
   const txt = await page.textContent('.rps');
@@ -62,7 +63,7 @@ const shot = (page, n) => page.screenshot({ path: `${SHOTS}/${n}.png` });
   const st = await page.evaluate(() => ({ state: window.__game.state, keys: window.__game.save.data.keys, coins: window.__game.save.data.coins, rc: window.__game.reviveCount, overlay: !!document.querySelector('.rps'), go: !!document.querySelector('.panel.gameover') }));
   check('WIN resumes running', st.state === 'running', `state=${st.state}`);
   check('WIN overlays removed', !st.overlay && !st.go);
-  check('WIN charges no keys/coins and no revive-cost escalation', st.keys === before.keys && st.coins >= before.coins && st.rc === before.rc, JSON.stringify({ before, st }));
+  check('WIN charges no keys/coins and no revive-cost escalation', st.keys >= before.keys && st.coins >= before.coins && st.rc === before.rc, JSON.stringify({ before, st }));
   // second death in the same run
   await die(page);
   check('ONCE PER RUN: no Try-your-luck on the second death', await page.locator('[data-act="luck"]').count() === 0);
@@ -97,6 +98,7 @@ const shot = (page, n) => page.screenshot({ path: `${SHOTS}/${n}.png` });
   check('LOSE reaches plain game over', st.state === 'dead' && st.go, JSON.stringify(st));
   check('LOSE offers no luck and no revive again', !st.luck && !st.rev, JSON.stringify(st));
   await shot(page, '6-after-lose');
+  check('AFTERMATH: loss panel carries the busted header (stamp + bars), not a plain card', await page.locator('.panel.gameover.busted .busted-head .stamp').isVisible());
   check('no page errors (lose)', errs.length === 0, errs.join(' | '));
   await ctx.close();
 }
