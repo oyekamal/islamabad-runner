@@ -12,6 +12,7 @@
 // (e) PIPELINE: mocked Dawn RSS (grim + nice) goes through fetch -> parse -> filter -> cache -> boards.
 // (f) billboard_screen mesh (asset builder's) is preferred over our fallback plane.
 import { chromium } from 'playwright';
+import { readFileSync } from 'node:fs';
 
 const CHROME = process.env.CHROME || '/home/oye/.cache/ms-playwright/chromium-1217/chrome-linux64/chrome';
 const BASE = process.env.BASE || 'http://localhost:5203/';
@@ -41,7 +42,7 @@ const litPixels = (page, slot, y0, y1) => page.evaluate(([slot, y0, y1]) => {
   let dist = -1;
   if (ok) dist = await page.waitForFunction(() => (window.__game?.distance || 0) > 40, null, { timeout: 45000 }).then(() => page.evaluate(() => window.__game.distance)).catch(() => -1);
   const info = ok ? await page.evaluate(() => { const g = window.__game; return { src: g.news.state.source, lines: g.news.lines(), slot0: g.newsBoards.slotText[0] }; }) : null;
-  const evergreen = info && info.lines.length >= 6 && info.lines.some((l) => /Margalla|Faisal|Jinnah|Metro/.test(l)) && !!info.slot0;
+  const evergreen = info && info.lines.length >= 6 && info.lines.some((l) => /Margalla|Faisal|Jinnah|Metro/.test(l.en) && /[\u0600-\u06FF]/.test(l.ur)) && !!info.slot0;
   verdict('offline: boots, plays, fallback lines on boards', ok && dist > 40 && errs.length === 0 && evergreen,
     `booted=${ok} dist=${typeof dist === 'number' ? dist.toFixed(0) : dist} errors=${errs.length} source=${info?.src} lines=${info?.lines.length} slot0="${info?.slot0}"`);
   await page.close();
@@ -53,32 +54,48 @@ const litPixels = (page, slot, y0, y1) => page.evaluate(([slot, y0, y1]) => {
   await localOnly(page);
   const ok = await boot(page, '?auto=1&news=demo');
   const info = ok ? await page.evaluate(() => ({ src: window.__game.news.state.source, texts: window.__game.newsBoards.slotText })) : null;
-  verdict('?news=demo drives the boards', !!info && info.src === 'debug' && info.texts.every((t) => t.startsWith('DEMO:')), `source=${info?.src} slots=${JSON.stringify(info?.texts)}`);
+  verdict('?news=demo drives the boards', !!info && info.src === 'debug' && info.texts.every((t) => t.startsWith('DEMO')), `source=${info?.src} slots=${JSON.stringify(info?.texts)}`);
   await page.close();
 }
 
-// ---------------------------------------------------------------- (c) filter unit test
+// ---------------------------------------------------------------- (c) allowlist unit tests + real 2026-10-01 feed fixtures
 {
   const page = await browser.newPage();
   await page.goto(BASE + '?news=demo');   // any page on the origin; dev server serves the module as-is
-  const r = await page.evaluate(async () => {
+  const fx = (f) => [...readFileSync(new URL('./fixtures/news/' + f, import.meta.url), 'utf8').matchAll(/<item><title>(.*?)<\/title>/gs)].map((m) => m[1].replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'"));
+  const feeds = { 'google-en': fx('google-en.xml'), 'google-ur': fx('google-ur.xml'), 'dawn-home': fx('dawn-home.xml'), 'dawn-sport': fx('dawn-sport.xml') };
+  const MUST_REJECT = [
+    // the critic's real round-1 leaks
+    'Journalist Bilal Ghauri reported missing in Islamabad - Journalism Pakistan', 'A leopard terrorised Islamabad', 'Strong Earthquake Tremors felt in Islamabad', 'Section 144 imposed in Islamabad',
+    'JI announces long march to Islamabad', 'Capital under tight security', 'Kabul-Islamabad Tensions', 'Mohsin Naqvi briefs PM Shehbaz on Islamabad security',
+    'پیمرا نے آج اسلام آباد میں ریلی یا اجتماع کی کووریج پر پابندی لگا دی - Aaj News',
+    'Cristiano Ronaldo leaves Portugal training camp', 'Tennessee woman in hospital after execution failed', "Lahore ranked among cities with 'extremely poor air'",
+    // classics
+    '3 killed in blast near Islamabad market', 'Man arrested over rape case in Islamabad', 'PTI protest at D-Chowk turns violent', 'Rawalpindi mein dhamaka, 5 halak', 'اسلام آباد میں دھماکہ، تین افراد جاں بحق',
+    'Heavy rain hit twin cities, disrupts traffic', 'Islamabad ATC drops contempt proceedings', 'اسلام آباد کی ریلی', 'الیکٹرک بسیں اسلام آباد پہنچ گئیں | Electric Busses | Anjum Jamil - YouTube',
+    // too long for a board -> dropped, never truncated
+    'Capital Development Authority to set up 3 sports arenas in Islamabad - Dawn', 'Pakistan Hockey League to be formally launched in Islamabad on October 14 - The Nation',
+  ];
+  const MUST_ACCEPT = ['Islamabad weather: rain tomorrow', 'Margalla Trail 3 reopens Sunday', 'Islamabad wins hockey match', 'F-9 Park mela opens Sunday', 'Islamabad Metro Bus new route - Dawn', 'اسلام آباد میں بارش کا امکان - Geo News'];
+  const r = await page.evaluate(async ([MUST_REJECT, MUST_ACCEPT, feeds]) => {
     const m = await import('/src/game/NewsCheck.js');
-    const grim = [
-      '3 killed in blast near Islamabad market', 'Two die as car crashes on Srinagar Highway', 'Terrorist attack foiled in Rawalpindi',
-      'Man arrested over rape case in Islamabad', 'PTI protest at D-Chowk turns violent', 'Imran Khan court hearing adjourned',
-      'Rawalpindi mein dhamaka, 5 halak', 'اسلام آباد میں دھماکہ، تین افراد جاں بحق', 'اسلام آباد میں احتجاج جاری', 'Government announces new tax in Islamabad',
-      'Fire guts shops in Blue Area - Dawn', 'Police tear gas protesters on Constitution Avenue',
-    ];
-    const nice = [
-      'Islamabad weather: rain expected this weekend - Dawn', 'Margalla Hills trail reopens for hikers after spring cleanup drive - The News',
-      'Metro bus adds new evening service on Blue Line', 'Pakistan beat Hong Kong to seal Asian Games squash silver',
-    ];
-    const out = m.filterHeadlines(grim.concat(nice));
-    return { out, grimLeft: out.filter((o) => grim.some((g) => g.startsWith(o.replace('…', '')))), maxLen: Math.max(...out.map((o) => o.length)), friendly: grim.map((g) => m.isFamilyFriendly(g)) };
-  });
-  const keptAllNice = r.out.length === 4 && r.out.some((o) => /^Islamabad weather/.test(o)) && r.out.every((o) => !/ - (Dawn|The News)$/.test(o));
-  verdict('filter drops grim/political EN+Urdu+Roman, keeps nice', r.grimLeft.length === 0 && r.friendly.every((f) => !f) && keptAllNice && r.maxLen <= 48,
-    `kept=${JSON.stringify(r.out)} grimLeft=${r.grimLeft.length} maxLen=${r.maxLen}`);
+    const plate = (x) => m.plateText(x);
+    const fixtureAccepted = {};
+    for (const [k, titles] of Object.entries(feeds)) fixtureAccepted[k] = m.filterHeadlines(titles).map(plate);
+    return {
+      leaked: MUST_REJECT.filter((t) => m.acceptHeadline(t)),
+      dropped: MUST_ACCEPT.filter((t) => !m.acceptHeadline(t)),
+      fixtureAccepted, counts: Object.fromEntries(Object.entries(feeds).map(([k, v]) => [k, v.length])),
+      ellipsis: Object.values(fixtureAccepted).flat().concat(MUST_ACCEPT.map((t) => plate(m.acceptHeadline(t)))).filter((t) => /…|\.\.\./.test(t)),
+      maxLen: m.MAX_LEN,
+    };
+  }, [MUST_REJECT, MUST_ACCEPT, feeds]);
+  const all = Object.values(r.fixtureAccepted).flat();
+  const bad = /killed|blast|PTI|march|security|missing|leopard|earthquake|tension|PM |minister|protest|rally|court|NAB|PEMRA|ronaldo|execution/i;
+  verdict('allowlist rejects every critic leak, accepts positives, never truncates', r.leaked.length === 0 && r.dropped.length === 0 && r.ellipsis.length === 0 && !all.some((t) => bad.test(t) || t.length > r.maxLen),
+    `leaked=${JSON.stringify(r.leaked)} wronglyDropped=${JSON.stringify(r.dropped)} ellipsis=${r.ellipsis.length}`);
+  verdict('real 2026-10-01 feeds (fixtures): only local+pleasant+short survive', all.every((t) => /islamabad|rawalpindi|margalla|metro|cda|اسلام|راولپنڈی/i.test(t)),
+    `fed=${JSON.stringify(r.counts)} accepted=${JSON.stringify(r.fixtureAccepted)}`);
   await page.close();
 }
 
@@ -92,12 +109,18 @@ const litPixels = (page, slot, y0, y1) => page.evaluate(([slot, y0, y1]) => {
     const before = g.newsBoards.boards.length;
     const m = g.track._decor('billboard_1', 10.5, 0, g.player.z - 25, -0.35);
     const b = m.userData.newsBoard;
-    return { before, after: g.newsBoards.boards.length, hasBoard: !!b, fallback: b?.fallback, slot: b?.slot, uv: b ? Array.from(b.mesh.geometry.attributes.uv.array.slice(0, 8)) : null, sameMat: b?.mesh.material === g.newsBoards.material };
+    // GHOST TEXT: our plane must sit clear in front of every vertex of the board's own mesh (incl. 3D lettering)
+    const root = g.track.assets.prop('billboard_0');
+    let mesh; root.traverse((c) => { if (c.isMesh) mesh = c; });
+    mesh.geometry.computeBoundingBox();
+    const ownMaxZ = mesh.geometry.boundingBox.max.z;
+    const planeZ = b ? b.mesh.geometry.boundingBox ?? (b.mesh.geometry.computeBoundingBox(), b.mesh.geometry.boundingBox) : null;
+    return { ownMaxZ, planeZ: planeZ ? planeZ.min.z : null, before, after: g.newsBoards.boards.length, hasBoard: !!b, fallback: b?.fallback, slot: b?.slot, uv: b ? Array.from(b.mesh.geometry.attributes.uv.array.slice(0, 8)) : null, sameMat: b?.mesh.material === g.newsBoards.material };
   }) : null;
   const header = ok ? await litPixels(page, 0, 0, 62) : 0;     // amber header is not near-white, so only the dark text/gaps differ: check headline area instead
-  const headline = ok ? await litPixels(page, 0, 70, 220) : 0;
+  const headline = ok ? await litPixels(page, 0, 72, 230) : 0;
   const amber = ok ? await page.evaluate(() => { const d = window.__game.newsBoards.canvas.getContext('2d').getImageData(330, 6, 1, 1).data; return [d[0], d[1], d[2]]; }) : [];
-  verdict('billboard atlas has real text; real board skinned', ok && headline > 800 && !!res?.hasBoard && res.sameMat && res.after >= res.before + 1 && res.uv && res.uv.some((x) => x !== 0 && x !== 1),
+  verdict('billboard atlas has real text; real board skinned', ok && headline > 1500 && !!res?.hasBoard && res.sameMat && res.planeZ > res.ownMaxZ + 0.01 && res.after >= res.before + 1 && res.uv && res.uv.some((x) => x !== 0 && x !== 1),
     `headlineLitPx=${headline} (header whitePx=${header}, amberAt(330,6)=${amber}) board=${JSON.stringify(res)}`);
   await page.close();
 }
@@ -108,14 +131,15 @@ const litPixels = (page, slot, y0, y1) => page.evaluate(([slot, y0, y1]) => {
   const errs = []; page.on('pageerror', (e) => errs.push(e.message));
   const xml = (titles) => `<?xml version="1.0"?><rss version="2.0"><channel><title>t</title>${titles.map((t) => `<item><title>${t}</title></item>`).join('')}</channel></rss>`;
   await page.route(/dawn\.com\/feeds\/home/, (r) => r.fulfill({ status: 200, contentType: 'application/xml', headers: { 'access-control-allow-origin': '*' }, body: xml([
-    'Blast kills 4 in Islamabad', 'Islamabad weather: sunny spells, high of 31C', 'Metro bus adds evening service on Blue Line', 'PTI rally planned at D-Chowk',
-    'Margalla Hills trail 5 reopens after cleanup drive weekend plan', 'CDA opens new family park in sector F-9 this weekend', 'Rawalpindi food street festival returns' ]) }));
-  await page.route(/dawn\.com\/feeds\/sport/, (r) => r.fulfill({ status: 200, contentType: 'application/xml', headers: { 'access-control-allow-origin': '*' }, body: xml(['Pakistan win hockey final against Japan']) }));
+    'Blast kills 4 in Islamabad', 'Islamabad weather: sunny spells', 'Islamabad Metro Bus adds new route', 'PTI rally planned at D-Chowk',
+    'Margalla Trail 5 reopens Sunday', 'CDA opens new family park in sector F-9 this weekend', 'F-9 Park mela opens Sunday' ]) }));
+  await page.route(/dawn\.com\/feeds\/sport/, (r) => r.fulfill({ status: 200, contentType: 'application/xml', headers: { 'access-control-allow-origin': '*' }, body: xml(['Pakistan win hockey final against Japan', 'Islamabad wins hockey match']) }));
   await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1|www\.dawn\.com)/, (r) => r.abort());
   const ok = await boot(page, '?auto=1');
-  const got = ok ? await page.waitForFunction(() => window.__game.news.state.source === 'live', null, { timeout: 8000 }).then(() => page.evaluate(() => ({ live: window.__game.news.state.live, slots: window.__game.newsBoards.slotText, cache: localStorage.getItem('islamabad-runner-news-v1') }))).catch(() => null) : null;
-  const pass = !!got && got.live.length === 6 && !got.live.some((l) => /Blast|PTI/.test(l)) && got.slots.some((s) => /weather|Metro|Margalla/.test(s)) && !!got.cache && errs.length === 0;
-  verdict('pipeline: mocked feed -> filter -> cache -> boards', pass, `live=${JSON.stringify(got?.live)} cached=${!!got?.cache} errors=${errs.length}`);
+  const got = ok ? await page.waitForFunction(() => window.__game.news.state.source === 'live', null, { timeout: 8000 }).then(() => page.evaluate(() => ({ live: window.__game.news.state.live.map((p) => p.en || p.ur), slots: window.__game.newsBoards.slotText, cache: localStorage.getItem('islamabad-runner-news-v2') }))).catch(() => null) : null;
+  const want = ['Islamabad weather: sunny spells', 'Islamabad Metro Bus adds new route', 'Margalla Trail 5 reopens Sunday', 'F-9 Park mela opens Sunday', 'Islamabad wins hockey match'];
+  const pass = !!got && JSON.stringify(got.live) === JSON.stringify(want) && got.slots.some((s) => want.includes(s)) && !!got.cache && errs.length === 0;
+  verdict('pipeline: mocked feed -> allowlist -> cache -> boards', pass, `live=${JSON.stringify(got?.live)} cached=${!!got?.cache} errors=${errs.length}`);
   await page.close();
 }
 

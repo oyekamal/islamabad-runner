@@ -1,23 +1,26 @@
-// Draws NewsCheck headlines onto the roadside billboards (billboard_0/1/2 decor in Track.js).
+// Draws NewsCheck plates onto the roadside billboards (billboard_0/1/2 decor in Track.js).
+//
+// Look: Islamabad directional-sign style (blue plate, white rule, Urdu over English — cf. the
+// "Sectors F-6, F-7 / Poly Clinic / Blue Area" road signs) with a small yellow NEWS label.
 //
 // Cost model: ONE shared 640x1536 canvas atlas (6 slots of 640x256) -> ONE CanvasTexture -> ONE shared
 // MeshBasicMaterial. Every pooled billboard gets exactly one thin plane (4 verts, its own UVs pointing at
 // a slot). Re-placing a pooled board just moves its UVs to the next slot (no canvas work, no allocation);
-// the atlas is only repainted when the headlines or the weather change (rare, async).
+// the atlas is only repainted when the plates or the weather change (rare, async).
 //
-// Screen geometry: the asset builder is adding a front-facing mesh named `billboard_screen`. If a board
-// has one we skin that mesh; otherwise we add our own plane flush in front of the largest flat +Z face
-// (measured from scenery.glb: inner panel 7.9 x 3.1 m, centred x=0, y=7.4, face at z=-0.15).
+// Screen geometry: the asset builder will add a front-facing mesh named `billboard_screen`. If a board
+// has one we skin that mesh (and keep preferring it); otherwise we add our own plane IN FRONT of the
+// board's own 3D lettering. Measured from scenery.glb: the inner panel face is at z=-0.15 and the raised
+// lettering reaches z=-0.05, so the plane sits at z=+0.02 — clear of every vertex of the original mesh,
+// which is what stops the old lettering ghosting through (round-1 bug at z=-0.12).
 import * as THREE from 'three';
 import { bucketIcon } from './WeatherCheck.js';
 
 const SLOT_W = 640, SLOT_H = 256, SLOTS = 6;
-const HEAD_H = 62, FOOT_H = 34;
 const FONT = "'Noto Sans','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
-const FONT_UR = "'Noto Nastaliq Urdu','Noto Naskh Arabic','Jameel Noori Nastaleeq','Segoe UI',Tahoma,Arial,sans-serif";
-const RTL_RE = /[؀-ۿ]/;
+const FONT_UR = "'Noto Naskh Arabic','Noto Nastaliq Urdu','Noto Sans Arabic','Jameel Noori Nastaleeq','Segoe UI',Tahoma,'DejaVu Sans',Arial,sans-serif";
 // fallback plane (see header): metres, in the billboard's local space
-const PANEL = { w: 7.8, h: 3.0, x: 0, y: 7.4, z: -0.12 };
+const PANEL = { w: 7.8, h: 3.0, x: 0, y: 7.4, z: 0.02 };
 
 export class NewsBoards {
   /** @param news NewsCheck  @param getWeather () => WeatherCheck.state | null */
@@ -31,84 +34,67 @@ export class NewsBoards {
     this.texture = new THREE.CanvasTexture(this.canvas);
     this.texture.colorSpace = THREE.SRGBColorSpace;
     this.texture.anisotropy = 4;
-    this.material = new THREE.MeshBasicMaterial({ map: this.texture, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    this.material = new THREE.MeshBasicMaterial({ map: this.texture, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
     this._cursor = 0;
-    this.boards = [];           // every board we've skinned (QA + repaint bookkeeping)
+    this.boards = [];           // every board we've skinned (QA + bookkeeping)
     this.paint();
     news.on(() => this.paint());
   }
 
-  /** Repaint all slots from the current headlines + weather. Never throws. */
+  /** Repaint all slots from the current plates + weather. Never throws. */
   paint() {
     try {
-      const lines = this.news.lines();
+      const plates = this.news.lines();
       const w = this.getWeather();
       const temp = w && typeof w.tempC === 'number' ? `${bucketIcon(w.bucket)} ${w.tempC}°C` : '';
       this.slotText = [];
+      this.slotPlates = [];
       for (let s = 0; s < SLOTS; s++) {
-        const text = lines[s % lines.length] || 'ISLAMABAD';
-        this.slotText.push(text);
-        this._drawSlot(s, text, temp);
+        const p = plates[s % plates.length] || { ur: '', en: 'Islamabad' };
+        this.slotPlates.push(p);
+        this.slotText.push(p.en || p.ur);
+        this._drawSlot(s, p, temp);
       }
       this.texture.needsUpdate = true;
     } catch (e) { /* a drawing failure must never break the game */ }
   }
 
-  _drawSlot(i, text, temp) {
+  _drawSlot(i, plate, temp) {
     const c = this.ctx, y0 = i * SLOT_H;
     c.save();
     c.beginPath(); c.rect(0, y0, SLOT_W, SLOT_H); c.clip();
     c.translate(0, y0);
-    // body: deep night-blue LED panel
-    c.fillStyle = '#08122b'; c.fillRect(0, 0, SLOT_W, SLOT_H);
-    // header strip: amber, like a station ticker
-    c.fillStyle = '#ffb703'; c.fillRect(0, 0, SLOT_W, HEAD_H);
-    c.fillStyle = '#10182b';
-    c.textBaseline = 'middle';
-    c.direction = 'ltr'; c.textAlign = 'left';
-    c.font = `900 38px ${FONT}`;
-    c.fillText('ISLAMABAD NEWS', 18, HEAD_H / 2 + 2);
-    c.direction = 'rtl'; c.textAlign = 'right';
-    c.font = `700 34px ${FONT_UR}`;
-    c.fillText('اسلام آباد خبریں', SLOT_W - 18, HEAD_H / 2 + 2);
-    // headline: auto-fit, white on blue, soft cyan glow
-    const area = { x: 22, y: HEAD_H + 8, w: SLOT_W - 44, h: SLOT_H - HEAD_H - FOOT_H - 14 };
-    const rtl = RTL_RE.test(text);
-    c.direction = rtl ? 'rtl' : 'ltr';
-    c.textAlign = 'center';
-    c.fillStyle = '#ffffff';
-    c.shadowColor = 'rgba(80,220,255,.85)'; c.shadowBlur = 8;
-    let size = 60, lines;
-    for (; size >= 30; size -= 4) {
-      c.font = rtl ? `700 ${size}px ${FONT_UR}` : `900 ${size}px ${FONT}`;
-      lines = this._wrap(text, area.w);
-      if (lines.length * size * 1.12 <= area.h) break;
-    }
-    const lh = size * 1.12, top = area.y + (area.h - lines.length * lh) / 2 + lh / 2;
-    lines.forEach((ln, k) => c.fillText(ln, SLOT_W / 2, top + k * lh));
     c.shadowBlur = 0;
-    // footer: LIVE dot + weather (same icon + temp as the menu's weather pill)
-    c.fillStyle = '#0d1d44'; c.fillRect(0, SLOT_H - FOOT_H, SLOT_W, FOOT_H);
-    c.direction = 'ltr'; c.textAlign = 'left'; c.font = `800 22px ${FONT}`;
-    c.fillStyle = '#ff5d5d'; c.fillText('●', 18, SLOT_H - FOOT_H / 2 + 1);
-    c.fillStyle = '#9fe8ff'; c.fillText('CITY LIVE', 44, SLOT_H - FOOT_H / 2 + 1);
-    if (temp) { c.textAlign = 'right'; c.fillText(temp, SLOT_W - 18, SLOT_H - FOOT_H / 2 + 1); }
-    // LED scanlines
-    c.fillStyle = 'rgba(0,0,0,.22)';
-    for (let y = 2; y < SLOT_H; y += 4) c.fillRect(0, y, SLOT_W, 1.5);
-    c.fillStyle = '#ffb703'; c.fillRect(0, 0, 6, SLOT_H); c.fillRect(SLOT_W - 6, 0, 6, SLOT_H);
+    // blue road-sign plate with a white rule
+    c.fillStyle = '#0b5fb0'; c.fillRect(0, 0, SLOT_W, SLOT_H);
+    c.strokeStyle = '#ffffff'; c.lineWidth = 7; c.lineJoin = 'round';
+    c.strokeRect(14, 14, SLOT_W - 28, SLOT_H - 28);
+    // small news label: yellow chip, top-left; weather (same icon + temp as the menu pill), top-right
+    c.fillStyle = '#ffc20e'; c.fillRect(30, 28, 150, 36);
+    c.fillStyle = '#10223f'; c.textBaseline = 'middle';
+    c.direction = 'ltr'; c.textAlign = 'left'; c.font = `900 24px ${FONT}`;
+    c.fillText('NEWS', 40, 47);
+    c.direction = 'rtl'; c.textAlign = 'right'; c.font = `700 24px ${FONT_UR}`;
+    c.fillText('خبریں', 172, 46);
+    if (temp) { c.direction = 'ltr'; c.textAlign = 'right'; c.fillStyle = '#d9ecff'; c.font = `800 26px ${FONT}`; c.fillText(temp, SLOT_W - 34, 47); }
+    // body: Urdu over English, each auto-fit to ONE line (plates are short by construction; nothing is cut)
+    const area = { top: 72, bottom: SLOT_H - 26, w: SLOT_W - 80 };
+    c.fillStyle = '#ffffff'; c.textAlign = 'center';
+    const both = plate.ur && plate.en;
+    const rows = [];
+    if (plate.ur) rows.push({ t: plate.ur, rtl: true, max: both ? 70 : 92 });
+    if (plate.en) rows.push({ t: plate.en, rtl: false, max: both ? 54 : 84 });
+    const slotH = (area.bottom - area.top) / rows.length;
+    rows.forEach((r, k) => {
+      c.direction = r.rtl ? 'rtl' : 'ltr';
+      let size = r.max;
+      for (; size > 24; size -= 2) {
+        c.font = r.rtl ? `700 ${size}px ${FONT_UR}` : `900 ${size}px ${FONT}`;
+        if (c.measureText(r.t).width <= area.w) break;
+      }
+      c.fillText(r.t, SLOT_W / 2, area.top + slotH * (k + 0.5) + (r.rtl ? 2 : 0));
+    });
     c.restore();
-  }
-
-  _wrap(text, maxW) {
-    const c = this.ctx, words = text.split(/\s+/), out = [];
-    let cur = '';
-    for (const w of words) {
-      const t = cur ? cur + ' ' + w : w;
-      if (cur && c.measureText(t).width > maxW) { out.push(cur); cur = w; } else cur = t;
-    }
-    if (cur) out.push(cur);
-    return out;
   }
 
   /** Called by Track._decor each time a billboard is (re)placed. Idempotent per pooled mesh. */
@@ -126,7 +112,6 @@ export class NewsBoards {
           g.translate(PANEL.x, PANEL.y, PANEL.z);
           screen = new THREE.Mesh(g, this.material);
           screen.name = 'news_screen';
-          screen.frustumCulled = true;
           screen.castShadow = false; screen.receiveShadow = false;
           root.add(screen);
         }

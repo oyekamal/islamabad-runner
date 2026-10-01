@@ -17,3 +17,7 @@ Chosen: **CapacitorHttp -> Google News on device, Dawn RSS in browsers**, evergr
 `Capacitor.isNativePlatform()`.
 
 Android needs `android.permission.INTERNET` (re-added; network is optional, game works offline).
+
+## Round 2: allowlist, no truncation
+
+A blocklist cannot make raw news safe or local (round-1 critic leaks: missing journalists, leopard, Section 144, JI march, security, politics). Live headlines now need ALL of: an Islamabad place (LOCAL_RE) AND a pleasant topic (TOPIC_RE) AND no blocklist hit AND <= 34 chars (never truncated; too long = dropped). On 2026-10-01 none of the real Google/Dawn headlines pass (fixtures in tools/qa/fixtures/news), so boards show the bilingual evergreen plates until a short, local, pleasant item appears. Dawn national is effectively dropped by the allowlist (no Islamabad place).
