@@ -472,3 +472,40 @@ details.go-more { margin: 4px 0; }
 details.go-more summary { cursor: pointer; font-size: 12px; font-weight: 900; color: var(--blue); opacity: .75; list-style: none; text-align: center; }
 details.go-more summary::-webkit-details-marker { display: none; }
 details.go-more summary::after { content: ' ▾'; }
+
+/* ------- round 4 ------- */
+/* burst sits BEHIND the hands and the verdict; hands and text are lifted above it */
+.rps-fx { z-index: 1; }
+.rps-stage, .rps-msg { z-index: 2; }
+.rps-plate { z-index: 2; }
+.rps[data-phase="count"] .rps-plate { opacity: 0; }
+/* countdown: between the hands, over the chest, off the face */
+.rps-countwrap { padding-top: 36%; z-index: 3; }
+.rps-count .nast { font-size: min(26vw, 118px); line-height: 1.25; }
+.rps-count span { margin-top: -2px; font-size: min(6vw, 24px); }
+/* jail: bars only frame him at the edges (plus a lintel) so face, hands and result stay clear */
+.rps-bars { padding: 0 1.5%; justify-content: flex-start; }
+.rps-bars i { display: none; flex: none; width: 3.4%; margin-right: 3%; }
+.rps-bars i:nth-child(-n+3) { display: block; }
+.rps-bars i:nth-child(n+7):nth-child(-n+9) { display: block; margin-left: auto; margin-right: 0; }
+.rps-bars i:nth-child(7) { margin-left: auto; margin-right: 3%; }
+.rps-bars i:nth-child(8) { margin-right: 3%; }
+.rps-bars::before { top: 2%; height: 16px; }
+.rps-bars::after { display: none; }
+.rps-bust { top: 55%; padding: 14px 24px 8px; overflow: visible; }
+.rps-bust .nast { font-size: 32px; line-height: 1.7; word-spacing: .35em; white-space: nowrap; }
+.rps-bust small { margin-top: 0; }
+/* entry panel */
+.go-sum { text-align: center; font-weight: 900; font-size: 15px; color: var(--ink); opacity: .75; margin: 2px 0 6px; }
+.btn.compact.wide { width: 100%; box-sizing: border-box; font-size: 17px; padding: 10px 8px; border-radius: 14px; position: relative; }
+.btn.compact.wide small { text-transform: none; letter-spacing: 0; font-size: 12px; }
+.go-actions { display: flex; gap: 10px; align-items: center; width: 100%; margin-top: 10px; }
+.go-actions .btn.orange { flex: 1; }
+.btn.ghost.small { font-size: 14px; padding: 10px 14px; }
+details.go-more.all { margin: 8px 0 0; }
+details.go-more.all > summary { font-size: 13px; }
+details.go-more.all[open] { max-height: 38vh; overflow-y: auto; }
+details.go-more.all .btn.compact { width: 100%; box-sizing: border-box; margin-top: 8px; font-size: 14px; }
+.luck-text i { white-space: nowrap; font-size: clamp(11px, 3.3vw, 14px); letter-spacing: 0; }
+.luck-text b { white-space: nowrap; }
+.luck-face { flex-basis: 64px; height: 64px; }

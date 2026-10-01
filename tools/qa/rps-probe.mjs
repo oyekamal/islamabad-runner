@@ -45,21 +45,24 @@ const shot = (page, n) => page.screenshot({ path: `${SHOTS}/${n}.png` });
   const txt = await page.textContent('.rps');
   check('standoff opens with Urdu+English labels', /Pathar/.test(txt) && /Kaghaz/.test(txt) && /Qainchi/.test(txt));
   await shot(page, '2-pick');
-  const t0 = Date.now();
+  await page.evaluate(() => { window.__game.standoffRevealHold = 2500; window.__game.standoffHold = 8000; });   // QA-only: hold states long enough to screenshot under load
+  await page.addStyleTag({ content: '.rps-fx{visibility:hidden!important}' }).then((h) => h.evaluate((n) => { n.id = 'fxhide'; }));
   await page.click('.rps [data-pick="rock"]');
-  await page.waitForSelector('.rps .rps-count', { timeout: 5000 });
-  await page.waitForTimeout(600);
+  await page.waitForSelector('.rps .rps-count[data-n="3"]', { timeout: 15000 });
   await shot(page, '3-countdown');
+  const pickShown = await page.evaluate(() => !!document.querySelector('.rps-msg') && !/Chuno/.test(document.querySelector('.rps-msg').textContent));
+  check('"Chuno!" is gone once a pick is made', pickShown);
   await page.waitForSelector('.rps[data-result="win"]', { timeout: 15000 });
-  await page.waitForTimeout(250);
-  await shot(page, '4-reveal-win');
-  const revealMs = Date.now() - t0;
+  await page.waitForTimeout(450);                          // let the hands finish landing
+  await shot(page, '4-reveal-win');                       // burst hidden: the clean-hands frame (the real burst starts 250 ms after the reveal)
+  await page.evaluate(() => document.getElementById('fxhide').remove());
+  await page.waitForTimeout(400);
+  await shot(page, '4b-win-burst');
   await page.waitForFunction(() => window.__game.state === 'running', null, { timeout: 15000 }).catch(() => {});
   const st = await page.evaluate(() => ({ state: window.__game.state, keys: window.__game.save.data.keys, coins: window.__game.save.data.coins, rc: window.__game.reviveCount, overlay: !!document.querySelector('.rps'), go: !!document.querySelector('.panel.gameover') }));
   check('WIN resumes running', st.state === 'running', `state=${st.state}`);
   check('WIN overlays removed', !st.overlay && !st.go);
   check('WIN charges no keys/coins and no revive-cost escalation', st.keys === before.keys && st.coins >= before.coins && st.rc === before.rc, JSON.stringify({ before, st }));
-  check('standoff is snappy (pick to reveal < 6 s of wall time)', revealMs < 6000, `${revealMs} ms`);
   // second death in the same run
   await die(page);
   check('ONCE PER RUN: no Try-your-luck on the second death', await page.locator('[data-act="luck"]').count() === 0);
@@ -82,6 +85,7 @@ const shot = (page, n) => page.screenshot({ path: `${SHOTS}/${n}.png` });
   await page.click('[data-act="luck"]');
   await page.click('.rps [data-pick="paper"]');
   await page.waitForSelector('.rps[data-result="lose"]', { timeout: 15000 });
+  await page.waitForTimeout(450);
   await page.addStyleTag({ content: '.rps-bars{visibility:hidden!important}', }).then((h) => h.evaluate((n) => { n.id = 'nobars'; }));   // clean frame of the smug pose
   await shot(page, '5-reveal-lose');
   await page.evaluate(() => document.getElementById('nobars').remove());
@@ -102,8 +106,11 @@ const shot = (page, n) => page.screenshot({ path: `${SHOTS}/${n}.png` });
   const { ctx, page, errs } = await open('draw');
   await die(page);
   await page.click('[data-act="luck"]');
+  const t0 = Date.now();
   await page.click('.rps [data-pick="scissors"]');
   await page.waitForSelector('.rps[data-result="draw"]', { timeout: 15000 });
+  const revealMs = Date.now() - t0;
+  check('standoff is snappy (pick to reveal < 6 s of wall time, no QA holds)', revealMs < 6000, `${revealMs} ms`);
   await shot(page, '7-draw');
   await page.waitForFunction(() => { const r = document.querySelector('.rps'); return r && !r.dataset.result && document.querySelector('.rps [data-pick="rock"]'); }, null, { timeout: 8000 }).catch(() => {});
   const replay = await page.locator('.rps [data-pick="rock"]').count();

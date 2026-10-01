@@ -715,7 +715,13 @@ export class UI {
       <div class="run-owner">👤 ${escHtml(s.playerName || 'Guest')}</div>
       <div class="small-note" style="margin:0 0 4px">${causeText}</div>
       <div class="small-note death-line">${this._deathLine(cause)}</div>
-      ${canLuck ? `<button class="luck-hero" data-act="luck"><span class="luck-face"><svg class="luck-ring" viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" cx="50" cy="50" r="46"/></svg>${rangerFaceSVG()}</span><span class="luck-text"><b>TRY YOUR LUCK?</b><i>Beat Ranger sahab at rock-paper-scissors</i><em>Win and keep riding, free. Lose and it's the thana.</em></span><span class="luck-shine"></span></button>` : ''}
+      ${canLuck ? `<button class="luck-hero" data-act="luck"><span class="luck-face"><svg class="luck-ring" viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" cx="50" cy="50" r="46"/></svg>${rangerFaceSVG()}</span><span class="luck-text"><b>TRY YOUR LUCK?</b><i>Beat Ranger sahab — win and ride free</i></span><span class="luck-shine"></span></button>` : ''}
+      <div class="go-sum">${isBest ? '★ ' : ''}${fmt(Math.floor(run.score))} pts · ${fmt(dist)} m</div>
+      <div class="row" style="flex-direction:column">
+        ${luckLost ? '<div class="small-note luck-lost">Ranger sahab ne jeet liya. No saving this time.</div>' : `<button class="btn yellow saveme compact wide" data-act="revive" ${canRevive ? '' : 'disabled'}>SAVE ME ⚷${keysNeeded} <small>· you have ${s.keys}</small><span class="timer" style="width:100%"></span></button>`}
+        <div class="row go-actions"><button class="btn orange" data-act="again">Play again</button><button class="btn ghost small" data-act="home">Home</button></div>
+      </div>
+      <details class="go-more all"><summary>Run stats, missions &amp; coins</summary>
       ${isBest ? '<div class="newbest">★ NEW HIGH SCORE ★</div>' : ''}
       <div class="stat-grid">
         <div class="stat"><div class="k">Score</div><div class="v" data-count="score">0</div></div>
@@ -727,12 +733,9 @@ export class UI {
       ${scoreShort}
       ${bankLine}
       ${closeCalls > 0 ? `<div class="small-note close-calls">⚡ ${closeCalls} close call${closeCalls > 1 ? 's' : ''}</div>` : ''}
-      <details class="go-more"><summary>Missions</summary><div class="go-missions">${missions.map((m) => `<div class="mission-card mini ${m.done ? 'done' : ''}"><div class="t"><span>${m.text}</span><span class="${m.done ? 'done' : ''}">${m.done ? '✔' : `${fmt(m.value)}/${fmt(m.target)}`}</span></div><div class="bar"><i style="width:${Math.min(100, m.value / m.target * 100)}%"></i></div></div>`).join('')}</div></details>
-      <div class="row" style="flex-direction:column">
-        ${luckLost ? '<div class="small-note luck-lost">Ranger sahab ne jeet liya. No saving this time.</div>' : `<div class="row revive-row"><button class="btn yellow saveme compact" data-act="revive" ${canRevive ? '' : 'disabled'}>SAVE ME ⚷${keysNeeded} <small>· you have ${s.keys}</small><span class="timer" style="width:100%"></span></button>
-        <button class="btn purple saveme coins-revive compact" data-act="revive-coins" ${canCoinRevive ? '' : 'disabled'}>${canCoinRevive ? `Save me for ${fmt(coinsNeeded)} coins` : `Need ${fmt(Math.max(0, coinsNeeded - s.coins))} more coins <small>· have ${fmt(s.coins)} of ${fmt(coinsNeeded)}</small>`}</button></div>`}
-        <div class="row"><button class="btn ghost" data-act="home">Home</button><button class="btn orange" data-act="again">Play again</button></div>
-      </div>
+      <details class="go-more inner"><summary>Missions</summary><div class="go-missions">${missions.map((m) => `<div class="mission-card mini ${m.done ? 'done' : ''}"><div class="t"><span>${m.text}</span><span class="${m.done ? 'done' : ''}">${m.done ? '✔' : `${fmt(m.value)}/${fmt(m.target)}`}</span></div><div class="bar"><i style="width:${Math.min(100, m.value / m.target * 100)}%"></i></div></div>`).join('')}</div></details>
+      ${luckLost ? '' : `<button class="btn purple saveme coins-revive compact" data-act="revive-coins" ${canCoinRevive ? '' : 'disabled'}>${canCoinRevive ? `Save me for ${fmt(coinsNeeded)} coins` : `Need ${fmt(Math.max(0, coinsNeeded - s.coins))} more coins <small>· have ${fmt(s.coins)} of ${fmt(coinsNeeded)}</small>`}</button>`}
+      </details>
     </div></div>`);
     countUp(el.querySelector('[data-count=score]'), Math.floor(run.score));
     countUp(el.querySelector('[data-count=coins]'), run.coins);
@@ -844,7 +847,8 @@ export class UI {
       const pick = b.dataset.pick;
       const round = g.rpsRound(pick);               // decided now, hidden until the reveal
       el.dataset.phase = 'count';
-      setHands('rock', 'rock'); me.classList.add('swing'); cop.classList.add('swing');
+      setHands(pick, 'rock'); me.classList.add('swing'); cop.classList.add('swing');   // your chosen hand shakes with his fist
+      msg.innerHTML = '';
       g.standoff.setPose('beat');
       ['EK', 'DO', 'TEEN'].forEach((w, i) => later(() => {
         countWrap.innerHTML = `<div class="rps-count" data-n="${i + 1}"><b class="nast">${NAST[w]}</b><span>${w}${w === 'TEEN' ? '!' : '...'}</span></div>`;
@@ -861,12 +865,12 @@ export class UI {
         g.standoff.kick(1);
         const say = { win: ['MAAN GAYA!', 'Ranger sahab gives in. You ride on!'], lose: ['CHALO THANE!', 'Ranger sahab wins. Off to the thana.'], draw: ['BARABAR!', 'Same hand. Phir se!'] }[round.result];
         msg.innerHTML = `<span class="rps-verdict">${say[0]}</span><small>${say[1]}</small>`;
-        if (round.result === 'win') { g.standoff.setPose('sheepish'); g.standoff.setExpression('sheepish'); g.standoff.setFocus(true); g.audio.say('rpsWin'); celebrate(); }
+        if (round.result === 'win') { g.standoff.setPose('sheepish'); g.standoff.setExpression('sheepish'); g.standoff.setFocus(true); g.audio.say('rpsWin'); later(celebrate, 250); }
         else if (round.result === 'lose') { g.standoff.setPose('smug'); g.standoff.setExpression('smug'); g.standoff.setFocus(true); g.audio.say('rpsLose'); el.classList.add('jail'); }
         if (round.result === 'draw') later(reset, 900);
-        else if (round.result === 'win') later(() => { if (g.luckWin()) finish(); }, 1700);
+        else if (round.result === 'win') later(() => { if (g.luckWin()) finish(); }, 1700 + (g.standoffHold || 0));
         else later(() => { g.luckLose(); finish(); this.showGameOver(this._goArgs); }, 2300 + (g.standoffHold || 0));   // standoffHold: QA-only screenshot delay
-      }, 3 * BEAT + 60);
+      }, 3 * BEAT + 60 + (g.standoffRevealHold || 0));   // standoffRevealHold / standoffHold: QA-only delays so screenshots can catch a state
     });
     this.root.appendChild(el);
   }
