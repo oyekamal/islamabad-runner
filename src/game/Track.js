@@ -25,11 +25,11 @@ export function zoneAt(distance) {
 export class Track {
   /** inZone block -> [prop, |x|, z offset into the block]; one of each per 3000 m lap. */
   static LANDMARKS = {
-    240: ['landmark_faisal', 30, 24],
-    420: ['centaurus', 26, 30],
-    1740: ['landmark_monument', 20, 34],
-    2040: ['landmark_supreme_court', 21, 30],
-    2280: ['landmark_parliament', 22, 30],
+    240: ['landmark_faisal', 12, 24],   // |x| small: the portrait view is only ~36 deg wide
+    420: ['centaurus', 12, 30],
+    1740: ['landmark_monument', 10, 34],
+    2040: ['landmark_supreme_court', 16, 30],
+    2280: ['landmark_parliament', 14, 30],
   };
 
   constructor(assets, scene, game) {
@@ -541,6 +541,9 @@ export class Track {
     this._decor(pick(['pine', 'tree_amaltas', 'tree_jacaranda', 'tree']), s * rnd(5.0, 5.6), 0, tz - rnd(1, 11));
   }
 
+  /** Landmark side of the road: keep it low so nothing stands between the rider and the landmark. */
+  _clearLot(s, tz) { if (chance(0.3)) this._decor('bench', s * 6.6, 0, tz - rnd(2, 10), s > 0 ? -Math.PI / 2 : Math.PI / 2); }
+
   /** One landmark per zone per lap, placed on the first tile of a fixed block inside the zone.
    *  The street corridor would hide anything off-axis, so the landmark's side of the road is kept
    *  open (lawns / trees, no frontages) for its own block AND the two blocks leading up to it:
@@ -570,7 +573,7 @@ export class Track {
     switch (zoneId) {
       case 'avenue':   // Jinnah Avenue / Blue Area: arcaded plazas, the odd market strip, open lots
         for (const s of both) {
-          if (open(s)) { this._openLot(s, tz); continue; }
+          if (open(s)) { this._clearLot(s, tz); continue; }
           if (i === 4 && chance(0.35)) { this._openLot(s, tz, true); continue; }
           this._front(s, tz, chance(0.75) ? 'bluearea' : 'market');
         }
@@ -583,7 +586,7 @@ export class Track {
         if (i === 1 && chance(0.5)) { const s = pick(both); this._decor('tyre_stack', s * 5.4, 0, tz - 5); }
         break;
       case 'redzone':   // Constitution Avenue: white government blocks behind lawns, wide and open
-        for (const s of both) { if (open(s)) this._openLot(s, tz); else this._front(s, tz, 'govt'); }
+        for (const s of both) { if (open(s)) this._clearLot(s, tz); else this._front(s, tz, 'govt'); }
         if (i === 4 && chance(0.5)) this._decor('overpass_sign', 0, 0, tz);
         if (i === 2 && chance(0.5)) { const s = pick(both); this._decor('police_van', s * 6.0, 0, tz - 2, s > 0 ? Math.PI : 0); }
         break;

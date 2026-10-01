@@ -9,6 +9,6 @@ await p.waitForTimeout(1500);
 console.log(await p.evaluate(() => {
   const g = window.__game;
   return JSON.stringify({ pz: Math.round(g.player.z), dist: Math.round(g.distance),
-    lm: g.track.decor.filter((d) => /landmark|tunnel/.test(d.mesh.userData.poolName)).map((d) => [d.mesh.userData.poolName, Math.round(d.mesh.position.x), Math.round(d.z), d.mesh.visible]) });
+    lm: g.track.decor.filter((d) => /landmark|tunnel|overpass|gantry|bridge/.test(d.mesh.userData.poolName)).map((d) => [d.mesh.userData.poolName, Math.round(d.mesh.position.x), Math.round(d.z), d.mesh.visible]) });
 }));
 await b.close();

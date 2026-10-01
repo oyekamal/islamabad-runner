@@ -650,7 +650,13 @@ def landmark_metro_bridge():
     for x in (-6.3, 6.3):
         for y in (-4.5, 0, 4.5):
             o.append(cyl(f"post_{x}_{y}", 0.35, 7.0, (x, y, 3.5), mat("mb_concrete", "#b9b4aa"), verts=8))
-    o.append(box("deck", (13.2, 12.2, 0.6), (0, 0, 7.0), mat("mb_deck", "#8a8f94")))
+    o.append(box("deck", (13.2, 12.2, 0.6), (0, 0, 7.0), mat("mb_deck", "#cfc9bd")))
+    # lit soffit: emissive strips flush with the deck underside (z = 6.70, no clearance lost) so passing
+    # under the bridge reads as a lit underpass instead of a flat dark band across the top of the screen
+    soffit = mat("mb_soffit", "#fff1c9", emissive="#fff1c9", emissive_strength=1.2)
+    o.append(mesh_from("soffit", [(-6.5, -6.0, 6.698), (6.5, -6.0, 6.698), (6.5, 6.0, 6.698), (-6.5, 6.0, 6.698)], [(0, 1, 2, 3)], mat("mb_soffit_panel", "#ece6d8"), both=True))
+    for x in (-4.4, 0.0, 4.4):
+        o.append(mesh_from("soffit_light", [(x - 0.5, -5.5, 6.696), (x + 0.5, -5.5, 6.696), (x + 0.5, 5.5, 6.696), (x - 0.5, 5.5, 6.696)], [(0, 1, 2, 3)], soffit, both=True))
     o.append(box("rail_l", (0.15, 12.2, 0.5), (-6.5, 0, 7.55), red))
     o.append(box("rail_r", (0.15, 12.2, 0.5), (6.5, 0, 7.55), red))
     o.append(box("bus_body", (2.1, 4.0, 1.9), (0, 1.0, 7.3 + 0.95), red))

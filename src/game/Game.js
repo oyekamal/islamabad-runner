@@ -148,7 +148,7 @@ export class Game {
   }
 
   _buildLights() {
-    this.hemi = new THREE.HemisphereLight(0xc4ddff, 0x8a8f72, 1.25);   // cool sky fill = cool shadows, olive bounce from the grass
+    this.hemi = new THREE.HemisphereLight(0xc4ddff, 0xa89f86, 1.25);   // cool sky fill = cool shadows, olive bounce from the grass
     this.scene.add(this.hemi);
     const sun = new THREE.DirectionalLight(0xfff4e0, 1.9);
     sun.position.set(-6, 14, 8);
