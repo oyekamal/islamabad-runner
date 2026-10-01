@@ -545,7 +545,7 @@ def road_tile(variant="plain"):
     hand-painted road.png (lane paint, oil drips, tyre polish, patches, cracks, kerb AO); kerbs, hedges
     and flower beds are geometry. variant: plain | zebra | wires (overhead cable bundle + bunting on
     poles -- the cross-street clutter of a Pakistani bazaar road, same single draw call)."""
-    kerb = mat("kerb", "#e8e2d4"); kerb_stripe = mat("kerb_stripe", "#232323")
+    kerb = mat("kerb_yellow", "#f0c02a"); kerb_stripe = mat("kerb_stripe", "#232323")   # black/yellow CDA kerb paint
     grass = mat("grass", "#5e9c40"); path = mat("footpath", "#cdb79a")
     hedge = mat("hedge", "#3f7f35"); marigold = mat("marigold", "#ff9a1a"); rose = mat("rosebed", "#e8366d")
     white = mat("paint_white", "#ffffff")
@@ -558,8 +558,7 @@ def road_tile(variant="plain"):
             o.append(box("kstripe", (0.41, 1.0, 0.31), (sx * 3.8, 1.0 + i * 2.0, 0.05), kerb_stripe))
         o.append(box("grass", (2.0, L, 0.22), (sx * 5.0, L / 2, 0.0), grass))
         o.append(tex_quad("grass_top", 2.0, L, (sx * 5.0, L / 2, 0.112), (0.501, 0.0005, 0.749, 0.9995), '+Z'))
-        o.append(box("hedge", (0.55, L * 0.42, 0.55), (sx * 5.75, L * 0.25, 0.38), hedge))
-        o.append(box("hedge2", (0.55, L * 0.42, 0.55), (sx * 5.75, L * 0.75, 0.38), hedge))
+        o.append(box("hedge", (0.45, L * 0.2, 0.4), (sx * 5.0, L * 0.85, 0.3), hedge))   # short clipped hedge; the rest of the verge is for parked street life
         o.append(box("bed", (0.9, 1.3, 0.12), (sx * 5.1, L * 0.5, 0.15), marigold if sx > 0 else rose))
         o.append(box("path", (1.2, L, 0.24), (sx * 6.6, L / 2, 0.0), path))
         o.append(tex_quad("path_top", 1.2, L, (sx * 6.6, L / 2, 0.122), (0.751, 0.0005, 0.999, 0.97), '+Z'))
@@ -598,7 +597,7 @@ def road_tile(variant="plain"):
             o.append(beam("tangle", (sx * X, 4.0, 9.6), (sx * (X - 2.2), 4.2, 9.2), 0.06, cable))
     name = {"plain": "road_tile", "zebra": "road_tile_zebra", "wires": "road_tile_wires"}[variant]
     plain_uv(o, at=(0.88, 0.995))
-    register(o, name, tex="road", keep_uv=True)
+    register(o, name, tex="road", keep_uv=True, ao=False)   # 4-vertex quads: per-vertex AO would darken the whole carriageway from its kerb corners; kerb AO is painted in road.png
 
 
 def mesh_tri(name, verts, material):
@@ -664,7 +663,14 @@ def container(idx):
             o.append(box("hinge", (0.08, 0.08, 0.16), (sx * (TRAIN_W / 2 - 0.06), -0.02, zz), dark))
     o.append(box("handle", (0.5, 0.06, 0.06), (0, -0.05, 1.1), dark))
     o.append(box("placard", (0.3, 0.02, 0.3), (0.6, -0.05, 1.7), mat("placard_orange", "#f08a1d")))
-    register(o, f"container_{idx}", tex="rust_metal", uv_scale=2.6)
+    # the containers that seal Islamabad's roads on protest days carry banners, flags and wall chalking
+    decals = [("banner_0", "mural_chalking"), ("mural_posters", "banner_1"), ("banner_1", "banner_0"),
+              ("mural_chalking", "mural_posters"), ("banner_0", "mural_cda"), ("mural_posters", "banner_0")][idx % 6]
+    for sx, face in ((-1, '-X'), (1, '+X')):
+        reg = decals[0 if sx < 0 else 1]
+        hgt = 1.15 if reg.startswith("banner") else 1.45
+        o.append(atlas_quad("decal", 4.6, hgt, (sx * (TRAIN_W / 2 + 0.05), L * (0.3 if sx < 0 else 0.55), 1.35), reg, face))
+    register(o, f"container_{idx}", tex="atlas")
 
 
 def container_truck():
@@ -829,57 +835,43 @@ def _striped_bar(prefix, width, height, depth, zc, red, white, n=8, shear=0.7):
 
 
 def police_barricade():
-    """Red/white diagonal-striped A-frame police barricade with a small blue POLICE plate - jump over.
-    Same footprint as before (TRAIN_W wide, ~1 m tall)."""
+    """Red/white striped A-frame barricade with the blue bilingual ISLAMABAD POLICE panel - jump over.
+    Same footprint as before (TRAIN_W wide, ~1 m tall); collider lives in Track.js."""
     red = mat("bar_red", "#e0382b")
     white = mat("bar_white", "#f7f7f7")
     blue = mat("police_blue", "#1f3a93")
     o = []
-    # two chunky striped bars
     o += _striped_bar("bar_top", TRAIN_W, 0.24, 0.12, 0.84, red, white)
     o += _striped_bar("bar_low", TRAIN_W, 0.20, 0.12, 0.44, red, white)
     for sx in (-1, 1):
         o.append(box("bar_cap", (0.05, 0.13, 0.26), (sx * (TRAIN_W / 2 - 0.02), 0, 0.84), white))
         o.append(box("bar_cap2", (0.05, 0.13, 0.22), (sx * (TRAIN_W / 2 - 0.02), 0, 0.44), white))
-    # blue POLICE plate hanging under the top bar
-    o.append(box("sign", (0.90, 0.06, 0.22), (0, -0.05, 0.64), blue, bevel=0.01))
-    bpy.ops.object.text_add(location=(0, -0.085, 0.64))
-    t = bpy.context.active_object
-    t.data.resolution_u = 2
-    t.data.body = "POLICE"; t.data.size = 0.17; t.data.extrude = 0.008; t.data.align_x = 'CENTER'; t.data.align_y = 'CENTER'
-    t.rotation_euler = (math.radians(90), 0, 0)
-    bpy.ops.object.convert(target='MESH'); t = bpy.context.active_object; t.name = "txt"; t.data.materials.append(white)
-    o.append(t)
-    # white A-frame legs at each end: two splayed struts + a foot bar + a top cap
+    o.append(box("sign", (1.42, 0.05, 0.36), (0, -0.05, 0.64), blue))
+    o.append(atlas_quad("sign_face", 1.4, 0.35, (0, -0.077, 0.64), "police_sign", '-Y'))
     for sx in (-1, 1):
         x = sx * (TRAIN_W / 2 - 0.14)
         for sy in (-1, 1):
-            o.append(beam("leg", (x, sy * 0.36, 0.03), (x, sy * 0.05, 1.02), 0.09, white, bevel=0.01))
-        o.append(box("foot", (0.12, 0.84, 0.06), (x, 0, 0.03), white, bevel=0.01))
-        o.append(box("apex", (0.12, 0.22, 0.08), (x, 0, 1.02), white, bevel=0.01))
+            o.append(beam("leg", (x, sy * 0.36, 0.03), (x, sy * 0.05, 1.02), 0.09, white))
+        o.append(box("foot", (0.12, 0.84, 0.06), (x, 0, 0.03), white))
+        o.append(box("apex", (0.12, 0.22, 0.08), (x, 0, 1.02), white))
         o.append(box("brace", (0.09, 0.50, 0.05), (x, 0, 0.30), white))
-    register(o, "police_barricade", tex="plaster", uv_scale=1.5)
+    register(o, "police_barricade", tex="atlas")
 
 
 def road_closed_gantry():
-    """Overhead ROAD CLOSED sign - duck under."""
+    """Overhead bilingual ROAD CLOSED / سڑک بند ہے board - duck under."""
     grey = mat("gantry", "#6b7280")
     red = mat("bar_red", "#e0382b")
-    white = mat("bar_white", "#f7f7f7")
     o = []
     for sx in (-1, 1):
         o.append(box("post", (0.12, 0.12, 2.8), (sx * 1.0, 0, 1.4), grey))
+        o.append(box("post_band", (0.14, 0.14, 0.3), (sx * 1.0, 0, 0.6), mat("pr_yellow", "#f5c400")))
     o.append(box("beam", (TRAIN_W + 0.3, 0.14, 0.14), (0, 0, 2.75), grey))
-    o.append(box("board", (TRAIN_W, 0.10, 1.0), (0, 0, 2.15), red, bevel=0.02))
-    o.append(box("frame", (TRAIN_W + 0.06, 0.06, 1.06), (0, 0.04, 2.15), white))
-    bpy.ops.object.text_add(location=(0, -0.07, 2.15))
-    t = bpy.context.active_object
-    t.data.resolution_u = 3
-    t.data.body = "ROAD\nCLOSED"; t.data.size = 0.34; t.data.extrude = 0.01; t.data.align_x = 'CENTER'; t.data.align_y = 'CENTER'
-    t.rotation_euler = (math.radians(90), 0, 0)
-    bpy.ops.object.convert(target='MESH'); t = bpy.context.active_object; t.name = "txt"; t.data.materials.append(white)
-    o.append(t)
-    register(o, "road_closed_gantry", tex="rust_metal", uv_scale=1.5)
+    o.append(box("board", (TRAIN_W, 0.10, 0.9), (0, 0, 2.15), red))
+    o.append(atlas_quad("board_face", TRAIN_W - 0.04, 0.5, (0, -0.055, 2.15), "closed_sign", '-Y'))
+    for k in range(3):   # strip lights hanging off the beam: the board reads at speed
+        o.append(box("flasher", (0.18, 0.08, 0.1), (-0.7 + k * 0.7, -0.06, 2.62), mat("flasher", "#ffb000", emissive="#ffb000", emissive_strength=2)))
+    register(o, "road_closed_gantry", tex="atlas")
 
 
 def cones():
@@ -914,13 +906,30 @@ def teargas():
 
 
 def tyre_stack():
-    """Burning-tyre style pile (no fire) - stumble obstacle."""
-    tyre = mat("tyre", "#1e1e1e")
-    o = []
-    for i, (x, y) in enumerate(((-0.45, 0.1), (0.4, -0.1), (0.0, 0.3), (-0.1, -0.35))):
-        o.append(torus("tyre", 0.32, 0.14, (x, y, 0.15), tyre, seg=16, ring=8))
-    o.append(torus("tyre_top", 0.32, 0.14, (0.0, 0.0, 0.45), tyre, rot=(20, 0, 0), seg=16, ring=8))
-    register(o, "tyre_stack", tex="grime", uv_scale=1.0)
+    """Fruit thela (wooden hand-cart) parked in the lane - stumble obstacle. Kept the old name and the
+    same ~1.9 x 1.0 x 0.7 m footprint so collisions, spawns and the tip-over hit animation are unchanged:
+    painted truck-art sides, a pyramid of oranges and mangoes, bananas hung from the canopy pole."""
+    wood = mat("thela_wood", "#8b5a2b"); dark = mat("pr_dark", "#2b2b2b")
+    orange = mat("orange", "#ff8a1a"); mango = mat("mango", "#f2c230"); banana = mat("banana", "#ffe14a")
+    o = [box("bed", (1.8, 0.9, 0.12), (0, 0, 0.5), wood),
+         box("crate", (1.7, 0.8, 0.14), (0, 0, 0.63), mat("crate", "#c79a5a"))]
+    for sx, face in ((-1, '-X'), (1, '+X')):
+        o.append(box("side", (0.04, 0.9, 0.24), (sx * 0.9, 0, 0.38), wood))
+    for sy, face in ((-1, '-Y'), (1, '+Y')):
+        o.append(box("panel", (1.8, 0.04, 0.24), (0, sy * 0.45, 0.38), mat("thela_green", "#2a9a52")))
+        o.append(atlas_quad("panel_art", 1.7, 0.24, (0, sy * 0.475, 0.38), "thela", face))
+    for k in range(9):   # fruit pyramid (low-poly spheres)
+        x = -0.6 + (k % 3) * 0.6 + (0.3 if k >= 6 else 0); y = -0.2 + (k // 3 % 2) * 0.4
+        z = 0.78 + (0.12 if k >= 6 else 0)
+        o.append(sphere("fruit", 0.16, (x, y if k < 6 else 0.0, z), orange if k % 2 else mango, seg=6, rings=4))
+    for x in (-0.55, 0.55):
+        o.append(cyl("wheel", 0.28, 0.08, (x, 0.48, 0.28), dark, rot=(90, 0, 0), verts=10))
+        o.append(cyl("wheel_b", 0.28, 0.08, (x, -0.48, 0.28), dark, rot=(90, 0, 0), verts=10))
+    o.append(cyl("pole", 0.025, 0.6, (0.85, 0.35, 0.95), wood, verts=4))
+    for k in range(3):
+        o.append(box("banana", (0.12, 0.08, 0.22), (0.85, 0.35 - 0.1 * k, 1.12), banana, rot=(0, 18 * (k - 1), 0)))
+    o.append(beam("handle", (-0.9, 0, 0.55), (-1.25, 0, 0.75), 0.05, wood))
+    register(o, "tyre_stack", tex="atlas")
 
 
 def police_van():

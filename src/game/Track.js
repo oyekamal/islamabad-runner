@@ -25,11 +25,11 @@ export function zoneAt(distance) {
 export class Track {
   /** inZone block -> [prop, |x|, z offset into the block]; one of each per 3000 m lap. */
   static LANDMARKS = {
-    240: ['landmark_faisal', 12, 24],   // |x| small: the portrait view is only ~36 deg wide
+    240: ['landmark_faisal', 15, 24],   // |x| small: the portrait view is only ~36 deg wide
     420: ['centaurus', 12, 30],
     1740: ['landmark_monument', 10, 34],
-    2040: ['landmark_supreme_court', 16, 30],
-    2280: ['landmark_parliament', 14, 30],
+    2040: ['landmark_supreme_court', 17, 30],
+    2280: ['landmark_parliament', 18, 30],
   };
 
   constructor(assets, scene, game) {

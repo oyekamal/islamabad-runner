@@ -447,17 +447,80 @@ def billboard_ad(idx):
     return im
 
 
+
+def police_sign(W=256, H=64):
+    """Blue Islamabad Police barrier panel with reflective white/red chevrons."""
+    im = vgrad(W, H, (30, 70, 170), (18, 48, 130)); d = ImageDraw.Draw(im)
+    for x in range(-40, W, 40):
+        d.polygon([(x, H), (x + 20, H), (x + 44, H - 16), (x + 24, H - 16)], fill=(250, 250, 250))
+    d.rectangle([0, H - 16, W, H], outline=(230, 30, 40), width=0)
+    en_text(d, (W * 0.28, 22), "ISLAMABAD POLICE", 15, (255, 255, 255), cond=True)
+    ur_text(d, (W * 0.76, 20), "اسلام آباد پولیس", 17, (255, 230, 80), maxw=110)
+    return im
+
+
+def closed_sign(W=256, H=64):
+    """Red/white ROAD CLOSED board with Urdu."""
+    im = Image.new("RGB", (W, H), (214, 28, 36)); d = ImageDraw.Draw(im)
+    d.rectangle([4, 4, W - 5, H - 5], outline=(255, 255, 255), width=4)
+    en_text(d, (W * 0.3, 32), "ROAD CLOSED", 22, (255, 255, 255), cond=True)
+    ur_text(d, (W * 0.76, 28), "سڑک بند ہے", 24, (255, 255, 255))
+    return im
+
+
+def banner(i, W=256, H=64):
+    """Protest-container banners: flag-green cloth with white Urdu slogans (generic, no party)."""
+    if i == 0:
+        im = Image.new("RGB", (W, H), (12, 110, 52)); d = ImageDraw.Draw(im)
+        d.rectangle([0, 0, 52, H], fill=(250, 250, 250))
+        d.ellipse([70, 12, 110, 52], fill=(250, 250, 250)); d.ellipse([80, 10, 116, 46], fill=(12, 110, 52))
+        d.polygon([(122, 20), (126, 30), (136, 30), (128, 36), (131, 46), (122, 40), (113, 46), (116, 36), (108, 30), (118, 30)], fill=(250, 250, 250))
+        ur_text(d, (196, 30), "پاکستان زندہ باد", 20, (255, 255, 255), maxw=110)
+    else:
+        im = Image.new("RGB", (W, H), (250, 244, 228)); d = ImageDraw.Draw(im)
+        d.rectangle([0, 0, W, 10], fill=(12, 110, 52)); d.rectangle([0, H - 10, W, H], fill=(12, 110, 52))
+        ur_text(d, (W * 0.5, 32), "ہمارا حق، ہماری آواز", 22, (190, 20, 30), maxw=230)
+    return im
+
+
+def thela_side(W=128, H=64):
+    """Painted side of a fruit thela (hand cart): truck-art border, mango/orange crates."""
+    rng = random.Random(21)
+    im = vgrad(W, H, (40, 150, 80), (24, 110, 56)); d = ImageDraw.Draw(im)
+    ta_border(d, 0, 0, W - 1, H - 1, rng, t=5)
+    flower(d, 30, 32, 11, 6, (255, 196, 0), (230, 32, 50), rng)
+    flower(d, 98, 32, 11, 6, (240, 60, 160), (255, 255, 255), rng)
+    ur_text(d, (64, 30), "تازہ پھل", 13, (255, 236, 80))
+    return im
+
+
+def news_stall(W=128, H=64):
+    """Newspaper hawker's rack: Urdu and English broadsheets pegged up."""
+    rng = random.Random(8)
+    im = Image.new("RGB", (W, H), (120, 84, 50)); d = ImageDraw.Draw(im)
+    for k in range(5):
+        x = 4 + k * 25
+        d.rectangle([x, 6, x + 21, 58], fill=(244, 240, 228))
+        d.rectangle([x + 2, 9, x + 19, 16], fill=rng.choice([(200, 30, 30), (20, 20, 20), (12, 110, 52)]))
+        for yy in range(20, 56, 5):
+            d.line([(x + 3, yy), (x + 18, yy)], fill=(150, 150, 150), width=1)
+    ur_text(d, (32, 13), "اخبار", 9, (255, 255, 255))
+    return im
+
 # ----------------------------------------------------------------------------- build
 def build():
     A = Atlas()
     A.add("white", Image.new("RGB", (24, 24), (255, 255, 255)))
-    A.add("grey", Image.new("RGB", (24, 24), (128, 128, 128)))
     for k, kind in enumerate(["glass_blue", "glass_teal", "centaurus", "office", "market", "pastel", "brick", "shopfront", "arcade", "govt", "court"]):
         A.add("fac_" + kind, fac_strip(kind, k + 1))
     for i, s in enumerate(SHOP_SIGNS):
         A.add(f"shop_{i}", shop_sign(*s, seed=i))
     for i, (en, ur) in enumerate(ROAD_SIGNS):
-        A.add(f"road_{i}", road_sign(en, ur))
+        if i in (0, 2, 4, 5):     # only the signs the props use (frees room for the street-prop decals)
+            A.add(f"road_{i}", road_sign(en, ur))
+    A.add("police_sign", police_sign()); A.add("closed_sign", closed_sign())
+    A.add("banner_0", banner(0)); A.add("banner_1", banner(1))
+    A.add("thela", thela_side()); A.add("news", news_stall())
     A.add("truck_a", truck_panel(1)); A.add("truck_b", truck_panel(5))
     A.add("chamak", chamak_strip())
     A.add("truck_front", truck_front())
@@ -500,8 +563,8 @@ def road_texture():
     import numpy as np
     W, H = 512, 1024                      # carriageway: 71 px/m across, 85 px/m along
     n = tile_noise(W, H, [(16, 0.5), (48, 0.3), (160, 0.2)], 1)
-    base = 122 + n * 30
-    rgb = np.stack([base, base * 1.01, base * 1.05], -1)
+    base = 112 + n * 30
+    rgb = np.stack([base * 1.03, base * 1.0, base * 0.86], -1)   # warm, sun-baked asphalt
     xs = (np.arange(W) + 0.5) / W * 7.2 - 3.6               # metres across
     # tyre-polished lighter bands and oil drip down the middle of each lane
     for lc in (-2.2, 0.0, 2.2):
@@ -514,6 +577,14 @@ def road_texture():
     # kerb AO: darker towards both kerbs
     ao = np.clip(np.abs(xs) - 2.9, 0, None) / 0.7
     rgb = rgb * (1 - 0.38 * np.clip(ao, 0, 1) ** 1.5)[None, :, None]
+    # wind-blown dust drifts along both kerbs: warm ochre, patchy
+    dust = np.clip(np.abs(xs) - 2.6, 0, None) / 1.0
+    dn = tile_noise(W, H, [(10, 0.6), (40, 0.4)], 23)
+    dmask = (np.clip(dust, 0, 1) ** 1.2)[None, :] * np.clip(dn * 1.8 - 0.4, 0, 1)
+    rgb = rgb * (1 - dmask[..., None] * 0.45) + np.array([176, 140, 98])[None, None, :] * dmask[..., None] * 0.45
+    # large-scale warm/cool colour variation so the road is not one flat grey
+    cv = tile_noise(W, H, [(4, 0.7), (12, 0.3)], 31)[..., None]
+    rgb = rgb * (0.92 + 0.16 * cv) * np.array([1.0 + 0.05 * 1, 1.0, 1.0 - 0.04])[None, None, :]
     img = Image.fromarray(np.clip(rgb, 0, 255).astype("uint8"), "RGB")
     d = ImageDraw.Draw(img, "RGBA")
     rng = random.Random(4)
@@ -523,7 +594,7 @@ def road_texture():
     # repaired patches (lighter and darker rectangles) and cracks
     for _ in range(5):
         cx, cy = rng.uniform(-3, 3), rng.uniform(1.5, 10.5); w, h = rng.uniform(0.6, 1.6), rng.uniform(0.6, 2.2)
-        c = rng.choice([(150, 152, 158, 150), (92, 94, 100, 160)])
+        c = rng.choice([(122, 116, 108, 140), (72, 70, 70, 150)])
         d.rectangle([X(cx - w / 2), Y(cy + h / 2), X(cx + w / 2), Y(cy - h / 2)], fill=c)
         d.rectangle([X(cx - w / 2), Y(cy + h / 2), X(cx + w / 2), Y(cy - h / 2)], outline=(40, 40, 44, 120), width=2)
     for _ in range(7):

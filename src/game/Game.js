@@ -24,10 +24,10 @@ const MAX_STEPS = 4;          // per rendered frame; anything beyond is dropped
 // read as dark or hard to see. MIN_HEMI/MIN_SUN are hard floors so no weather x night combination
 // can push the scene below a playable brightness; weather-probe.mjs enforces this with a real
 // pixel-luminance sample against day.
-const SKY_DAY = { top: 0x2b7fe8, mid: 0xaed9f4, bottom: 0xfbe6c8 };   // deeper zenith, warm horizon haze
+const SKY_DAY = { top: 0x3a72d6, mid: 0xc7d6e6, bottom: 0xf6c89a };   // golden hour: deep zenith, peach horizon
 const SKY_NIGHT = { top: 0x1c3663, mid: 0x3f6aa8, bottom: 0x8fb0d6 };
 const WEATHER_BASE = {
-  day: { sky: SKY_DAY, fog: 0xcfe4ee, fogNear: 60, fogFar: 230, hemi: 1.25, sunColor: 0xffdcae, sunI: 2.05 },   // warm key
+  day: { sky: SKY_DAY, fog: 0xb9c7d6, fogNear: 70, fogFar: 240, hemi: 1.2, sunColor: 0xffbf80, sunI: 2.25 },   // golden-hour key; blue-grey haze (no white blob at the vanishing point)
   night: { sky: SKY_NIGHT, fog: 0x3c6190, fogNear: 55, fogFar: 210, hemi: 1.05, sunColor: 0xbcd4ff, sunI: 1.55 },
 };
 const WEATHER_TWEAK = {
@@ -148,7 +148,7 @@ export class Game {
   }
 
   _buildLights() {
-    this.hemi = new THREE.HemisphereLight(0xc4ddff, 0xa89f86, 1.25);   // cool sky fill = cool shadows, olive bounce from the grass
+    this.hemi = new THREE.HemisphereLight(0x9fb0ff, 0xa89070, 1.2);   // blue-violet sky fill = coloured shadows, warm bounce
     this.scene.add(this.hemi);
     const sun = new THREE.DirectionalLight(0xfff4e0, 1.9);
     sun.position.set(-6, 14, 8);
@@ -179,8 +179,8 @@ export class Game {
     add('margalla_hills', 260, -400, -0.3, 1.8);
     // landmarks sit near the centre of the view: the street corridor hides anything far off-axis.
     // Light fog tint only, so they read as Faisal Mosque / Centaurus, not as grey ghosts.
-    add('faisal_mosque', -20, -265, 0.35, 1.0, 0.2);
-    add('centaurus', 26, -300, -0.25, 0.9, 0.22);
+    // (Faisal Mosque and the Centaurus are trackside landmarks in their own zones now: copies in this
+    //  always-on backdrop put minaret spikes and towers behind every zone.)
     for (let i = 0; i < 10; i++) {
       const s = i % 2 ? 1 : -1;
       add('building_' + [0, 2, 3, 5][i % 4], s * (45 + Math.random() * 40), -160 - i * 18, s * Math.PI / 2 + (Math.random() - 0.5), 1.0 + Math.random() * 0.5);   // low blocks only: towers are near-field now
@@ -964,7 +964,7 @@ export class Game {
     this.ground.position.z = p.z - 200;
     this.skyline.position.z = p.z;
     this.clouds.position.z = p.z;
-    this.sun.position.set(p.x - 6, 14, p.z + 8);
+    this.sun.position.set(p.x - 9, 11, p.z + 9);   // lower sun: longer shadows, warmer raking light
     this.sun.target.position.set(p.x, 0, p.z - 10);
     this.sun.target.updateMatrixWorld();
   }
