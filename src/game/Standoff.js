@@ -41,19 +41,21 @@ function chamakPatti(ctx, x, y, w, h) {
   ctx.restore();
 }
 
-function backdropTexture(stops = [['0', '#7b3fe4'], ['0.45', '#e0382b'], ['1', '#ff7a1a']], dim = false) {
+function backdropTexture(stops = [['0', '#7b3fe4'], ['0.45', '#e0382b'], ['1', '#ff7a1a']], mode = '') {
+  const dim = mode === 'dim', cool = mode === 'cool';
   const W = 512, H = 910;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const ctx = c.getContext('2d');
   const g = ctx.createLinearGradient(0, 0, 0, H);
   for (const [at, col] of stops) g.addColorStop(+at, col);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  // small scattered flowers + dots in the field
+  // small scattered flowers + dots in the field (drained of colour for the jail and the draw)
   for (let i = 0; i < 26; i++) {
     const x = ((i * 197) % W), y = ((i * 331) % H), r = 18 + (i % 4) * 7;
     phool(ctx, x, y, r, [['#ffcc33', '#e0382b', '#1fb2a6'], ['#1fb2a6', '#ffcc33', '#e0382b'], ['#fff', '#e0382b', '#2c3e8f']][i % 3]);
   }
-  ctx.fillStyle = dim ? 'rgba(8,8,20,.62)' : stops[0][1] === '#7b3fe4' ? 'rgba(26,34,56,.25)' : 'rgba(255,255,255,.12)'; ctx.fillRect(0, 0, W, H);
+  if (dim || cool) { ctx.save(); ctx.globalAlpha = dim ? 0.92 : 0.85; ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, W, H); ctx.restore(); }   // drain the colour (one fill, not a per-draw filter: ctx.filter stalls software canvases for seconds)
+  ctx.fillStyle = dim ? 'rgba(8,8,20,.72)' : stops[0][1] === '#7b3fe4' ? 'rgba(26,34,56,.25)' : 'rgba(255,255,255,.12)'; ctx.fillRect(0, 0, W, H);
   // chamak-patti bands top and bottom, big phool-patti flowers on the corners
   chamakPatti(ctx, 0, 0, W, 70); chamakPatti(ctx, 0, H - 90, W, 90);
   const hues = [['#ffcc33', '#e0382b', '#1fb2a6'], ['#fff', '#7b3fe4', '#ffcc33']];
@@ -135,8 +137,9 @@ export class Standoff {
     this.rays.renderOrder = -2; this.camera.add(this.rays);
     this.scene.add(this.camera);
 
-    this.scene.add(new THREE.HemisphereLight(0xfff2d0, 0x6a4a8a, 1.55));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.4); sun.position.set(2, 4, 5); this.scene.add(sun);
+    this.hemi = new THREE.HemisphereLight(0xfff2d0, 0x6a4a8a, 1.55); this.scene.add(this.hemi);
+    this.sun = new THREE.DirectionalLight(0xffffff, 1.4); this.sun.position.set(2, 4, 5); this.scene.add(this.sun);
+    this.dimTarget = 0; this.dimK = 0;
 
     // the real chaser model, by name
     this.ranger = game.assets.character('ranger');
@@ -200,14 +203,19 @@ export class Standoff {
   setFocus(on) { this.focus = on ? 1 : 0; }
   /** Sit a little lower in frame (countdown), leaving a clear band above his cap for the numeral. */
   setLower(on) { this.lower = on ? 1 : 0; }
+  /** Dim the ranger into a backdrop (post-loss game-over). */
+  setDim(on) { this.dimTarget = on ? 1 : 0; }
   /** Whole-frame colour flip behind him: 'win' gold sunburst + flash, 'lose' red/blue police strobe, anything else neutral. */
   setMood(m) {
     this.mood = m; this.moodT = 0;
     if (m === 'win') {                                  // swap to the gold backdrop (built once)
       if (!this.goldTex) this.goldTex = backdropTexture([['0', '#fff4a8'], ['0.5', '#ffcf2e'], ['1', '#ff9a1a']]);
       this.bg.material.map = this.goldTex; this.bg.material.needsUpdate = true;
+    } else if (m === 'draw') {                          // neutral blue-grey, nothing that reads as win or lose
+      if (!this.drawTex) this.drawTex = backdropTexture([['0', '#8fa4c2'], ['0.5', '#6b82a6'], ['1', '#4d6488']], 'cool');
+      this.bg.material.map = this.drawTex; this.bg.material.needsUpdate = true;
     } else if (m === 'lose') {                          // dim, dull backdrop: a jail, not a party
-      if (!this.loseTex) this.loseTex = backdropTexture([['0', '#4a4560'], ['0.5', '#4a2c38'], ['1', '#5a3328']], true);
+      if (!this.loseTex) this.loseTex = backdropTexture([['0', '#4a4560'], ['0.5', '#4a2c38'], ['1', '#5a3328']], 'dim');
       this.bg.material.map = this.loseTex; this.bg.material.needsUpdate = true;
     } else if (this.bg.material.map !== this.neutralTex) { this.bg.material.map = this.neutralTex; this.bg.material.needsUpdate = true; }
   }
@@ -217,6 +225,8 @@ export class Standoff {
     this.t += dt; this.poseT += dt;
     this.f += (this.focus - this.f) * Math.min(1, dt * 7);
     this.lw += (this.lower - this.lw) * Math.min(1, dt * 6);
+    this.dimK += (this.dimTarget - this.dimK) * Math.min(1, dt * 4);
+    this.hemi.intensity = 1.55 * (1 - 0.6 * this.dimK); this.sun.intensity = 1.4 * (1 - 0.65 * this.dimK);
     this._place();
     this.moodT += dt;
     const bgm = this.bg.material.color, rm = this.rays.material.color;
@@ -229,6 +239,8 @@ export class Standoff {
       const a = this.strobeFreeze ? this.strobeFreeze === 'red' : (this.moodT % 0.34) < 0.22;   // police strobe, starts on RED and stays red-heavy so a thumbnail reads red
       if (a) { bgm.setRGB(3.2, 0.3, 0.3); rm.setRGB(2, 0.5, 0.5); } else { bgm.setRGB(0.5, 0.9, 3.4); rm.setRGB(0.5, 0.7, 2); }
       this.rays.rotation.z -= dt * 1.2;
+    } else if (this.mood === 'draw') {
+      bgm.setRGB(1, 1, 1); rm.setRGB(0.8, 0.95, 1.2); this.rays.rotation.z -= dt * 0.2;
     } else {
       bgm.setRGB(1, 1, 1); rm.setRGB(1, 1, 1); this.rays.rotation.z -= dt * 0.35;
     }
@@ -272,6 +284,7 @@ export class Standoff {
 
   dispose() {
     if (this.goldTex) this.goldTex.dispose();
+    if (this.drawTex) this.drawTex.dispose();
     if (this.loseTex) this.loseTex.dispose();
     this.faceTex.dispose(); this.face.material.dispose(); this.face.geometry.dispose(); this.thumb.geometry.dispose(); this.thumb.material.dispose();
     this.scene.traverse((o) => { if (o.material && o.material.map && (o === this.bg || o === this.rays)) { o.material.map.dispose(); o.material.dispose(); o.geometry.dispose(); } });

@@ -108,6 +108,7 @@ const shot = (page, n) => page.screenshot({ path: `${SHOTS}/${n}.png` });
   const st = await page.evaluate(() => ({ state: window.__game.state, go: !!document.querySelector('.panel.gameover'), luck: !!document.querySelector('[data-act="luck"]'), rev: !!document.querySelector('[data-act="revive"]') || !!document.querySelector('[data-act="revive-coins"]') }));
   check('LOSE reaches plain game over', st.state === 'dead' && st.go, JSON.stringify(st));
   check('LOSE offers no luck and no revive again', !st.luck && !st.rev, JSON.stringify(st));
+  await page.waitForFunction(() => { const t = document.querySelector('.panel.gameover [data-count=score]'); return t && t.textContent.replace(/[^0-9]/g, '') === String(Math.floor(window.__game.run.score)); }, null, { timeout: 30000 }).catch(() => {});   // count-up finished: shown score == final score
   await shot(page, '6-after-lose');
   const bb = await page.locator('.panel.gameover.busted').boundingBox();
   check('AFTERMATH: the post-loss game-over is full-screen (450x800) with score, best, coins and a PLAY AGAIN', !!bb && bb.width >= 440 && bb.height >= 790 && await page.locator('.bz-score .bz-col.best').isVisible() && await page.locator('.bz-coins').isVisible() && await page.locator('[data-act="again"].bz-play').isVisible(), JSON.stringify(bb));

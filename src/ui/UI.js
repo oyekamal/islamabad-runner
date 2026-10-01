@@ -684,6 +684,7 @@ export class UI {
 
   showGameOver(args) {
     const { run, canRevive, keysNeeded, cause, coinsNeeded, canReviveWithCoins } = args;
+    if (run.luckLost && this.game.standoff) { const st = this.game.standoff; st.setFocus(false); st.setLower(true); st.setDim(true); }
     this._goArgs = args;
     const g = this.game, s = g.save.data;
     const canLuck = !run.luckOffers && !run.luckLost;     // one "Try your luck?" per run
@@ -741,15 +742,18 @@ export class UI {
       </div>
     `;
     const bestScore = Math.max(s.highScore || 0, Math.floor(run.score));
+    const HOME_ICON = '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z" fill="#fff" stroke="#0d0f1c" stroke-width="1.6" stroke-linejoin="round"/></svg>';
     const bustedHtml = `<div class="overlay ui-block fade-in"><div class="panel gameover busted full">
-      <i class="lights"></i>
       <div class="rps-bars">${'<i></i>'.repeat(9)}</div>
       <div class="busted-head"><div class="stamp"><b class="nast">پکڑا گیا!</b><small>Pakra gaya</small></div></div>
       <div class="bz-card">
-        <div class="bz-score"><div class="bz-col"><small>SCORE</small><b data-count="score">0</b></div><div class="bz-col best"><small>${isBest ? '★ NEW BEST' : 'BEST'}</small><b>${fmt(bestScore)}</b></div></div>
-        <div class="bz-coins">+<b data-count="coins">0</b>${perkBonus ? ` (+${perkBonus})` : ''} coins <span>· ${fmt(dist)} m</span></div>
+        <div class="bz-label">${isBest ? '★ NEW HIGH SCORE! ★' : 'SCORE'}</div>
+        <div class="bz-score"><div class="bz-col"><b data-count="score">0</b></div><div class="bz-col best"><small>BEST</small><b>${fmt(bestScore)}</b></div></div>
       </div>
-      <div class="bz-actions"><button class="btn orange bz-play" data-act="again">PLAY AGAIN</button><button class="bz-home" data-act="home">Home</button></div>
+      <div class="bz-actions">
+        <div class="bz-coins">+<b data-count="coins">0</b>${perkBonus ? ` (+${perkBonus})` : ''} coins <span>· ${fmt(dist)} m</span></div>
+        <div class="bz-row"><button class="bz-home" data-act="home" aria-label="Home">${HOME_ICON}</button><button class="btn orange bz-play" data-act="again">PLAY AGAIN</button></div>
+      </div>
     </div></div>`;
     const el = luckLost ? h(bustedHtml) : h(`<div class="overlay ui-block fade-in"><div class="panel gameover ${canLuck ? 'arrested' : 'final'} ${luckLost ? 'busted' : ''}">
       ${luckLost ? '<div class="busted-head"><i class="lights"></i><div class="stamp"><b class="nast">پکڑا گیا!</b><small>Pakra gaya</small></div></div>' : '<div class="caught-title">ARRESTED!</div>'}
@@ -838,11 +842,17 @@ export class UI {
       const W = fx.width = el.clientWidth, H = fx.height = el.clientHeight, ctx = fx.getContext('2d');
       const fxf = el.querySelector('.rps-fx-front'); fxf.width = W; fxf.height = H; const ctf = fxf.getContext('2d');
       const cols = ['#e0382b', '#ffcc33', '#1fb2a6', '#7b3fe4', '#ff7a1a', '#ffffff'];
-      const zones = [{ x0: W * 0.18, x1: W * 0.82, y0: 0, y1: H * 0.52 }, { x0: W * 0.04, x1: W * 0.96, y0: H * 0.5, y1: H * 0.8 }];   // face + torso, and the hands row
+      // coins may only be seen in the left margin and the lower-right margin: never over his face, torso, raised arm or the hands, never clipped by the screen edge
+      const allowed = (q) => q.x - q.r > 8 && q.x + q.r < W - 8 && ((q.x < W * 0.115 && q.y > H * 0.09 && q.y < H * 0.76) || (q.x > W * 0.915 && q.y > H * 0.5 && q.y < H * 0.76) || (q.y > H * 0.085 && q.y < H * 0.165 && (q.x < W * 0.3 || q.x > W * 0.7)));   // + a strip of sky above the cap
       const ps = Array.from({ length: 220 }, (_, i) => {
         const coin = i < 140, lane = i % 3, ang = -Math.PI / 2 + (lane === 0 ? 0 : lane === 1 ? -1 : 1) * (0.2 + Math.random() * 0.65) + (Math.random() - 0.5) * (lane === 0 ? 0.8 : 0.15), v = 750 + Math.random() * 900;
-        return { coin, front: false, x: W * (lane === 0 ? 0.5 : lane === 1 ? 0.1 : 0.9), y: H * 0.82, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, r: coin ? 20 + Math.random() * 18 : 7 + Math.random() * 6, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14, c: cols[i % cols.length], delay: Math.random() * 0.5 };
+        return { coin, front: false, x: W * (lane === 0 ? 0.5 : lane === 1 ? 0.1 : 0.9), y: H * 0.82, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, r: coin ? 13 + Math.random() * 7 : 6 + Math.random() * 4, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14, c: cols[i % cols.length], delay: Math.random() * 0.5 };
       });
+      // plus a slow coin rain down the left margin and across the sky strip, so the payoff reads even though the middle is kept clear
+      for (let i = 0; i < 70; i++) {
+        const side = i % 3;
+        ps.push({ coin: true, front: false, rain: true, x: side === 0 ? W * (0.03 + Math.random() * 0.07) : side === 1 ? W * (0.04 + Math.random() * 0.22) : W * (0.74 + Math.random() * 0.2), y: -20 - Math.random() * 40, vx: 0, vy: 160 + Math.random() * 120, r: 14 + Math.random() * 8, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 8, c: '#fff', delay: Math.random() * 1.6 });
+      }
       let last = performance.now();
       const drawCoin = (c, q, gloss) => {
         c.scale(Math.abs(Math.cos(q.rot)) * 0.9 + 0.1, 1);
@@ -860,8 +870,8 @@ export class UI {
         ctx.clearRect(0, 0, W, H); ctf.clearRect(0, 0, W, H);
         for (const q of ps) {
           if ((q.delay -= dt) > 0) continue;
-          q.vy += 1500 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.rot += q.vr * dt;
-          if (zones.some((z) => q.x > z.x0 && q.x < z.x1 && q.y > z.y0 && q.y < z.y1)) continue;   // keep his face and the hands clear
+          q.vy += (q.rain ? 120 : 1500) * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.rot += q.vr * dt;
+          if (!allowed(q)) continue;
           const inFront = q.front && (q.x < W * 0.15 || q.x > W * 0.85);                      // front coins only at the far sides, so they never cover the hands
           const c = inFront ? ctf : ctx;
           c.save(); c.translate(q.x, q.y);
@@ -898,7 +908,7 @@ export class UI {
         msg.innerHTML = `<span class="rps-verdict">${say[0]}</span><small>${say[1]}</small>`;
         if (round.result === 'win') { g.standoff.setPose('sheepish'); g.standoff.setExpression('sheepish'); g.standoff.setMood('win'); g.audio.say('rpsWin'); later(celebrate, 250); }
         else if (round.result === 'lose') { g.standoff.setPose('smug'); g.standoff.setExpression('smug'); g.standoff.setMood('lose'); g.audio.say('rpsLose'); el.classList.add('jail'); }
-        if (round.result === 'draw') later(reset, 900);
+        if (round.result === 'draw') { g.standoff.setMood('draw'); later(reset, 900); }
         else if (round.result === 'win') later(() => { if (g.luckWin()) finish(); }, 1700 + (g.standoffHold || 0));
         else later(() => { g.luckLose(); el.remove(); this.showGameOver(this._goArgs); }, 2300 + (g.standoffHold || 0));   // standoffHold: QA-only screenshot delay
       }, 3 * BEAT + 60 + (g.standoffRevealHold || 0));   // standoffRevealHold / standoffHold: QA-only delays so screenshots can catch a state

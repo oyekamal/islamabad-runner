@@ -655,3 +655,49 @@ details.go-more.all .btn.compact { width: 100%; box-sizing: border-box; margin-t
 .rps-countwrap { inset: 7% 0 auto 0; height: 31%; }
 .rps-count .nast { font-size: min(28vw, 124px); line-height: 1.1; }
 .rps-bust { top: 46%; transform: translateX(-50%) rotate(-8deg) scale(.85); }
+
+/* ------- round 8 ------- */
+/* caption band runs to the bottom frame so the ranger is cropped cleanly above it (no hip cut / boots poking out) */
+.rps-msg { top: 75%; bottom: 8.5%; justify-content: flex-start; padding-top: 10px; }
+.rps-msg::before { top: 0; bottom: 0; left: 0; right: 0; border-radius: 0; background: linear-gradient(rgba(10,9,26,.9), rgba(10,9,26,.96)); }
+.rps-picks { z-index: 5; }
+/* the stamp sits between the chin and the TUM / RANGER chips */
+.rps-bust { top: 36%; transform: translateX(-50%) rotate(-8deg) scale(.78); }
+/* entry: a pressable game button */
+.luck-hero { border: 4px solid #1a2238; border-radius: 26px; background: linear-gradient(180deg, #ff6a3a 0%, #ff4a1c 55%, #e0300f 100%); box-shadow: inset 0 4px 0 rgba(255,255,255,.45), inset 0 -6px 0 rgba(0,0,0,.18), 0 10px 0 #8f1f16, 0 16px 20px rgba(0,0,0,.35); animation: luck-glow2 1s ease-in-out infinite; }
+.luck-hero:active { transform: translateY(6px); box-shadow: inset 0 4px 0 rgba(255,255,255,.35), 0 4px 0 #8f1f16; }
+@keyframes luck-glow2 { 0%,100% { filter: brightness(1); box-shadow: inset 0 4px 0 rgba(255,255,255,.45), inset 0 -6px 0 rgba(0,0,0,.18), 0 10px 0 #8f1f16, 0 16px 20px rgba(0,0,0,.35); } 50% { filter: brightness(1.18); box-shadow: inset 0 4px 0 rgba(255,255,255,.55), inset 0 -6px 0 rgba(0,0,0,.18), 0 10px 0 #8f1f16, 0 0 34px rgba(255,220,80,.9); } }
+.luck-hero::after { content: 'TAP!'; position: absolute; top: 10px; right: 12px; background: #ffe14a; color: #1a2238; font-weight: 900; font-size: 18px; letter-spacing: 1px; padding: 2px 12px; border-radius: 10px; border: 3px solid #1a2238; box-shadow: 0 3px 0 #1a2238; animation: tap-bob .7s ease-in-out infinite; }
+@keyframes tap-bob { 0%,100% { transform: rotate(8deg) scale(1); } 50% { transform: rotate(8deg) scale(1.15); } }
+/* stopwatch: crown + big numerals */
+.luck-face::before { content: ''; position: absolute; top: -40px; left: 50%; transform: translateX(-50%); width: 30px; height: 12px; background: #1a2238; border-radius: 4px; box-shadow: 0 0 0 3px #fff; z-index: 2; }
+.luck-sec { right: -46px; bottom: -34px; min-width: 76px; height: 76px; font-size: 46px; border-width: 4px; letter-spacing: -1px; font-variant-numeric: tabular-nums; box-shadow: 0 5px 0 rgba(0,0,0,.35); background: #11172c; z-index: 3; }
+.luck-hero .luck-face { margin: 34px 0 26px; }
+/* small but chunky game buttons for the secondary choices */
+.panel.gameover.arrested .row[style] { gap: 8px; margin-top: 18px; }
+.panel.gameover.arrested .btn[data-act="revive"], .panel.gameover.arrested .go-actions .btn {
+  flex: 1 1 0; border: 3px solid #1a2238; background: linear-gradient(#5d6f9c, #3f4f7a) !important; color: #fff !important; text-decoration: none; text-transform: uppercase; font-weight: 900; font-size: 13px; letter-spacing: .5px; padding: 9px 6px; border-radius: 12px; box-shadow: inset 0 3px 0 rgba(255,255,255,.3), 0 5px 0 #1a2238 !important; max-width: none; }
+.panel.gameover.arrested .btn[data-act="revive"] { flex-basis: 100%; }
+.panel.gameover.arrested .go-actions { display: flex; flex: 1 1 100%; gap: 8px; margin-top: 4px; }
+.panel.gameover.arrested .btn:active { transform: translateY(3px); box-shadow: inset 0 3px 0 rgba(255,255,255,.2), 0 2px 0 #1a2238 !important; }
+/* aftermath: the SCORE is the hero */
+.panel.gameover.busted.full .lights { display: none; }
+.bz-card { left: 4%; right: 4%; top: 7%; background: none; padding: 0; }
+.bz-label { font-size: clamp(22px, 7vw, 30px); font-weight: 900; color: #1a2a8a; background: #ffe14a; display: inline-block; padding: 2px 18px; border-radius: 12px; border: 4px solid #0d0f1c; box-shadow: 0 4px 0 #0d0f1c; transform: rotate(-2deg); }
+.bz-score { flex-direction: column; align-items: center; gap: 0; margin-top: 6px; }
+.bz-col b { font-size: clamp(92px, 30vw, 138px); color: #fff; -webkit-text-stroke: 12px #1b2a8c; paint-order: stroke fill; text-shadow: 0 8px 0 #0d0f1c; letter-spacing: -2px; line-height: 1; }
+.bz-col.best { flex-direction: row; gap: 10px; align-items: baseline; margin-top: 2px; }
+.bz-col.best small { font-size: 16px; color: #fff; text-shadow: 0 2px 0 #000; }
+.bz-col.best b { font-size: 30px; -webkit-text-stroke: 5px #0d0f1c; color: #ffe14a; text-shadow: none; letter-spacing: 0; }
+.panel.gameover.busted.full .busted-head { top: 62%; z-index: 1; opacity: .78; }
+.panel.gameover.busted.full .busted-head .stamp { transform: rotate(-6deg) scale(.7); }
+.panel.gameover.busted.full .rps-bars { z-index: 2; }
+.bz-actions { left: 7%; right: 7%; bottom: calc(3.5% + var(--safe-bottom)); gap: 8px; }
+.bz-coins { margin: 0; font-size: 22px; }
+.bz-row { display: flex; align-items: stretch; gap: 10px; width: 100%; }
+.bz-home { flex: 0 0 64px; border: 4px solid #0d0f1c; border-radius: 18px; background: linear-gradient(#5d6f9c, #3f4f7a); box-shadow: inset 0 3px 0 rgba(255,255,255,.3), 0 6px 0 #0d0f1c; display: grid; place-items: center; text-decoration: none; padding: 0; }
+.bz-home:active { transform: translateY(4px); box-shadow: 0 2px 0 #0d0f1c; }
+.bz-row .bz-play { flex: 1; width: auto; }
+/* caption band runs to the very bottom (boots hidden) and carries its own chamak-patti strip */
+.rps-msg { bottom: 0; }
+.rps-msg::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 34px; background: repeating-linear-gradient(115deg, #e0382b 0 18px, #ffcc33 18px 36px, #1fb2a6 36px 54px, #2c3e8f 54px 72px, #ff7a1a 72px 90px); border-top: 4px solid #0d0f1c; }
