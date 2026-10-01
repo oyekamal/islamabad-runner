@@ -93,6 +93,7 @@ const shot = (page, n) => page.screenshot({ path: `${SHOTS}/${n}.png` });
 // ---------------------------------------------------------------- LOSE
 {
   const { ctx, page, errs } = await open('lose');
+  await page.evaluate(() => { window.__game.save.data.highScore = 9999999; });   // a NON-record run: the jail aftermath
   await die(page);
   await page.evaluate(() => { window.__game.standoffHold = 5000; });   // hold the jail frame long enough to screenshot under load
   await page.click('[data-act="luck"]');
@@ -114,10 +115,26 @@ const shot = (page, n) => page.screenshot({ path: `${SHOTS}/${n}.png` });
   await page.waitForFunction(() => { const t = document.querySelector('.panel.gameover [data-count=score]'); return t && t.textContent.replace(/[^0-9]/g, '') === String(Math.floor(window.__game.run.score)); }, null, { timeout: 30000 }).catch(() => {});   // count-up finished: shown score == final score
   await shot(page, '6-after-lose');
   const bb = await page.locator('.panel.gameover.busted').boundingBox();
-  check('AFTERMATH: the post-loss game-over is full-screen (450x800) with score, best, coins and a PLAY AGAIN', !!bb && bb.width >= 440 && bb.height >= 790 && await page.locator('.bz-score .bz-col.best').isVisible() && await page.locator('.bz-coins').isVisible() && await page.locator('[data-act="again"].bz-play').isVisible(), JSON.stringify(bb));
+  check('AFTERMATH: the post-loss game-over is full-screen (450x800) with score, best, distance and a PLAY AGAIN', !!bb && bb.width >= 440 && bb.height >= 790 && await page.locator('.bz-score .bz-col.best').isVisible() && await page.locator('.bz-dist').isVisible() && await page.locator('[data-act="again"].bz-play').isVisible(), JSON.stringify(bb));
   check('AFTERMATH: the jailed ranger stage is still up behind it', await page.evaluate(() => !!window.__game.standoff));
   check('AFTERMATH: loss panel carries the busted header (stamp + bars), not a plain card', await page.locator('.panel.gameover.busted .busted-head .stamp').isVisible());
   check('no page errors (lose)', errs.length === 0, errs.join(' | '));
+  await ctx.close();
+}
+
+// ---------------------------------------------------------------- LOSE after a NEW RECORD: warm, no bars, no stamp, one frame
+{
+  const { ctx, page, errs } = await open('lose');
+  await die(page);
+  await page.click('[data-act="luck"]');
+  await page.click('.rps [data-pick="paper"]');
+  await page.waitForSelector('.panel.gameover.busted', { timeout: 30000 });
+  await page.waitForFunction(() => { const t = document.querySelector('.panel.gameover [data-count=score]'); return t && t.textContent.replace(/[^0-9]/g, '') === String(Math.floor(window.__game.run.score)); }, null, { timeout: 30000 }).catch(() => {});
+  await shot(page, '6c-after-lose-record');
+  const rec = await page.evaluate(() => { const pn = document.querySelector('.panel.gameover.busted'); return { record: pn.classList.contains('record'), bars: !!pn.querySelector('.rps-bars'), stamp: !!pn.querySelector('.stamp'), label: pn.querySelector('.bz-label')?.textContent, dist: pn.querySelector('.bz-dist')?.textContent }; });
+  check('AFTERMATH (new record): warm record card, no jail bars and no stamp', rec.record && !rec.bars && !rec.stamp && /NAYA RECORD/.test(rec.label), JSON.stringify(rec));
+  check('AFTERMATH: the distance sits with the score block (no floating label)', /m$/.test(rec.dist || ''), rec.dist);
+  check('no page errors (record lose)', errs.length === 0, errs.join(' | '));
   await ctx.close();
 }
 

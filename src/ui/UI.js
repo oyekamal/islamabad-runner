@@ -684,7 +684,8 @@ export class UI {
 
   showGameOver(args) {
     const { run, canRevive, keysNeeded, cause, coinsNeeded, canReviveWithCoins } = args;
-    if (run.luckLost && this.game.standoff) { const st = this.game.standoff; st.setFocus(false); st.setLower(true); st.setDim(true); }
+    const recordRun = Math.floor(run.score) > (this.game.save.data.highScore || 0);
+    if (run.luckLost && this.game.standoff) { const st = this.game.standoff; st.setFocus(false); st.setLower(1.7); st.setDim(!recordRun); if (recordRun) st.setMood('win'); }
     this._goArgs = args;
     const g = this.game, s = g.save.data;
     const canLuck = !run.luckOffers && !run.luckLost;     // one "Try your luck?" per run
@@ -743,15 +744,16 @@ export class UI {
     `;
     const bestScore = Math.max(s.highScore || 0, Math.floor(run.score));
     const HOME_ICON = '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z" fill="#fff" stroke="#0d0f1c" stroke-width="1.6" stroke-linejoin="round"/></svg>';
-    const bustedHtml = `<div class="overlay ui-block fade-in"><div class="panel gameover busted full">
-      <div class="rps-bars">${'<i></i>'.repeat(9)}</div>
-      <div class="busted-head"><div class="stamp"><b class="nast">پکڑا گیا!</b><small>Pakra gaya</small></div></div>
+    const bustedHtml = `<div class="overlay ui-block fade-in"><div class="panel gameover busted full ${isBest ? 'record' : 'jail'}">
+      ${isBest ? '' : `<div class="rps-bars">${'<i></i>'.repeat(9)}</div>
+      <div class="busted-head"><div class="stamp"><b class="nast">پکڑا گیا!</b><small>Pakra gaya</small></div></div>`}
       <div class="bz-card">
-        <div class="bz-label ${isBest ? 'record' : ''}">${isBest ? 'NAYA RECORD' : 'SCORE'}</div>
+        <div class="bz-label ${isBest ? 'record' : ''}">${isBest ? '★ NAYA RECORD ★' : 'SCORE'}</div>
         <div class="bz-score"><div class="bz-col"><b data-count="score">0</b></div><div class="bz-col best"><small>BEST</small><b>${fmt(bestScore)}</b></div></div>
+        <div class="bz-dist">${fmt(dist)} m</div>
       </div>
       <div class="bz-actions">
-        <div class="bz-coins">${run.coins > 0 ? `+<b data-count="coins">0</b>${perkBonus ? ` (+${perkBonus})` : ''} coins <span>· ${fmt(dist)} m</span>` : `<span>${fmt(dist)} m</span>`}</div>
+        <div class="bz-coins">${run.coins > 0 ? `+<b data-count="coins">0</b>${perkBonus ? ` (+${perkBonus})` : ''} coins` : ''}</div>
         <div class="bz-row"><button class="bz-home" data-act="home" aria-label="Home">${HOME_ICON}</button><button class="btn orange bz-play" data-act="again">PLAY AGAIN</button></div>
       </div>
     </div></div>`;
@@ -881,7 +883,7 @@ export class UI {
       el.dataset.phase = 'count';
       setHands(pick, 'rock'); me.classList.add('swing'); cop.classList.add('swing');   // your chosen hand shakes with his fist
       msg.innerHTML = '';
-      g.standoff.setPose('beat'); g.standoff.setLower(true);
+      g.standoff.setPose('beat');
       ['EK', 'DO', 'TEEN'].forEach((w, i) => later(() => {
         countWrap.innerHTML = `<div class="rps-count" data-n="${i + 1}"><b class="nast">${NAST[w]}</b><span>${w}${w === 'TEEN' ? '!' : '...'}</span></div>`;
         el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');

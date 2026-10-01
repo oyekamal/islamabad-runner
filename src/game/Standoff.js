@@ -194,7 +194,7 @@ export class Standoff {
     // wide: ranger fills the upper-middle. close: the camera pushes in on his head and shoulders for the reaction.
     const e = this.f * this.f * (3 - 2 * this.f);
     cam.position.set(0, 1.4 + 0.15 * e, 6.2 - 2.9 * e);
-    cam.lookAt(0, 0.85 + 0.51 * e + 0.75 * this.lw * (1 - e), 0);
+    cam.lookAt(0, 0.85 + 0.44 * e + 0.75 * this.lw * (1 - e), 0);
     const d = 20, hgt = 2 * d * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
     const ta = 512 / 910, vw = hgt * aspect;       // cover-fit the backdrop art
     this.bg.position.set(0, 0, -d);
@@ -205,7 +205,7 @@ export class Standoff {
   setPose(p) { this.pose = p; this.poseT = 0; }
   setFocus(on) { this.focus = on ? 1 : 0; }
   /** Sit a little lower in frame (countdown), leaving a clear band above his cap for the numeral. */
-  setLower(on) { this.lower = on ? 1 : 0; }
+  setLower(on) { this.lower = on === true ? 1 : (+on || 0); }
   /** Dim the ranger into a backdrop (post-loss game-over). */
   setDim(on) { this.dimTarget = on ? 1 : 0; }
   /** Whole-frame colour flip behind him: 'win' gold sunburst + flash, 'lose' red/blue police strobe, anything else neutral. */
