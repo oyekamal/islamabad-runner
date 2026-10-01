@@ -739,7 +739,7 @@ export class UI {
     `;
     const el = h(`<div class="overlay ui-block fade-in"><div class="panel gameover ${canLuck ? 'arrested' : 'final'} ${luckLost ? 'busted' : ''}">
       ${luckLost ? '<div class="busted-head"><i class="lights"></i><div class="stamp"><b class="nast">پکڑا گیا!</b><small>Pakra gaya</small></div></div>' : '<div class="caught-title">ARRESTED!</div>'}
-      ${canLuck ? `<button class="luck-hero" data-act="luck"><span class="luck-face"><svg class="luck-ring" viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" cx="50" cy="50" r="46"/></svg>${rangerFaceSVG()}</span><span class="luck-text"><b>TRY YOUR LUCK?</b><i>Beat Ranger sahab — win and ride free</i></span><span class="luck-shine"></span></button>` : ''}
+      ${canLuck ? `<button class="luck-hero" data-act="luck"><span class="luck-face"><svg class="luck-ring" viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" cx="50" cy="50" r="46"/></svg>${rangerFaceSVG()}<em class="luck-sec">6</em></span><b>TRY YOUR LUCK?</b><i>Beat Ranger sahab — win and ride free</i><span class="luck-shine"></span></button>` : ''}
       ${canLuck ? actions : finalBlock}
       ${canLuck ? finalBlock : actions}
     </div></div>`);
@@ -750,7 +750,7 @@ export class UI {
     if (ring) { ring.style.strokeDasharray = '289'; ring.style.strokeDashoffset = '0'; }
     let t = 6.0;
     const iv = timer ? setInterval(() => {
-      t -= 0.1; if (ring) ring.style.strokeDashoffset = String(289 * (1 - Math.max(0, t) / 6)); timer.style.width = Math.max(0, t / 6 * 100) + '%';
+      t -= 0.1; if (ring) { ring.style.strokeDashoffset = String(289 * (1 - Math.max(0, t) / 6)); ring.classList.toggle('late', t < 2.2); const sec = el.querySelector('.luck-sec'); if (sec) sec.textContent = String(Math.max(0, Math.ceil(t))); } timer.style.width = Math.max(0, t / 6 * 100) + '%';
       if (t <= 0) {
         clearInterval(iv);
         const b = el.querySelector('[data-act=revive]'); b.disabled = true; b.textContent = 'Too late…';
@@ -801,7 +801,7 @@ export class UI {
         <button class="rps-pick" data-pick="scissors"><i>${handSVG('scissors', ME_STYLE)}</i><b>Qainchi</b><small>Scissors</small></button>
       </div>
       <div class="rps-countwrap"></div>
-      <canvas class="rps-fx"></canvas>
+      <canvas class="rps-fx"></canvas><canvas class="rps-fx-front"></canvas>
       <div class="rps-bars">${'<i></i>'.repeat(9)}<span class="rps-bust"><b class="nast">پکڑا گیا!</b><small>Pakra gaya</small></span></div>
     </div>`);
     const msg = el.querySelector('.rps-msg'), me = el.querySelector('.rps-hand.me'), cop = el.querySelector('.rps-hand.cop');
@@ -819,33 +819,41 @@ export class UI {
     };
     // coin spray + confetti on a win, drawn on a throwaway 2D canvas
     const celebrate = () => {
+      // a dense coin fountain from the bottom of the frame: most behind hands/verdict, some glossy ones in FRONT at the far sides; the head zone is always clear
       const W = fx.width = el.clientWidth, H = fx.height = el.clientHeight, ctx = fx.getContext('2d');
+      const fxf = el.querySelector('.rps-fx-front'); fxf.width = W; fxf.height = H; const ctf = fxf.getContext('2d');
       const cols = ['#e0382b', '#ffcc33', '#1fb2a6', '#7b3fe4', '#ff7a1a', '#ffffff'];
-      // a coin fountain from the bottom of the frame: centre jet + both sides, drawn behind hands and verdict, never inside the head zone
       const zone = { x0: W * 0.2, x1: W * 0.8, y0: H * 0.02, y1: H * 0.5 };
-      const ps = Array.from({ length: 190 }, (_, i) => {
-        const coin = i < 120, lane = i % 3, ang = -Math.PI / 2 + (lane === 0 ? 0 : lane === 1 ? -1 : 1) * (0.25 + Math.random() * 0.6) + (Math.random() - 0.5) * (lane === 0 ? 0.7 : 0.15), v = 750 + Math.random() * 850;
-        return { coin, x: W * (lane === 0 ? 0.5 : lane === 1 ? 0.12 : 0.88), y: H * 0.8, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, r: coin ? 22 + Math.random() * 16 : 7 + Math.random() * 6, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14, c: cols[i % cols.length], delay: Math.random() * 0.45 };
+      const ps = Array.from({ length: 300 }, (_, i) => {
+        const coin = i < 200, lane = i % 3, ang = -Math.PI / 2 + (lane === 0 ? 0 : lane === 1 ? -1 : 1) * (0.2 + Math.random() * 0.65) + (Math.random() - 0.5) * (lane === 0 ? 0.8 : 0.15), v = 750 + Math.random() * 900;
+        return { coin, front: coin && i % 4 === 0, x: W * (lane === 0 ? 0.5 : lane === 1 ? 0.1 : 0.9), y: H * 0.82, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, r: coin ? 20 + Math.random() * 18 : 7 + Math.random() * 6, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14, c: cols[i % cols.length], delay: Math.random() * 0.5 };
       });
       let last = performance.now();
+      const drawCoin = (c, q, gloss) => {
+        c.scale(Math.abs(Math.cos(q.rot)) * 0.9 + 0.1, 1);
+        const g2 = c.createRadialGradient(-q.r * 0.3, -q.r * 0.35, q.r * 0.1, 0, 0, q.r);
+        g2.addColorStop(0, gloss ? '#fffbd0' : '#ffe27a'); g2.addColorStop(0.5, '#ffcc33'); g2.addColorStop(1, '#c98a00');
+        c.fillStyle = g2; c.strokeStyle = '#7a5200'; c.lineWidth = gloss ? 4 : 3;
+        c.beginPath(); c.arc(0, 0, q.r, 0, 6.3); c.fill(); c.stroke();
+        c.strokeStyle = 'rgba(122,82,0,.6)'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, q.r * 0.72, 0, 6.3); c.stroke();
+        c.fillStyle = '#8a5d00'; c.font = `900 ${q.r * 0.9}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('Rs', 0, 1);
+        if (gloss) { c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(-q.r * 0.3, -q.r * 0.4, q.r * 0.35, q.r * 0.16, -0.6, 0, 6.3); c.fill(); }
+      };
       const step = (now) => {
         if (!el.isConnected) return;
         const dt = Math.min(0.05, (now - last) / 1000); last = now;
-        ctx.clearRect(0, 0, W, H);
+        ctx.clearRect(0, 0, W, H); ctf.clearRect(0, 0, W, H);
         for (const q of ps) {
           if ((q.delay -= dt) > 0) continue;
           q.vy += 1500 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.rot += q.vr * dt;
           if (q.x > zone.x0 && q.x < zone.x1 && q.y > zone.y0 && q.y < zone.y1) continue;   // keep his face clear
-          ctx.save(); ctx.translate(q.x, q.y);
-          if (q.coin) {
-            ctx.scale(Math.abs(Math.cos(q.rot)) * 0.9 + 0.1, 1);
-            ctx.fillStyle = '#ffcc33'; ctx.strokeStyle = '#a97600'; ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.arc(0, 0, q.r, 0, 6.3); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#a97600'; ctx.font = `900 ${q.r * 0.95}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Rs', 0, 1);
-          } else { ctx.rotate(q.rot); ctx.fillStyle = q.c; ctx.fillRect(-q.r, -q.r * 0.5, q.r * 2, q.r); }
-          ctx.restore();
+          const inFront = q.front && (q.x < W * 0.15 || q.x > W * 0.85);                      // front coins only at the far sides, so they never cover the hands
+          const c = inFront ? ctf : ctx;
+          c.save(); c.translate(q.x, q.y);
+          if (q.coin) drawCoin(c, q, inFront); else { c.rotate(q.rot); c.fillStyle = q.c; c.fillRect(-q.r, -q.r * 0.5, q.r * 2, q.r); }
+          c.restore();
         }
-        if (now - this._t0 < 2600) requestAnimationFrame(step);
+        if (now - this._t0 < 2800) requestAnimationFrame(step);
       };
       this._t0 = performance.now(); requestAnimationFrame(step);
     };

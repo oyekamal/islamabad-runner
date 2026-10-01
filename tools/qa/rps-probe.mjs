@@ -39,7 +39,12 @@ const shot = (page, n) => page.screenshot({ path: `${SHOTS}/${n}.png` });
   const before = await page.evaluate(() => ({ keys: window.__game.save.data.keys, coins: window.__game.save.data.coins, rc: window.__game.reviveCount }));
   await die(page);
   check('offer: Try-your-luck button is on the game-over panel', await page.locator('[data-act="luck"]').count() === 1);
+  await page.waitForFunction(() => { const r = document.querySelector('.luck-ring .fg'); return r && parseFloat(r.style.strokeDashoffset) > 70; }, null, { timeout: 20000 });   // mid-countdown: the ring has visibly drained
+  const off1 = await page.evaluate(() => parseFloat(document.querySelector('.luck-ring .fg').style.strokeDashoffset));
   await shot(page, '1-offer');
+  await page.waitForTimeout(500);
+  const off2 = await page.evaluate(() => { const r = document.querySelector('.luck-ring .fg'); return r ? parseFloat(r.style.strokeDashoffset) : 289; });
+  check('ENTRY: the countdown ring drains', off2 > off1, `${off1.toFixed(0)} -> ${off2.toFixed(0)} of 289`);
   check('ENTRY: arrested state hides the chip, flavour lines, points line and stats', !(await page.locator('.panel.gameover .run-owner').isVisible()) && !(await page.locator('.panel.gameover .go-final').isVisible()) && await page.locator('.luck-hero').isVisible() && await page.locator('[data-act="revive"]').isVisible());
   await page.click('[data-act="luck"]');
   await page.waitForSelector('.rps [data-pick="rock"]', { timeout: 5000 });
@@ -87,9 +92,11 @@ const shot = (page, n) => page.screenshot({ path: `${SHOTS}/${n}.png` });
   await page.click('.rps [data-pick="paper"]');
   await page.waitForSelector('.rps[data-result="lose"]', { timeout: 15000 });
   await page.waitForTimeout(450);
+  await page.evaluate(() => { window.__game.standoff.strobeFreeze = 'red'; });   // the strobe starts on red at the reveal frame; freeze it so the screenshot is the first frame
   await page.addStyleTag({ content: '.rps-bars{visibility:hidden!important}', }).then((h) => h.evaluate((n) => { n.id = 'nobars'; }));   // clean frame of the smug pose
   await shot(page, '5-reveal-lose');
   await page.evaluate(() => document.getElementById('nobars').remove());
+  await page.evaluate(() => { window.__game.standoff.strobeFreeze = null; });
   await page.waitForTimeout(1500);
   await shot(page, '5b-lose-jail');
   await page.waitForFunction(() => !document.querySelector('.rps'), null, { timeout: 10000 }).catch(() => {});

@@ -220,7 +220,7 @@ export class Standoff {
       this.rays.scale.setScalar(this.raysBase * 1.9); this.rays.material.opacity = 1;
       this.rays.rotation.z -= dt * 0.9;
     } else if (this.mood === 'lose') {
-      const a = Math.floor(this.moodT * 6.5) % 2 === 0;                   // police strobe over the whole backdrop
+      const a = this.strobeFreeze ? this.strobeFreeze === 'red' : (this.moodT % 0.34) < 0.22;   // police strobe, starts on RED and stays red-heavy so a thumbnail reads red
       if (a) { bgm.setRGB(1.7, 0.18, 0.18); rm.setRGB(2, 0.5, 0.5); } else { bgm.setRGB(0.2, 0.35, 1.8); rm.setRGB(0.5, 0.7, 2); }
       this.rays.rotation.z -= dt * 1.2;
     } else {
