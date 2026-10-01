@@ -76,13 +76,54 @@ function raysTexture() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
+/** Face decal: the low-poly face cannot carry an expression, so sheepish/smug get brows, eyes, moustache, mouth and extras painted on. 256x232 px = 0.44 x 0.40 m of the head front. */
+function drawFace(ctx, mode) {
+  const W = 256, H = 232, ink = '#1a1209', skin = '#c98b62';
+  ctx.clearRect(0, 0, W, H);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const eye = (cx, cy, w, h, px, py, lid) => {      // px,py: pupil offset (-1..1); lid: 0 open .. 1 shut
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = ink; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 9); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(cx + px * w * 0.26, cy + py * h * 0.26, h * 0.27, 0, TAU); ctx.fill();
+    if (lid > 0) { ctx.fillStyle = skin; ctx.fillRect(cx - w / 2 - 2, cy - h / 2 - 3, w + 4, h * lid + 3); ctx.beginPath(); ctx.moveTo(cx - w / 2 - 3, cy - h / 2 + h * lid); ctx.lineTo(cx + w / 2 + 3, cy - h / 2 + h * lid); ctx.lineWidth = 7; ctx.stroke(); }
+  };
+  const brow = (x1, y1, x2, y2) => { ctx.strokeStyle = ink; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
+  const mous = () => {
+    ctx.fillStyle = '#2b1d12'; ctx.strokeStyle = ink; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(128, 152); ctx.bezierCurveTo(100, 140, 48, 144, 18, 172); ctx.bezierCurveTo(46, 190, 100, 192, 128, 176);
+    ctx.bezierCurveTo(156, 192, 210, 190, 238, 172); ctx.bezierCurveTo(208, 144, 156, 140, 128, 152); ctx.fill(); ctx.stroke();
+  };
+  if (mode === 'sheepish') {
+    eye(82, 108, 50, 50, 0.1, 1.0, 0.38); eye(174, 108, 50, 50, 0.1, 1.0, 0.38);   // eyes cast down, lids drooping
+    brow(54, 78, 100, 56); brow(202, 78, 156, 56);                                    // worried brows, inner ends high
+    ctx.fillStyle = 'rgba(255,90,110,.55)'; ctx.beginPath(); ctx.ellipse(56, 148, 22, 13, 0, 0, TAU); ctx.ellipse(200, 148, 22, 13, 0, 0, TAU); ctx.fill();
+    mous();
+    ctx.fillStyle = '#7a3324'; ctx.strokeStyle = ink; ctx.lineWidth = 5;                // small wobbly "hehe" grimace
+    ctx.beginPath(); ctx.moveTo(92, 204); ctx.quadraticCurveTo(110, 192, 128, 204); ctx.quadraticCurveTo(146, 216, 164, 204); ctx.quadraticCurveTo(146, 224, 128, 222); ctx.quadraticCurveTo(110, 224, 92, 204); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.fillRect(112, 203, 32, 8);
+    ctx.fillStyle = '#6ec8ff'; ctx.strokeStyle = ink; ctx.lineWidth = 4;                 // sweat drop
+    ctx.beginPath(); ctx.moveTo(228, 40); ctx.quadraticCurveTo(250, 76, 228, 86); ctx.quadraticCurveTo(206, 76, 228, 40); ctx.fill(); ctx.stroke();
+  } else {                                                                               // smug
+    eye(82, 110, 50, 46, 0.9, 0.1, 0.42); eye(174, 110, 50, 46, 0.9, 0.1, 0.42);        // half-lidded, glancing toward the thana
+    brow(52, 78, 106, 82);                                                               // one flat brow...
+    brow(150, 70, 204, 46);                                                              // ...one arched
+    ctx.strokeStyle = 'rgba(26,18,9,.55)'; ctx.lineWidth = 4;                            // cheek creases from the grin
+    ctx.beginPath(); ctx.moveTo(30, 150); ctx.quadraticCurveTo(22, 186, 36, 214); ctx.moveTo(226, 150); ctx.quadraticCurveTo(234, 186, 220, 214); ctx.stroke();
+    mous();
+    ctx.fillStyle = '#7a3324'; ctx.strokeStyle = ink; ctx.lineWidth = 5;                // huge grin
+    ctx.beginPath(); ctx.moveTo(60, 196); ctx.quadraticCurveTo(128, 186, 196, 196); ctx.quadraticCurveTo(190, 232, 128, 230); ctx.quadraticCurveTo(66, 232, 60, 196); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(70, 198); ctx.quadraticCurveTo(128, 190, 186, 198); ctx.lineTo(184, 212); ctx.quadraticCurveTo(128, 218, 72, 212); ctx.fill();
+    ctx.strokeStyle = 'rgba(26,18,9,.5)'; ctx.lineWidth = 2; for (let x = 90; x < 180; x += 20) { ctx.beginPath(); ctx.moveTo(x, 196); ctx.lineTo(x, 214); ctx.stroke(); }
+  }
+}
+
 export class Standoff {
   constructor(game) {
     this.game = game;
     this.t = 0;
     this.pose = 'idle'; this.poseT = 0;
-    this.shake = 0; this.beat = 0;
-    this.siren = false;
+    this.shake = 0;
+    this.focus = 0; this.f = 0;                   // 0 = wide shot, 1 = close-up on the face
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(36, 1, 0.1, 50);
 
@@ -95,9 +136,6 @@ export class Standoff {
 
     this.scene.add(new THREE.HemisphereLight(0xfff2d0, 0x6a4a8a, 1.55));
     const sun = new THREE.DirectionalLight(0xffffff, 1.4); sun.position.set(2, 4, 5); this.scene.add(sun);
-    this.red = new THREE.PointLight(0xff2020, 0, 9); this.red.position.set(-2.4, 2.2, 2.2);
-    this.blue = new THREE.PointLight(0x2a50ff, 0, 9); this.blue.position.set(2.4, 2.2, 2.2);
-    this.scene.add(this.red, this.blue);
 
     // the real chaser model, by name
     this.ranger = game.assets.character('ranger');
@@ -109,16 +147,47 @@ export class Standoff {
     if (idle) idle.reset().play();
     this.bones = {};
     this.ranger.root.traverse((o) => { if (o.isBone) this.bones[o.name] = o; });
+    this._buildFace();
     this._place();
+  }
+
+  _buildFace() {
+    // original face parts we swap out when an expression decal is on
+    this.faceParts = [];
+    this.ranger.root.traverse((o) => { if (o.isMesh && ['eye_white', 'eye_black', 'moustache', 'face_mouth'].includes((Array.isArray(o.material) ? o.material[0] : o.material).name)) this.faceParts.push(o); });
+    this.faceCanvas = document.createElement('canvas'); this.faceCanvas.width = 256; this.faceCanvas.height = 232;
+    this.faceTex = new THREE.CanvasTexture(this.faceCanvas); this.faceTex.colorSpace = THREE.SRGBColorSpace;
+    this.face = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.40), new THREE.MeshBasicMaterial({ map: this.faceTex, transparent: true, polygonOffset: true, polygonOffsetFactor: -2 }));
+    this.face.rotation.y = Math.PI;               // model front is -Z
+    this.face.position.set(0, 0.26, -0.312);      // head bone local: face plate spans y 1.52..1.92 (bone sits at 1.46)
+    this.face.visible = false;
+    if (this.bones.Head) this.bones.Head.add(this.face);
+    // a thumb for the "to the thana" jerk, on the right forearm hand
+    this.thumb = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.17, 0.07), new THREE.MeshLambertMaterial({ color: 0xc98b62 }));
+    this.thumb.visible = false;
+    if (this.bones.LowerArmR) this.bones.LowerArmR.add(this.thumb);
+    this.thumb.position.set(0, 0.52, 0);
+    this.expression = 'neutral';
+  }
+
+  setExpression(mode) {
+    if (mode === this.expression) return;
+    this.expression = mode;
+    const decal = mode !== 'neutral';
+    this.face.visible = decal;
+    for (const m of this.faceParts) m.visible = !decal;
+    if (decal) { drawFace(this.faceCanvas.getContext('2d'), mode); this.faceTex.needsUpdate = true; }
+    this.thumb.visible = mode === 'smug';
   }
 
   _place() {
     const W = this.game.renderer.domElement.clientWidth || 450, H = this.game.renderer.domElement.clientHeight || 800;
     const aspect = W / H;
     const cam = this.camera; cam.aspect = aspect; cam.fov = 40; cam.updateProjectionMatrix();
-    // ranger fills the upper-middle; the hands and buttons live below him in the HTML layer
-    cam.position.set(0, 1.4, 7.8);
-    cam.lookAt(0, 0.5, 0);
+    // wide: ranger fills the upper-middle. close: the camera pushes in on his head and shoulders for the reaction.
+    const e = this.f * this.f * (3 - 2 * this.f);
+    cam.position.set(0, 1.4 + 0.25 * e, 7.8 - 4.1 * e);
+    cam.lookAt(0, 0.5 + 0.78 * e, 0);
     const d = 20, hgt = 2 * d * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
     const ta = 512 / 910, vw = hgt * aspect;       // cover-fit the backdrop art
     this.bg.position.set(0, 0, -d);
@@ -127,11 +196,12 @@ export class Standoff {
   }
 
   setPose(p) { this.pose = p; this.poseT = 0; }
+  setFocus(on) { this.focus = on ? 1 : 0; }
   kick(amount = 0.6) { this.shake = amount; }
-  setSiren(on) { this.siren = on; }
 
   update(dt) {
     this.t += dt; this.poseT += dt;
+    this.f += (this.focus - this.f) * Math.min(1, dt * 7);
     this._place();
     this.rays.rotation.z -= dt * 0.35;
     this.ranger.mixer.update(dt);
@@ -141,18 +211,20 @@ export class Standoff {
     let sc = 1.0, bob = 0, lean = 0, yaw = 0;
     if (this.pose === 'idle') {                         // ready, rolling his shoulders
       bob = Math.sin(t * 5) * 0.03;
-    } else if (this.pose === 'sheepish') {              // bows his head, scratches it, shrinks a little
-      const k = Math.min(1, pt * 4);
-      sc = 1 - 0.06 * k; lean = 0.12 * k; yaw = Math.sin(t * 5) * 0.18 * k;
-      add('Head', 0.55 * k, 0, Math.sin(t * 6) * 0.08 * k);
-      add('UpperArmR', -2.1 * k, 0, 0.35 * k);
-      add('LowerArmR', -1.2 * k + Math.sin(t * 14) * 0.35 * k, 0, 0);
-    } else if (this.pose === 'smug') {                  // leans back, chest out, shoulders shaking with a laugh
+    } else if (this.pose === 'sheepish') {              // eyes down, hand on the back of his neck, shrinking a little
       const k = Math.min(1, pt * 5);
-      sc = 1 + 0.07 * k; lean = -0.05 * k; bob = Math.abs(Math.sin(t * 9)) * 0.07 * k;
-      add('Head', 0.05 * k, Math.sin(t * 9) * 0.12 * k, 0);
-      add('UpperArmL', 0, 0, 0.9 * k); add('UpperArmR', 0, 0, -0.9 * k);
-      add('LowerArmL', -1.1 * k, 0, 0); add('LowerArmR', -1.1 * k, 0, 0);
+      sc = 1 - 0.04 * k; lean = 0.04 * k; yaw = Math.sin(t * 4) * 0.06 * k;
+      add('Head', 0.28 * k, 0, Math.sin(t * 5) * 0.05 * k);
+      const T = [-2.8, 0, 0.5, -2.4, 0, 0];     // elbow up and out, fist folded back to the nape
+      add('UpperArmR', T[0] * k, T[1] * k, T[2] * k);
+      add('LowerArmR', T[3] * k + Math.sin(t * 12) * 0.12 * k, T[4] * k, T[5] * k);
+    } else if (this.pose === 'smug') {                  // chest out, laughing, thumb jerked toward the thana
+      const k = Math.min(1, pt * 5);
+      sc = 1 + 0.04 * k; bob = Math.abs(Math.sin(t * 9)) * 0.03 * k;
+      add('Head', -0.05 * k, Math.sin(t * 9) * 0.05 * k, 0.12 * k);
+      add('UpperArmL', 0, 0, 0.5 * k);
+      const T = [0, 0, -1.57, -0.5, 0, 0];      // arm thrown out toward the edge of the screen, finger-thumb pointing the way
+      add('UpperArmR', T[0] * k, T[1] * k, T[2] * k); add('LowerArmR', T[3] * k, T[4] * k, T[5] * k);
     } else if (this.pose === 'beat') {                  // pumping a fist on each count
       const k = Math.max(0, 1 - ((t * 2.2) % 1) * 2);
       bob = k * 0.08; lean = k * 0.08;
@@ -164,17 +236,14 @@ export class Standoff {
 
     // screen shake on the count
     this.shake = Math.max(0, this.shake - dt * 2.6);
-    this.camera.position.x = (Math.random() - 0.5) * this.shake * 0.5;
-    this.camera.position.y = 1.4 + (Math.random() - 0.5) * this.shake * 0.5;
-
-    // police lights
-    const on = this.siren ? Math.floor(t * 7) % 2 : -1;
-    this.red.intensity = on === 0 ? 90 : 0; this.blue.intensity = on === 1 ? 90 : 0;
+    this.camera.position.x += (Math.random() - 0.5) * this.shake * 0.5;
+    this.camera.position.y += (Math.random() - 0.5) * this.shake * 0.5;
   }
 
   render(renderer) { renderer.render(this.scene, this.camera); }
 
   dispose() {
+    this.faceTex.dispose(); this.face.material.dispose(); this.face.geometry.dispose(); this.thumb.geometry.dispose(); this.thumb.material.dispose();
     this.scene.traverse((o) => { if (o.material && o.material.map && (o === this.bg || o === this.rays)) { o.material.map.dispose(); o.material.dispose(); o.geometry.dispose(); } });
   }
 }

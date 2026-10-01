@@ -32,3 +32,18 @@ export function handSVG(kind, { skin = '#f3b27c', shade = '#d98f57', cuff = '#e0
 
 export const ME_STYLE = { skin: '#f3b27c', shade: '#d98f57', cuff: '#2c3e8f', cuffTrim: '#ffcc33' };       // biker: blue jacket sleeve
 export const RANGER_STYLE = { skin: '#d99a68', shade: '#b97a4c', cuff: '#a8955f', cuffTrim: '#ffffff' };   // ranger: khaki sleeve
+
+/** The ranger's face as a badge portrait (cap, moustache, grin) for the "Try your luck?" entry button. */
+export function rangerFaceSVG() {
+  return `<svg class="ranger-face" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <rect x="22" y="38" width="56" height="52" rx="8" fill="#c98b62" stroke="${INK}" stroke-width="4"/>
+    <rect x="14" y="14" width="72" height="30" rx="9" fill="#bda56c" stroke="${INK}" stroke-width="4"/>
+    <rect x="12" y="38" width="76" height="9" rx="4" fill="#7a6640" stroke="${INK}" stroke-width="4"/>
+    <rect x="42" y="20" width="16" height="12" rx="3" fill="#ffd24d" stroke="${INK}" stroke-width="2.5"/>
+    <rect x="30" y="52" width="16" height="11" rx="4" fill="#fff" stroke="${INK}" stroke-width="3"/><rect x="54" y="52" width="16" height="11" rx="4" fill="#fff" stroke="${INK}" stroke-width="3"/>
+    <circle cx="41" cy="58" r="3.6" fill="${INK}"/><circle cx="65" cy="58" r="3.6" fill="${INK}"/>
+    <path d="M28 49 L45 53 M72 49 L55 53" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M50 68 C40 62 26 64 20 72 C30 79 42 78 50 74 C58 78 70 79 80 72 C74 64 60 62 50 68Z" fill="#2b1d12" stroke="${INK}" stroke-width="2"/>
+    <path d="M36 82 Q50 90 64 82 Q50 86 36 82Z" fill="#7a3324" stroke="${INK}" stroke-width="3"/>
+  </svg>`;
+}

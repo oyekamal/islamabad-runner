@@ -85,7 +85,7 @@ const shot = (page, n) => page.screenshot({ path: `${SHOTS}/${n}.png` });
   await page.addStyleTag({ content: '.rps-bars{visibility:hidden!important}', }).then((h) => h.evaluate((n) => { n.id = 'nobars'; }));   // clean frame of the smug pose
   await shot(page, '5-reveal-lose');
   await page.evaluate(() => document.getElementById('nobars').remove());
-  await page.waitForTimeout(1300);
+  await page.waitForTimeout(1500);
   await shot(page, '5b-lose-jail');
   await page.waitForFunction(() => !document.querySelector('.rps'), null, { timeout: 10000 }).catch(() => {});
   await page.waitForSelector('.panel.gameover', { timeout: 10000 }).catch(() => {});

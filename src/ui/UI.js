@@ -1,6 +1,6 @@
 import { CHARACTERS, BIKES } from '../data/characters.js';
 import { Standoff } from '../game/Standoff.js';
-import { handSVG, ME_STYLE, RANGER_STYLE } from './hands.js';
+import { handSVG, rangerFaceSVG, ME_STYLE, RANGER_STYLE } from './hands.js';
 import { MISSION_SETS, MAX_MULTIPLIER, DAILY_REWARDS } from '../data/missions.js';
 import { POWERUP_UPGRADE_COST, HOVERBOARD_COST, HEADSTART_COST, SCORE_BOOSTER_COST, MYSTERY_BOX_COST, BUBBLES_PER_TURBO } from '../game/constants.js';
 import { ACHIEVEMENTS, rewardText } from '../data/achievements.js';
@@ -715,6 +715,7 @@ export class UI {
       <div class="run-owner">👤 ${escHtml(s.playerName || 'Guest')}</div>
       <div class="small-note" style="margin:0 0 4px">${causeText}</div>
       <div class="small-note death-line">${this._deathLine(cause)}</div>
+      ${canLuck ? `<button class="luck-hero" data-act="luck"><span class="luck-face"><svg class="luck-ring" viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" cx="50" cy="50" r="46"/></svg>${rangerFaceSVG()}</span><span class="luck-text"><b>TRY YOUR LUCK?</b><i>Beat Ranger sahab at rock-paper-scissors</i><em>Win and keep riding, free. Lose and it's the thana.</em></span><span class="luck-shine"></span></button>` : ''}
       ${isBest ? '<div class="newbest">★ NEW HIGH SCORE ★</div>' : ''}
       <div class="stat-grid">
         <div class="stat"><div class="k">Score</div><div class="v" data-count="score">0</div></div>
@@ -726,20 +727,21 @@ export class UI {
       ${scoreShort}
       ${bankLine}
       ${closeCalls > 0 ? `<div class="small-note close-calls">⚡ ${closeCalls} close call${closeCalls > 1 ? 's' : ''}</div>` : ''}
-      <div class="go-missions">${missions.map((m) => `<div class="mission-card mini ${m.done ? 'done' : ''}"><div class="t"><span>${m.text}</span><span class="${m.done ? 'done' : ''}">${m.done ? '✔' : `${fmt(m.value)}/${fmt(m.target)}`}</span></div><div class="bar"><i style="width:${Math.min(100, m.value / m.target * 100)}%"></i></div></div>`).join('')}</div>
+      <details class="go-more"><summary>Missions</summary><div class="go-missions">${missions.map((m) => `<div class="mission-card mini ${m.done ? 'done' : ''}"><div class="t"><span>${m.text}</span><span class="${m.done ? 'done' : ''}">${m.done ? '✔' : `${fmt(m.value)}/${fmt(m.target)}`}</span></div><div class="bar"><i style="width:${Math.min(100, m.value / m.target * 100)}%"></i></div></div>`).join('')}</div></details>
       <div class="row" style="flex-direction:column">
-        ${canLuck ? '<button class="btn luck" data-act="luck"><span class="luck-top">Try your luck?</span><small>Ranger sahab se muqabla · rock-paper-scissors · free</small></button>' : ''}
-        ${luckLost ? '<div class="small-note luck-lost">Ranger sahab ne jeet liya. No saving this time.</div>' : `<button class="btn yellow saveme" data-act="revive" ${canRevive ? '' : 'disabled'}>SAVE ME ⚷${keysNeeded} <small>· you have ${s.keys}</small><span class="timer" style="width:100%"></span></button>
-        <button class="btn purple saveme coins-revive" data-act="revive-coins" ${canCoinRevive ? '' : 'disabled'}>${canCoinRevive ? `Save me for ${fmt(coinsNeeded)} coins` : `Need ${fmt(Math.max(0, coinsNeeded - s.coins))} more coins <small>· have ${fmt(s.coins)} of ${fmt(coinsNeeded)}</small>`}</button>`}
+        ${luckLost ? '<div class="small-note luck-lost">Ranger sahab ne jeet liya. No saving this time.</div>' : `<div class="row revive-row"><button class="btn yellow saveme compact" data-act="revive" ${canRevive ? '' : 'disabled'}>SAVE ME ⚷${keysNeeded} <small>· you have ${s.keys}</small><span class="timer" style="width:100%"></span></button>
+        <button class="btn purple saveme coins-revive compact" data-act="revive-coins" ${canCoinRevive ? '' : 'disabled'}>${canCoinRevive ? `Save me for ${fmt(coinsNeeded)} coins` : `Need ${fmt(Math.max(0, coinsNeeded - s.coins))} more coins <small>· have ${fmt(s.coins)} of ${fmt(coinsNeeded)}</small>`}</button></div>`}
         <div class="row"><button class="btn ghost" data-act="home">Home</button><button class="btn orange" data-act="again">Play again</button></div>
       </div>
     </div></div>`);
     countUp(el.querySelector('[data-count=score]'), Math.floor(run.score));
     countUp(el.querySelector('[data-count=coins]'), run.coins);
     const timer = el.querySelector('.timer');
+    const ring = el.querySelector('.luck-ring .fg');
+    if (ring) { ring.style.strokeDasharray = '289'; ring.style.strokeDashoffset = '0'; }
     let t = 6.0;
     const iv = timer ? setInterval(() => {
-      t -= 0.1; timer.style.width = Math.max(0, t / 6 * 100) + '%';
+      t -= 0.1; if (ring) ring.style.strokeDashoffset = String(289 * (1 - Math.max(0, t) / 6)); timer.style.width = Math.max(0, t / 6 * 100) + '%';
       if (t <= 0) {
         clearInterval(iv);
         const b = el.querySelector('[data-act=revive]'); b.disabled = true; b.textContent = 'Too late…';
@@ -778,9 +780,9 @@ export class UI {
       <div class="rps-sub">Ranger sahab se muqabla!</div>
       <div class="rps-plate">RANGER SAHAB</div>
       <div class="rps-stage">
-        <div class="rps-side me"><div class="rps-who">TUM <small>YOU</small></div><div class="rps-hand me">${hand('rock', ME_STYLE)}</div></div>
+        <div class="rps-side me"><div class="rps-hand me">${hand('rock', ME_STYLE)}</div><div class="rps-tag">TUM <small>YOU</small></div></div>
         <div class="rps-vs">VS</div>
-        <div class="rps-side"><div class="rps-who">RANGER <small>SAHAB</small></div><div class="rps-hand cop">${hand('rock', RANGER_STYLE)}</div></div>
+        <div class="rps-side"><div class="rps-hand cop">${hand('rock', RANGER_STYLE)}</div><div class="rps-tag">RANGER <small>SAHAB</small></div></div>
       </div>
       <div class="rps-msg">Chuno! <small>Pick your hand</small></div>
       <div class="rps-picks">
@@ -790,7 +792,7 @@ export class UI {
       </div>
       <div class="rps-countwrap"></div>
       <canvas class="rps-fx"></canvas>
-      <div class="rps-bars">${'<i></i>'.repeat(9)}<span class="rps-bust">BUSTED</span></div>
+      <div class="rps-bars">${'<i></i>'.repeat(9)}<span class="rps-bust"><b class="nast">پکڑا گیا!</b><small>Pakra gaya</small></span></div>
     </div>`);
     const msg = el.querySelector('.rps-msg'), me = el.querySelector('.rps-hand.me'), cop = el.querySelector('.rps-hand.cop');
     const countWrap = el.querySelector('.rps-countwrap'), fx = el.querySelector('.rps-fx');
@@ -803,15 +805,17 @@ export class UI {
       delete el.dataset.result; el.dataset.phase = 'pick';
       setHands('rock', 'rock'); me.className = 'rps-hand me'; cop.className = 'rps-hand cop';
       msg.innerHTML = 'Chuno! <small>Pick your hand</small>';
-      g.standoff.setPose('idle'); g.standoff.setSiren(false);
+      g.standoff.setPose('idle'); g.standoff.setExpression('neutral'); g.standoff.setFocus(false);
     };
     // coin spray + confetti on a win, drawn on a throwaway 2D canvas
     const celebrate = () => {
       const W = fx.width = el.clientWidth, H = fx.height = el.clientHeight, ctx = fx.getContext('2d');
       const cols = ['#e0382b', '#ffcc33', '#1fb2a6', '#7b3fe4', '#ff7a1a', '#ffffff'];
-      const ps = Array.from({ length: 70 }, (_, i) => {
-        const coin = i < 28, ang = -Math.PI / 2 + (Math.random() - 0.5) * 1.5, v = 650 + Math.random() * 650;
-        return { coin, x: W / 2, y: H * 0.62, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, r: coin ? 15 + Math.random() * 7 : 6 + Math.random() * 5, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14, c: cols[i % cols.length] };
+      // two sprays from the bottom corners, aimed up and across; nothing is drawn inside the head zone
+      const zone = { x0: W * 0.22, x1: W * 0.78, y0: H * 0.04, y1: H * 0.46 };
+      const ps = Array.from({ length: 80 }, (_, i) => {
+        const coin = i < 34, side = i % 2 ? 1 : -1, ang = -Math.PI / 2 - side * (0.3 + Math.random() * 0.4), v = 700 + Math.random() * 600;
+        return { coin, x: W / 2 + side * W * 0.46, y: H * 0.74, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, r: coin ? 15 + Math.random() * 6 : 6 + Math.random() * 5, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14, c: cols[i % cols.length] };
       });
       let last = performance.now();
       const step = (now) => {
@@ -820,12 +824,13 @@ export class UI {
         ctx.clearRect(0, 0, W, H);
         for (const q of ps) {
           q.vy += 1500 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.rot += q.vr * dt;
+          if (q.x > zone.x0 && q.x < zone.x1 && q.y > zone.y0 && q.y < zone.y1) continue;   // keep his face clear
           ctx.save(); ctx.translate(q.x, q.y);
           if (q.coin) {
             ctx.scale(Math.abs(Math.cos(q.rot)) * 0.9 + 0.1, 1);
             ctx.fillStyle = '#ffcc33'; ctx.strokeStyle = '#a97600'; ctx.lineWidth = 3;
             ctx.beginPath(); ctx.arc(0, 0, q.r, 0, 6.3); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#a97600'; ctx.font = `900 ${q.r * 1.2}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('$', 0, 1);
+            ctx.fillStyle = '#a97600'; ctx.font = `900 ${q.r * 0.95}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Rs', 0, 1);
           } else { ctx.rotate(q.rot); ctx.fillStyle = q.c; ctx.fillRect(-q.r, -q.r * 0.5, q.r * 2, q.r); }
           ctx.restore();
         }
@@ -856,11 +861,11 @@ export class UI {
         g.standoff.kick(1);
         const say = { win: ['MAAN GAYA!', 'Ranger sahab gives in. You ride on!'], lose: ['CHALO THANE!', 'Ranger sahab wins. Off to the thana.'], draw: ['BARABAR!', 'Same hand. Phir se!'] }[round.result];
         msg.innerHTML = `<span class="rps-verdict">${say[0]}</span><small>${say[1]}</small>`;
-        if (round.result === 'win') { g.standoff.setPose('sheepish'); g.audio.say('rpsWin'); celebrate(); }
-        else if (round.result === 'lose') { g.standoff.setPose('smug'); g.standoff.setSiren(true); g.audio.say('rpsLose'); el.classList.add('jail'); }
+        if (round.result === 'win') { g.standoff.setPose('sheepish'); g.standoff.setExpression('sheepish'); g.standoff.setFocus(true); g.audio.say('rpsWin'); celebrate(); }
+        else if (round.result === 'lose') { g.standoff.setPose('smug'); g.standoff.setExpression('smug'); g.standoff.setFocus(true); g.audio.say('rpsLose'); el.classList.add('jail'); }
         if (round.result === 'draw') later(reset, 900);
         else if (round.result === 'win') later(() => { if (g.luckWin()) finish(); }, 1700);
-        else later(() => { g.luckLose(); finish(); this.showGameOver(this._goArgs); }, 1800 + (g.standoffHold || 0));   // standoffHold: QA-only screenshot delay
+        else later(() => { g.luckLose(); finish(); this.showGameOver(this._goArgs); }, 2300 + (g.standoffHold || 0));   // standoffHold: QA-only screenshot delay
       }, 3 * BEAT + 60);
     });
     this.root.appendChild(el);
