@@ -15,6 +15,7 @@
 // which is what stops the old lettering ghosting through (round-1 bug at z=-0.12).
 import * as THREE from 'three';
 import { bucketIcon } from './WeatherCheck.js';
+import { wrapPlate } from './NewsCheck.js';
 
 const SLOT_W = 640, SLOT_H = 256, SLOTS = 6;
 const FONT = "'Noto Sans','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
@@ -87,12 +88,15 @@ export class NewsBoards {
     const slotH = (area.bottom - area.top) / rows.length;
     rows.forEach((r, k) => {
       c.direction = r.rtl ? 'rtl' : 'ltr';
-      let size = r.max;
-      for (; size > 24; size -= 2) {
+      const lines = wrapPlate(r.t) || [r.t];           // <= 2 balanced lines, never cut
+      let size = lines.length > 1 ? Math.min(r.max, 58) : r.max;
+      for (; size > 22; size -= 2) {
         c.font = r.rtl ? `700 ${size}px ${FONT_UR}` : `900 ${size}px ${FONT}`;
-        if (c.measureText(r.t).width <= area.w) break;
+        const wide = Math.max(...lines.map((l) => c.measureText(l).width));
+        if (wide <= area.w && lines.length * size * 1.15 <= slotH) break;
       }
-      c.fillText(r.t, SLOT_W / 2, area.top + slotH * (k + 0.5) + (r.rtl ? 2 : 0));
+      const lh = size * 1.15, y = area.top + slotH * (k + 0.5) - (lines.length - 1) * lh / 2 + (r.rtl ? 2 : 0);
+      lines.forEach((l, j) => c.fillText(l, SLOT_W / 2, y + j * lh));
     });
     c.restore();
   }

@@ -15,14 +15,17 @@
 //   1. it names an Islamabad place   (LOCAL_RE)
 //   2. it is about a pleasant topic  (TOPIC_RE: weather, sport results, parks/festivals/openings, metro, food)
 //   3. it hits NO blocklist term     (politics, security, crime, disasters, protests ... EN + Urdu + Roman Urdu)
-//   4. it fits a billboard whole     (<= MAX_LEN chars). Headlines are NEVER truncated: too long = dropped.
+//   4. it fits a billboard whole     (after rule-based SHORTENING, <= 2 lines of <= 30 chars). Never cut
+//      mid-word, never an ellipsis: if it still doesn't fit it is dropped.
+// Safety checks (1-3) always run on the ORIGINAL text; shortening only happens afterwards.
 
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
 
 const CACHE_KEY = 'islamabad-runner-news-v2';
 const CACHE_MS = 30 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 5000;
-export const MAX_LEN = 34;
+export const LINE_MAX = 30;            // chars per plate line
+export const MAX_LEN = 60;             // two lines
 export const MIN_LEN = 8;
 
 const GNEWS_EN = 'https://news.google.com/rss/search?q=Islamabad&hl=en-PK&gl=PK&ceid=PK:en';
@@ -52,8 +55,8 @@ export const DEMO_PLATES = [
 ];
 
 // ---------------------------------------------------------------- allowlist: place + pleasant topic
-const LOCAL_RE = /islamabad|rawalpindi|margalla|twin cities|\b[efghi]-\d{1,2}\b|\bsector\b|\bcda\b|faisal mosque|blue area|rawal lake|saidpur|daman-e-koh|monal|metro bus|jinnah super|اسلام آباد|راولپنڈی|مارگلہ|جڑواں شہر|سی ڈی اے|فیصل مسجد|بلیو ایریا|راول جھیل|میٹرو/i;
-const TOPIC_RE = /(^|[^a-z])(weather|rain|rains|rainfall|mausam|sunny|fog|foggy|cool|breeze|temperature|snow|won|win|wins|beat|beats|match|league|hockey|cricket|squash|football|tournament|medal|trophy|champions?|arena|arenas|stadium|park|parks|trail|festival|mela|expo|exhibition|opened|opens|reopens|inaugurat\w*|plantation|garden|library|museum|concert|fair|food|cafe|chai|restaurant|bazaar|metro bus|route|electric bus|bus service)(?![a-z])|موسم|بارش|ہاکی|کرکٹ|میچ|جیت|میلہ|پارک|ٹریل|افتتاح|شجرکاری|میٹرو|بس|نمائش|کھانا|چائے|باغ/i;
+const LOCAL_RE = /islamabad|rawalpindi|margalla|twin cities|\b[efghi]-\d{1,2}\b|\bsector\b|\bcda\b|faisal mosque|blue area|rawal lake|saidpur|daman-e-koh|monal|metro bus|jinnah super|murree|galiyat|nathiagali|lok virsa|pakistan monument|shakarparian|daman-e-koh|f-9 park|اسلام آباد|راولپنڈی|مارگلہ|جڑواں شہر|سی ڈی اے|فیصل مسجد|بلیو ایریا|راول جھیل|میٹرو|مری|گلیات|لوک ورثہ|پاکستان مانومنٹ/i;
+const TOPIC_RE = /(^|[^a-z])(weather|rain|rains|rainfall|snowfall|marathon|book fair|food street|feeder bus|flower show|convocation|sports day|lok virsa|pakistan monument|daman-e-koh|saidpur|rawal lake|margalla trail|mausam|sunny|fog|foggy|cool|breeze|temperature|snow|match|league|hockey|cricket|squash|football|tournament|medal|trophy|champions?|arena|arenas|stadium|park|parks|trail|festival|mela|expo|exhibition|opened|opens|reopens|inaugurat\w*|plantation|garden|library|museum|concert|fair|food|cafe|chai|restaurant|bazaar|metro bus|route|electric bus|bus service)(?![a-z])|موسم|بارش|ہاکی|کرکٹ|میچ|جیت|میلہ|پارک|ٹریل|افتتاح|شجرکاری|میٹرو|بس|نمائش|کھانا|چائے|باغ/i;
 
 // ---------------------------------------------------------------- blocklist: politics, security, crime, disasters
 const EN_BLOCK = [
@@ -71,7 +74,7 @@ const EN_BLOCK = [
   'pti', 'pmln', 'pml', 'pml-n', 'ppp', 'ji', 'jui', 'jui-f', 'mwm', 'tlp', 'party', 'parties', 'workers', 'imran', 'nawaz', 'sharif', 'zardari', 'bhutto', 'bilawal', 'maryam', 'khan',
   'election', 'elections', 'poll', 'polls', 'parliament', 'senate', 'assembly', 'npa', 'court', 'courts', 'judge', 'judges', 'verdict', 'petition', 'ihc', 'atc', 'nab', 'pemra', 'fia', 'corruption', 'scandal', 'inflation', 'imf', 'debt', 'tax', 'taxes', 'ordinance', 'amendment', 'opposition', 'coalition', 'levy', 'petrol',
   'sco', 'un', 'summit', 'talks', 'delegation', 'diplomatic', 'envoy', 'ambassador', 'trump', 'modi', 'biden', 'journalist', 'journalists',
-  'disease', 'dengue', 'covid', 'virus', 'outbreak', 'cancer', 'poison', 'poisoning', 'overdose', 'epidemic', 'polio', 'hospital', 'newborns',
+  'motorway', 'motorways', 'highway', 'highways', 'traffic', 'hit', 'hits', 'hailstorm', 'thunderstorm', 'heavy', 'torrential', 'havoc', 'victorious', 'disease', 'dengue', 'covid', 'virus', 'outbreak', 'cancer', 'poison', 'poisoning', 'overdose', 'epidemic', 'polio', 'hospital', 'newborns',
 ];
 const EN_RE = new RegExp(`(^|[^a-z0-9])(${EN_BLOCK.map((w) => w.replace(/-/g, '\\-')).join('|')})(?![a-z0-9])`, 'i');
 const UR_BLOCK = [
@@ -105,24 +108,79 @@ export function isFamilyFriendly(title) {
 export function splitSource(raw) {
   let t = String(raw || '').replace(/\s+/g, ' ').trim();
   let source = '';
-  const m = t.match(/^(.*\S)\s+[-–—]\s+([^-–—|]{2,40})$/);
-  if (m) { t = m[1]; source = m[2].trim(); }
+  for (let i = 0; i < 3; i++) {                     // "Headline — Dawn - UA.NEWS" has two suffixes
+    const m = t.match(/^(.*\S)\s+[-–—]\s+([^-–—|]{2,40})$/);
+    if (!m) break;
+    t = m[1]; source = (m[2].trim() + ' ' + source).trim();
+  }
   t = t.split('|')[0].trim();                       // "A | B | channel" -> "A"
   t = t.replace(/^["'“”‘’]+|["'“”‘’]+$/g, '').trim();
   return { title: t, source };
 }
 export const stripSource = (raw) => splitSource(raw).title;
 
+const MONTHS = 'Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?';
+const DAYS = 'Mon(?:day)?|Tue(?:s(?:day)?)?|Wed(?:nesday)?|Thu(?:r(?:s(?:day)?)?)?|Fri(?:day)?|Sat(?:urday)?|Sun(?:day)?';
+const MONTH_ABBR = { jan: 'Jan', feb: 'Feb', mar: 'Mar', apr: 'Apr', may: 'May', jun: 'Jun', jul: 'Jul', aug: 'Aug', sep: 'Sep', oct: 'Oct', nov: 'Nov', dec: 'Dec' };
+const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
+
+/**
+ * Rule-based shortening. ONLY runs after the safety checks passed on the original text; it just
+ * removes filler so a real headline fits two plate lines. Rules, in order:
+ *   1 drop a leading "Pakistan"/"Pakistan's"
+ *   2 "to be formally launched" -> "launches" (also opened/inaugurated/held), drop "set to be"
+ *   3 drop "in Islamabad" / "اسلام آباد میں" (the plate is already an Islamabad plate)
+ *   4 trailing date clauses: "on October 14" -> "Oct 14"; drop "today", "tonight", "this week(end)",
+ *     "from Monday", "on Sunday"
+ */
+export function shortenHeadline(title) {
+  let t = String(title || '').replace(/\s+/g, ' ').trim();
+  t = t.replace(/^Pakistan(?:['’]s)?\s+(?=[A-Z0-9])/, '');                                              // rule 1
+  t = t.replace(/\bset to be\s+/i, '');                                                              // rule 2
+  t = t.replace(/\bto be\s+(?:formally\s+|officially\s+)?(launched|opened|inaugurated|held|organi[sz]ed)\b/i, (m, v) => ({ launched: 'launches', opened: 'opens', inaugurated: 'inaugurated', held: 'held', organised: 'organised', organized: 'organized' })[v.toLowerCase()]);
+  t = t.replace(/\s+in Islamabad\b(?=\s|$)/i, '').replace(/^اسلام آباد میں\s+/, '').replace(/\s+اسلام آباد میں(?=\s|$)/, '');   // rule 3
+  t = t.replace(new RegExp(`\\s+(?:on\\s+)?(${MONTHS})\\.?\\s+(\\d{1,2})$`, 'i'), (m, mo, d) => ' ' + (MONTH_ABBR[mo.slice(0, 3).toLowerCase()] || cap(mo)) + ' ' + d);   // rule 4
+  t = t.replace(new RegExp(`\\s+(?:on|from|until|till)\\s+(?:${DAYS})$`, 'i'), '');
+  t = t.replace(/\s+(?:today|tonight|tomorrow|this (?:week|weekend|month))$/i, '');
+  return t.replace(/\s+/g, ' ').replace(/[\s,:;.\-–—]+$/, '').trim();
+}
+
+/** Word-wrap into <= 2 balanced lines of <= LINE_MAX chars; null if it can't (long word / too long). Never cuts. */
+export function wrapPlate(text) {
+  const t = String(text || '').trim();
+  if (!t) return null;
+  if (t.length <= 22) return [t];
+  const words = t.split(' ');
+  let best = null;
+  for (let k = 1; k < words.length; k++) {
+    const a = words.slice(0, k).join(' '), b = words.slice(k).join(' ');
+    const worst = Math.max(a.length, b.length);
+    if (worst <= LINE_MAX && (!best || worst < best.worst)) best = { lines: [a, b], worst };
+  }
+  if (best) return best.lines;
+  return t.length <= LINE_MAX ? [t] : null;
+}
+
 /** Allowlist verdict for ONE raw title: a {ur,en} plate, or null. Pure + testable. Never truncates. */
 export function acceptHeadline(raw) {
   const { title, source } = splitSource(raw);
   if (BAD_SOURCE_RE.test(source)) return null;
-  if (title.length < MIN_LEN || title.length > MAX_LEN) return null;          // too long = dropped, never cut
-  if (/[#@\u{1F000}-\u{1FFFF}]/u.test(title)) return null;                    // hashtags/emoji = social-media junk
+  if (title.length < MIN_LEN) return null;
+  if (/[#@?]/.test(title) || /[\u{1F000}-\u{1FFFF}]/u.test(title)) return null;                    // hashtags/emoji = social-media junk
+  // --- safety on the ORIGINAL text, before any shortening ---
   if (!LOCAL_RE.test(title) || !TOPIC_RE.test(title)) return null;
   if (!isFamilyFriendly(title)) return null;
-  return RTL_RE.test(title) ? { ur: title, en: '' } : { ur: '', en: title };
+  // --- shortening, then the fit check (2 lines max, nothing cut) ---
+  let short = shortenHeadline(title);
+  let lines = short.length >= 6 ? wrapPlate(short) : null;
+  if (!lines || short.length > MAX_LEN) {            // last resort: also drop an abbreviated trailing date
+    const nodate = short.replace(new RegExp(`\\s+(?:${MONTH_ABBR_LIST}) \\d{1,2}$`), '');
+    if (nodate !== short && nodate.length >= 6) { short = nodate; lines = wrapPlate(short); }
+  }
+  if (!lines || short.length > MAX_LEN || !isFamilyFriendly(short)) return null;
+  return RTL_RE.test(short) ? { ur: short, en: '' } : { ur: '', en: short };
 }
+const MONTH_ABBR_LIST = Object.values(MONTH_ABBR).join('|');
 
 /** raw titles -> accepted plates, de-duplicated, feed order. */
 export function filterHeadlines(rawTitles) {
@@ -203,7 +261,7 @@ export class NewsCheck {
       const d = JSON.parse(raw);
       if (d && Array.isArray(d.live) && typeof d.fetchedAt === 'number') {
         // re-run the allowlist on load: the rules may have tightened since the cache was written
-        const live = d.live.filter((p) => p && typeof p === 'object' && acceptHeadline(plateText(p))).slice(0, 8);
+        const live = d.live.filter((p) => p && typeof p === 'object' && isFamilyFriendly(plateText(p)) && plateText(p).length <= MAX_LEN && wrapPlate(plateText(p))).slice(0, 8);
         this.state = { live, fetchedAt: d.fetchedAt, source: 'cache' };
       }
     } catch (e) { /* corrupt/blocked storage */ }
