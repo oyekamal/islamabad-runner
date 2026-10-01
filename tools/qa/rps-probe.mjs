@@ -78,11 +78,15 @@ const shot = (page, n) => page.screenshot({ path: `${SHOTS}/${n}.png` });
 {
   const { ctx, page, errs } = await open('lose');
   await die(page);
+  await page.evaluate(() => { window.__game.standoffHold = 5000; });   // hold the jail frame long enough to screenshot under load
   await page.click('[data-act="luck"]');
   await page.click('.rps [data-pick="paper"]');
   await page.waitForSelector('.rps[data-result="lose"]', { timeout: 15000 });
-  await page.waitForTimeout(250);
+  await page.addStyleTag({ content: '.rps-bars{visibility:hidden!important}', }).then((h) => h.evaluate((n) => { n.id = 'nobars'; }));   // clean frame of the smug pose
   await shot(page, '5-reveal-lose');
+  await page.evaluate(() => document.getElementById('nobars').remove());
+  await page.waitForTimeout(1300);
+  await shot(page, '5b-lose-jail');
   await page.waitForFunction(() => !document.querySelector('.rps'), null, { timeout: 10000 }).catch(() => {});
   await page.waitForSelector('.panel.gameover', { timeout: 10000 }).catch(() => {});
   const st = await page.evaluate(() => ({ state: window.__game.state, go: !!document.querySelector('.panel.gameover'), luck: !!document.querySelector('[data-act="luck"]'), rev: !!document.querySelector('[data-act="revive"]') || !!document.querySelector('[data-act="revive-coins"]') }));

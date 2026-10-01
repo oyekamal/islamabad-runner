@@ -70,7 +70,7 @@ export const VOICE_LINES = {
   ],
   rpsLose: [
     L('rl_thane', 'Chalo thane!', 'Off to the station!'),
-    L('rl_baitho', 'Chal gaadi mein baith!', 'Get in the van!'),
+    L('rl_baitho', 'Chal, baith gaadi mein!', 'Get in the van!'),
   ],
   // teargas
   dizzy: [

@@ -1,4 +1,6 @@
 import { CHARACTERS, BIKES } from '../data/characters.js';
+import { Standoff } from '../game/Standoff.js';
+import { handSVG, ME_STYLE, RANGER_STYLE } from './hands.js';
 import { MISSION_SETS, MAX_MULTIPLIER, DAILY_REWARDS } from '../data/missions.js';
 import { POWERUP_UPGRADE_COST, HOVERBOARD_COST, HEADSTART_COST, SCORE_BOOSTER_COST, MYSTERY_BOX_COST, BUBBLES_PER_TURBO } from '../game/constants.js';
 import { ACHIEVEMENTS, rewardText } from '../data/achievements.js';
@@ -726,8 +728,8 @@ export class UI {
       ${closeCalls > 0 ? `<div class="small-note close-calls">⚡ ${closeCalls} close call${closeCalls > 1 ? 's' : ''}</div>` : ''}
       <div class="go-missions">${missions.map((m) => `<div class="mission-card mini ${m.done ? 'done' : ''}"><div class="t"><span>${m.text}</span><span class="${m.done ? 'done' : ''}">${m.done ? '✔' : `${fmt(m.value)}/${fmt(m.target)}`}</span></div><div class="bar"><i style="width:${Math.min(100, m.value / m.target * 100)}%"></i></div></div>`).join('')}</div>
       <div class="row" style="flex-direction:column">
-        ${canLuck ? '<button class="btn luck" data-act="luck"><span class="luck-top">Try your luck?</span><small>Cop se muqabla · rock-paper-scissors · free</small></button>' : ''}
-        ${luckLost ? '<div class="small-note luck-lost">Thaane wale ne jeet liya. No saving this time.</div>' : `<button class="btn yellow saveme" data-act="revive" ${canRevive ? '' : 'disabled'}>SAVE ME ⚷${keysNeeded} <small>· you have ${s.keys}</small><span class="timer" style="width:100%"></span></button>
+        ${canLuck ? '<button class="btn luck" data-act="luck"><span class="luck-top">Try your luck?</span><small>Ranger sahab se muqabla · rock-paper-scissors · free</small></button>' : ''}
+        ${luckLost ? '<div class="small-note luck-lost">Ranger sahab ne jeet liya. No saving this time.</div>' : `<button class="btn yellow saveme" data-act="revive" ${canRevive ? '' : 'disabled'}>SAVE ME ⚷${keysNeeded} <small>· you have ${s.keys}</small><span class="timer" style="width:100%"></span></button>
         <button class="btn purple saveme coins-revive" data-act="revive-coins" ${canCoinRevive ? '' : 'disabled'}>${canCoinRevive ? `Save me for ${fmt(coinsNeeded)} coins` : `Need ${fmt(Math.max(0, coinsNeeded - s.coins))} more coins <small>· have ${fmt(s.coins)} of ${fmt(coinsNeeded)}</small>`}</button>`}
         <div class="row"><button class="btn ghost" data-act="home">Home</button><button class="btn orange" data-act="again">Play again</button></div>
       </div>
@@ -761,57 +763,105 @@ export class UI {
     this.root.appendChild(el);
   }
 
-  // ------------------------------------------------------------------ "Try your luck?" police standoff
+  // ------------------------------------------------------------------ "Try your luck?" ranger standoff
   showStandoff() {
     const g = this.game;
-    const HAND = { rock: '✊', paper: '✋', scissors: '✌️' };
     const NAMES = ['rock', 'paper', 'scissors'];
-    const el = h(`<div class="overlay ui-block fade-in"><div class="rps" data-phase="pick">
+    const NAST = { 'EK': 'ایک', 'DO': 'دو', 'TEEN': 'تین' };
+    const BEAT = 450;
+    g.standoff = new Standoff(g);
+    g.standoff.setPose('idle');
+    const hand = (kind, style) => `<span class="hflip">${handSVG(kind, style)}</span>`;
+    const el = h(`<div class="rps ui-block" data-phase="pick">
+      <div class="rps-flash"></div>
       <div class="rps-ribbon">TRY YOUR LUCK?</div>
-      <div class="rps-sub">Thaane wale se muqabla!</div>
+      <div class="rps-sub">Ranger sahab se muqabla!</div>
+      <div class="rps-plate">RANGER SAHAB</div>
       <div class="rps-stage">
-        <div class="rps-side"><div class="rps-who">🏍️ TUM <small>YOU</small></div><div class="rps-hand me">✊</div></div>
+        <div class="rps-side me"><div class="rps-who">TUM <small>YOU</small></div><div class="rps-hand me">${hand('rock', ME_STYLE)}</div></div>
         <div class="rps-vs">VS</div>
-        <div class="rps-side"><div class="rps-who">👮 SIPAHI <small>COP</small></div><div class="rps-hand cop">✊</div></div>
+        <div class="rps-side"><div class="rps-who">RANGER <small>SAHAB</small></div><div class="rps-hand cop">${hand('rock', RANGER_STYLE)}</div></div>
       </div>
       <div class="rps-msg">Chuno! <small>Pick your hand</small></div>
       <div class="rps-picks">
-        <button class="rps-pick" data-pick="rock"><i>✊</i><b>Pathar</b><small>Rock</small></button>
-        <button class="rps-pick" data-pick="paper"><i>✋</i><b>Kaghaz</b><small>Paper</small></button>
-        <button class="rps-pick" data-pick="scissors"><i>✌️</i><b>Qainchi</b><small>Scissors</small></button>
+        <button class="rps-pick" data-pick="rock"><i>${handSVG('rock', ME_STYLE)}</i><b>Pathar</b><small>Rock</small></button>
+        <button class="rps-pick" data-pick="paper"><i>${handSVG('paper', ME_STYLE)}</i><b>Kaghaz</b><small>Paper</small></button>
+        <button class="rps-pick" data-pick="scissors"><i>${handSVG('scissors', ME_STYLE)}</i><b>Qainchi</b><small>Scissors</small></button>
       </div>
-    </div></div>`);
-    const box = el.querySelector('.rps');
+      <div class="rps-countwrap"></div>
+      <canvas class="rps-fx"></canvas>
+      <div class="rps-bars">${'<i></i>'.repeat(9)}<span class="rps-bust">BUSTED</span></div>
+    </div>`);
     const msg = el.querySelector('.rps-msg'), me = el.querySelector('.rps-hand.me'), cop = el.querySelector('.rps-hand.cop');
+    const countWrap = el.querySelector('.rps-countwrap'), fx = el.querySelector('.rps-fx');
     const later = (fn, ms) => setTimeout(() => { if (el.isConnected) fn(); }, ms);
+    const setHands = (a, b) => {
+      me.innerHTML = hand(a, ME_STYLE); cop.innerHTML = hand(b, RANGER_STYLE);
+    };
+    const finish = () => { el.remove(); if (g.standoff) { g.standoff.dispose(); g.standoff = null; } };
     const reset = () => {
-      delete box.dataset.result; box.dataset.phase = 'pick';
-      me.textContent = cop.textContent = '✊'; me.className = 'rps-hand me'; cop.className = 'rps-hand cop';
+      delete el.dataset.result; el.dataset.phase = 'pick';
+      setHands('rock', 'rock'); me.className = 'rps-hand me'; cop.className = 'rps-hand cop';
       msg.innerHTML = 'Chuno! <small>Pick your hand</small>';
+      g.standoff.setPose('idle'); g.standoff.setSiren(false);
+    };
+    // coin spray + confetti on a win, drawn on a throwaway 2D canvas
+    const celebrate = () => {
+      const W = fx.width = el.clientWidth, H = fx.height = el.clientHeight, ctx = fx.getContext('2d');
+      const cols = ['#e0382b', '#ffcc33', '#1fb2a6', '#7b3fe4', '#ff7a1a', '#ffffff'];
+      const ps = Array.from({ length: 70 }, (_, i) => {
+        const coin = i < 28, ang = -Math.PI / 2 + (Math.random() - 0.5) * 1.5, v = 650 + Math.random() * 650;
+        return { coin, x: W / 2, y: H * 0.62, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, r: coin ? 15 + Math.random() * 7 : 6 + Math.random() * 5, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14, c: cols[i % cols.length] };
+      });
+      let last = performance.now();
+      const step = (now) => {
+        if (!el.isConnected) return;
+        const dt = Math.min(0.05, (now - last) / 1000); last = now;
+        ctx.clearRect(0, 0, W, H);
+        for (const q of ps) {
+          q.vy += 1500 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.rot += q.vr * dt;
+          ctx.save(); ctx.translate(q.x, q.y);
+          if (q.coin) {
+            ctx.scale(Math.abs(Math.cos(q.rot)) * 0.9 + 0.1, 1);
+            ctx.fillStyle = '#ffcc33'; ctx.strokeStyle = '#a97600'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(0, 0, q.r, 0, 6.3); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#a97600'; ctx.font = `900 ${q.r * 1.2}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('$', 0, 1);
+          } else { ctx.rotate(q.rot); ctx.fillStyle = q.c; ctx.fillRect(-q.r, -q.r * 0.5, q.r * 2, q.r); }
+          ctx.restore();
+        }
+        if (now - this._t0 < 2200) requestAnimationFrame(step);
+      };
+      this._t0 = performance.now(); requestAnimationFrame(step);
     };
     el.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-pick]'); if (!b || box.dataset.phase !== 'pick') return;
+      const b = e.target.closest('[data-pick]'); if (!b || el.dataset.phase !== 'pick') return;
       g.audio.click();
       const pick = b.dataset.pick;
       const round = g.rpsRound(pick);               // decided now, hidden until the reveal
-      box.dataset.phase = 'count';
-      me.textContent = cop.textContent = '✊'; me.classList.add('shake'); cop.classList.add('shake');
-      ['EK...', 'DO...', 'TEEN!'].forEach((w, i) => later(() => {
-        msg.innerHTML = `<span class="rps-count">${w}</span>`;
-        if (i < 2) g.audio.click();
-      }, i * 520));
+      el.dataset.phase = 'count';
+      setHands('rock', 'rock'); me.classList.add('swing'); cop.classList.add('swing');
+      g.standoff.setPose('beat');
+      ['EK', 'DO', 'TEEN'].forEach((w, i) => later(() => {
+        countWrap.innerHTML = `<div class="rps-count" data-n="${i + 1}"><b class="nast">${NAST[w]}</b><span>${w}${w === 'TEEN' ? '!' : '...'}</span></div>`;
+        el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+        g.standoff.kick(0.5 + i * 0.25);
+        g.audio.click();
+      }, i * BEAT));
       later(() => {
-        box.dataset.phase = 'reveal'; box.dataset.result = round.result;
-        me.classList.remove('shake'); cop.classList.remove('shake');
-        me.textContent = HAND[pick]; cop.textContent = HAND[NAMES[round.cop]];
-        me.classList.add('pop'); cop.classList.add('pop');
-        const say = { win: ['MAAN GAYA!', 'The cop gives in. You ride on!'], lose: ['CHALO THANE!', 'Cop wins. Off to the station.'], draw: ['BARABAR!', 'Same hand. Phir se!'] }[round.result];
+        countWrap.innerHTML = '';
+        el.dataset.phase = 'reveal'; el.dataset.result = round.result;
+        me.classList.remove('swing'); cop.classList.remove('swing');
+        setHands(pick, NAMES[round.cop]);
+        me.classList.add('land'); cop.classList.add('land');
+        g.standoff.kick(1);
+        const say = { win: ['MAAN GAYA!', 'Ranger sahab gives in. You ride on!'], lose: ['CHALO THANE!', 'Ranger sahab wins. Off to the thana.'], draw: ['BARABAR!', 'Same hand. Phir se!'] }[round.result];
         msg.innerHTML = `<span class="rps-verdict">${say[0]}</span><small>${say[1]}</small>`;
-        if (round.result === 'win') g.audio.say('rpsWin'); else if (round.result === 'lose') g.audio.say('rpsLose');
+        if (round.result === 'win') { g.standoff.setPose('sheepish'); g.audio.say('rpsWin'); celebrate(); }
+        else if (round.result === 'lose') { g.standoff.setPose('smug'); g.standoff.setSiren(true); g.audio.say('rpsLose'); el.classList.add('jail'); }
         if (round.result === 'draw') later(reset, 900);
-        else if (round.result === 'win') later(() => { if (g.luckWin()) el.remove(); }, 1500);
-        else later(() => { g.luckLose(); el.remove(); this.showGameOver(this._goArgs); }, 1500);
-      }, 3 * 520 + 80);
+        else if (round.result === 'win') later(() => { if (g.luckWin()) finish(); }, 1700);
+        else later(() => { g.luckLose(); finish(); this.showGameOver(this._goArgs); }, 1800 + (g.standoffHold || 0));   // standoffHold: QA-only screenshot delay
+      }, 3 * BEAT + 60);
     });
     this.root.appendChild(el);
   }

@@ -703,6 +703,7 @@ export class Game {
     const dt = Math.min(0.25, wall) * this.slowmo;   // camera / particles: clamp so a hidden tab can't fling them
     this.fx.update(dt);
     this._updateCamera(dt);
+    if (this.standoff) this.standoff.update(Math.min(0.1, wall));
     this._render();
   }
 
@@ -1008,5 +1009,5 @@ export class Game {
     this.sun.target.updateMatrixWorld();
   }
 
-  _render() { this.renderer.render(this.scene, this.camera); }
+  _render() { if (this.standoff) this.standoff.render(this.renderer); else this.renderer.render(this.scene, this.camera); }
 }
