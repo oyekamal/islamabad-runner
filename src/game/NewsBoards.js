@@ -1,8 +1,9 @@
 // Draws NewsCheck plates onto the roadside billboards (billboard_0/1/2 decor in Track.js).
 //
-// Look: Islamabad directional-sign style (blue plate with rounded corners, inset white rule, chevron
-// end, Urdu in Nastaliq over English at roughly equal weight — cf. the "Sectors F-6, F-7 / Poly Clinic /
-// Blue Area" road signs) with a small yellow NEWS label.
+// Look: Islamabad directional signs — an ARROW-shaped plate (pointed end) with an inset white rule, blue
+// for the city and brown for tourist places, Urdu in Nastaliq over English in a condensed bold sans (English
+// at least as large as the Urdu). Live headlines use a plain news-ticker plate (amber "ISLAMABAD NEWS /
+// اسلام آباد خبریں" header, white title wrapped to 2 lines, cut with "…" only if it cannot fit).
 //
 // Cost model: ONE shared 960x2208 canvas atlas (6 slots of 960x368, drawn at 1.5x a 640x245 logical
 // plate) -> ONE CanvasTexture -> ONE shared MeshBasicMaterial. Every pooled billboard gets exactly one
@@ -17,16 +18,29 @@
 // lettering reaches z=-0.05, so the plane sits at z=+0.02 — clear of every vertex of the original mesh.
 import * as THREE from 'three';
 import { bucketIcon } from './WeatherCheck.js';
-import { wrapPlate } from './NewsCheck.js';
 
 const K = 1.5;                                   // canvas pixels per logical unit
 const LW = 640, LH = 245.33;                     // logical plate size (aspect of the 7.8 x 3.0 m panel)
 const SLOT_W = LW * K, SLOT_H = Math.round(LH * K), SLOTS = 6;
 const FONT = "'Noto Sans','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
 const FONT_UR = "'IRNastaliq','Noto Nastaliq Urdu','Jameel Noori Nastaleeq','Noto Naskh Arabic','Noto Sans Arabic','Segoe UI',Tahoma,'DejaVu Sans',Arial,sans-serif";
+const TCOND = 0.9;                               // ticker headline squeeze
+const TICK = { top: 56, h: 172, w: 640 - 2 * 32 };   // ticker body area (logical)
+const COND = 0.8;                                // horizontal squeeze = condensed bold sans, identical on every device
 const FONT_URL = 'fonts/NotoNastaliqUrdu-Bold.ttf';   // bundled in public/fonts (OFL), relative to the page
 // fallback plane (see header): metres, in the billboard's local space
 const PANEL = { w: 7.8, h: 3.0, x: 0, y: 7.4, z: 0.02 };
+
+/** Arrow-shaped sign silhouette: rounded left corners, pointed right end (logical plate coordinates). */
+function arrowPath(c) {
+  const r = 26, tip = 74;
+  c.beginPath();
+  c.moveTo(r, 0); c.lineTo(LW - tip, 0);
+  c.lineTo(LW - 6, LH / 2 - 8); c.quadraticCurveTo(LW, LH / 2, LW - 6, LH / 2 + 8);
+  c.lineTo(LW - tip, LH);
+  c.lineTo(r, LH); c.quadraticCurveTo(0, LH, 0, LH - r);
+  c.lineTo(0, r); c.quadraticCurveTo(0, 0, r, 0); c.closePath();
+}
 
 function roundRectPath(c, x, y, w, h, r) {
   c.beginPath();
@@ -78,11 +92,64 @@ export class NewsBoards {
       for (let s = 0; s < SLOTS; s++) {
         const p = plates[s % plates.length] || { ur: '', en: 'Islamabad' };
         this.slotPlates.push(p);
-        this.slotText.push(p.en || p.ur);
+        this.slotText.push(p.news ? p.text : (p.en || p.ur));
         this._drawSlot(s, p, temp);
       }
       this.texture.needsUpdate = true;
     } catch (e) { /* a drawing failure must never break the game */ }
+  }
+
+  /** Fit a headline into <= 2 lines inside the ticker body, shrinking the font; only if it STILL doesn't fit at the
+   *  minimum size is it cut at a word boundary with "…". Returns {lines,size,truncated,maxWidth,limit}. */
+  layoutHeadline(text, rtl) {
+    const c = this.ctx, f = rtl ? 1 : TCOND, limit = TICK.w, lhMul = rtl ? 1.6 : 1.14;
+    const setFont = (s) => { c.font = rtl ? `700 ${s}px ${FONT_UR}` : `900 ${s}px ${FONT}`; };
+    const meas = (s) => c.measureText(s).width * f;
+    c.direction = rtl ? 'rtl' : 'ltr';
+    const words = String(text).trim().split(/\s+/);
+    const wrap = () => {
+      const lines = []; let cur = '';
+      for (const w of words) { const t = cur ? cur + ' ' + w : w; if (cur && meas(t) > limit) { lines.push(cur); cur = w; } else cur = t; }
+      if (cur) lines.push(cur);
+      return lines;
+    };
+    let size = 60, lines = [];
+    for (; size >= 28; size -= 2) {
+      setFont(size);
+      lines = wrap();
+      if (lines.length <= 2 && lines.length * size * lhMul <= TICK.h && lines.every((l) => meas(l) <= limit)) return { lines, size, truncated: false, maxWidth: Math.max(...lines.map(meas)), limit };
+    }
+    size = 28; setFont(size);
+    lines = wrap();
+    let l2 = (lines[1] || '').split(' ');
+    if (lines.length > 2) l2 = lines.slice(1).join(' ').split(' ');
+    let tail = l2.join(' ') + '…';
+    while (l2.length > 1 && meas(tail) > limit) { l2.pop(); tail = l2.join(' ') + '…'; }
+    const out = [lines[0], tail];
+    return { lines: out, size, truncated: true, maxWidth: Math.max(...out.map(meas)), limit };
+  }
+
+  /** Live headline: plain news-ticker plate with a small "ISLAMABAD NEWS / اسلام آباد خبریں" header. */
+  _drawTicker(plate) {
+    const c = this.ctx;
+    roundRectPath(c, 0, 0, LW, LH, 22); c.fillStyle = '#0a1a3f'; c.fill();
+    c.save(); roundRectPath(c, 0, 0, LW, LH, 22); c.clip();
+    c.fillStyle = '#ffb703'; c.fillRect(0, 0, LW, 44);
+    c.fillStyle = '#ffb703'; c.fillRect(0, LH - 6, LW, 6);
+    c.fillStyle = '#10182b'; c.textBaseline = 'middle';
+    c.direction = 'ltr'; c.textAlign = 'left'; c.font = `900 26px ${FONT}`;
+    c.save(); c.translate(18, 23); c.scale(TCOND, 1); c.fillText('ISLAMABAD NEWS', 0, 0); c.restore();
+    c.direction = 'rtl'; c.textAlign = 'right'; c.font = `700 22px ${FONT_UR}`;
+    c.fillText('اسلام آباد خبریں', LW - 18, 24);
+    const L = this.layoutHeadline(plate.text, plate.rtl);
+    c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.direction = plate.rtl ? 'rtl' : 'ltr';
+    c.font = plate.rtl ? `700 ${L.size}px ${FONT_UR}` : `900 ${L.size}px ${FONT}`;
+    const lh = L.size * (plate.rtl ? 1.6 : 1.14), cy = TICK.top + TICK.h / 2 - (L.lines.length - 1) * lh / 2 + (plate.rtl ? L.size * 0.04 : 0);
+    L.lines.forEach((l, j) => {
+      if (plate.rtl) c.fillText(l, LW / 2, cy + j * lh);
+      else { c.save(); c.translate(LW / 2, cy + j * lh); c.scale(TCOND, 1); c.fillText(l, 0, 0); c.restore(); }
+    });
+    c.restore();
   }
 
   _drawSlot(i, plate, temp) {
@@ -92,41 +159,50 @@ export class NewsBoards {
     c.scale(K, K);
     c.beginPath(); c.rect(0, 0, LW, LH); c.clip();
     c.shadowBlur = 0;
-    // rounded blue road-sign plate, inset white rule
-    roundRectPath(c, 0, 0, LW, LH, 30); c.fillStyle = '#0b5fb0'; c.fill();
-    roundRectPath(c, 11, 11, LW - 22, LH - 22, 22); c.strokeStyle = '#ffffff'; c.lineWidth = 5; c.stroke();
-    // chevron end (the arrow of a directional sign)
-    c.strokeStyle = '#ffffff'; c.lineWidth = 11; c.lineCap = 'round'; c.lineJoin = 'round';
-    c.beginPath(); c.moveTo(LW - 66, LH / 2 - 34); c.lineTo(LW - 38, LH / 2); c.lineTo(LW - 66, LH / 2 + 34); c.stroke();
-    // small news label: yellow chip, top-left; weather (same icon + temp as the menu pill), top-right
-    roundRectPath(c, 32, 26, 128, 30, 8); c.fillStyle = '#ffc20e'; c.fill();
-    c.fillStyle = '#10223f'; c.textBaseline = 'middle';
-    c.direction = 'ltr'; c.textAlign = 'left'; c.font = `900 21px ${FONT}`;
-    c.fillText('NEWS', 41, 42);
-    c.direction = 'rtl'; c.textAlign = 'right'; c.font = `700 19px ${FONT_UR}`;
-    c.fillText('خبریں', 152, 42);
-    if (temp) { c.direction = 'ltr'; c.textAlign = 'right'; c.fillStyle = '#d9ecff'; c.font = `800 22px ${FONT}`; c.fillText(temp, LW - 84, 42); }
-    // body: Urdu (Nastaliq) over English at roughly equal weight; each row auto-fits, nothing is cut
-    const area = { top: 66, bottom: LH - 22, left: 38, w: LW - 38 - 90 };
+    if (plate.news) { this._drawTicker(plate); c.restore(); return; }
+    // arrow-shaped directional sign (pointed end), brown for tourist places / blue for the city,
+    // with a white rule inset a constant distance from the outline (clip + double stroke)
+    const fill = plate.tone === 'brown' ? '#7b4a22' : '#0b5fb0';
+    arrowPath(c);
+    c.fillStyle = fill; c.fill();
+    c.save();
+    arrowPath(c); c.clip();
+    c.lineJoin = 'round';
+    arrowPath(c); c.strokeStyle = '#ffffff'; c.lineWidth = 2 * 17; c.stroke();
+    arrowPath(c); c.strokeStyle = fill; c.lineWidth = 2 * 11.5; c.stroke();
+    c.restore();
+    // weather uses the menu pill's icon + temp
+    c.textBaseline = 'middle';
+    if (temp) { c.direction = 'ltr'; c.textAlign = 'right'; c.fillStyle = 'rgba(255,255,255,.8)'; c.font = `800 20px ${FONT}`; c.fillText(temp, LW - 96, 33); }
+    // body: Urdu (Nastaliq) over English in a CONDENSED bold sans, English >= Urdu in size; one line each, never cut
+    const area = { top: 54, bottom: LH - 22, left: 40, w: LW - 40 - 92 };
     const cx = area.left + area.w / 2;
     c.fillStyle = '#ffffff'; c.textAlign = 'center';
-    const both = plate.ur && plate.en;
     const rows = [];
-    if (plate.ur) rows.push({ t: plate.ur, rtl: true, max: both ? 52 : 66, lh: 1.55, share: both ? 0.55 : 1 });
-    if (plate.en) rows.push({ t: plate.en, rtl: false, max: both ? 50 : 62, lh: 1.12, share: both ? 0.45 : 1 });
-    rows.forEach((r, k) => {
-      const top = area.top + (k === 1 ? (area.bottom - area.top) * rows[0].share : 0);
-      const h = (area.bottom - area.top) * r.share;
+    if (plate.ur) rows.push({ t: plate.ur, rtl: true });
+    if (plate.en) rows.push({ t: plate.en, rtl: false });
+    const rowH = (area.bottom - area.top) / rows.length, single = rows.length === 1;
+    // size the English row first, then keep Urdu no bigger than it
+    let enSize = 0;
+    const fit = (r, max, cap) => {
       c.direction = r.rtl ? 'rtl' : 'ltr';
-      const lines = wrapPlate(r.t) || [r.t];           // <= 2 balanced lines, never cut
-      let size = lines.length > 1 ? Math.min(r.max, 46) : r.max;
-      for (; size > 20; size -= 2) {
+      let size = Math.min(max, cap);
+      for (; size > 18; size -= 2) {
         c.font = r.rtl ? `700 ${size}px ${FONT_UR}` : `900 ${size}px ${FONT}`;
-        const wide = Math.max(...lines.map((l) => c.measureText(l).width));
-        if (wide <= area.w && lines.length * size * r.lh <= h) break;
+        const wdt = c.measureText(r.t).width * (r.rtl ? 1 : COND);
+        if (wdt <= area.w && size * (r.rtl ? 1.55 : 1.12) <= rowH) break;
       }
-      const lh = size * r.lh, y = top + h / 2 - (lines.length - 1) * lh / 2 + (r.rtl ? size * 0.04 : 0);
-      lines.forEach((l, j) => c.fillText(l, cx, y + j * lh));
+      return size;
+    };
+    const en = rows.find((r) => !r.rtl);
+    if (en) enSize = fit(en, single ? 72 : 56, 99);
+    rows.forEach((r, k) => {
+      const size = r.rtl ? fit(r, single ? 72 : 52, enSize || 99) : enSize;
+      const y = area.top + rowH * (k + 0.5) + (r.rtl ? size * 0.04 : 0);
+      c.direction = r.rtl ? 'rtl' : 'ltr';
+      c.font = r.rtl ? `700 ${size}px ${FONT_UR}` : `900 ${size}px ${FONT}`;
+      if (r.rtl) c.fillText(r.t, cx, y);
+      else { c.save(); c.translate(cx, y); c.scale(COND, 1); c.fillText(r.t, 0, 0); c.restore(); }
     });
     c.restore();
   }
