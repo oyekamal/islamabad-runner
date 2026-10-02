@@ -25,11 +25,11 @@ export function zoneAt(distance) {
 export class Track {
   /** inZone block -> [prop, |x|, z offset into the block]; one of each per 3000 m lap. */
   static LANDMARKS = {
-    240: ['landmark_faisal', 4.5, 24],   // origin on the kerb: the tent hall itself sits in the sightline   // |x| small: the portrait view is only ~36 deg wide
+    240: ['landmark_faisal', 4.5, 24],   // origin on the kerb: the tent hall itself sits in the (narrow, telephoto) sightline   // |x| small: the portrait view is only ~36 deg wide
     420: ['centaurus', 12, 30],
-    1740: ['landmark_monument', 6, 34],
+    1740: ['landmark_monument', 5.0, 34],
     2040: ['landmark_supreme_court', 17, 30],
-    2280: ['landmark_parliament', 18, 30],
+    2280: ['landmark_parliament', 30, 40, 'diag'],   // turned to face the oncoming rider: colonnade, not a side wall
   };
 
   constructor(assets, scene, game) {
@@ -541,6 +541,9 @@ export class Track {
     this._decor(pick(['pine', 'tree_amaltas', 'tree_jacaranda', 'tree']), s * rnd(5.0, 5.6), 0, tz - rnd(1, 11));
   }
 
+  /** A truck-art Bedford parked on the verge, cab first, right by the kerb: big and close to camera. */
+  _parkedLorry(tz) { const s = this.lmSide ? -this.lmSide : pick([-1, 1]); this._decor('container_truck', s * 5.4, 0, tz - 2, 0); }
+
   /** Landmark side of the road: keep it low so nothing stands between the rider and the landmark. */
   _clearLot(s, tz) { if (chance(0.3)) this._decor('bench', s * 6.6, 0, tz - rnd(2, 10), s > 0 ? -Math.PI / 2 : Math.PI / 2); }
 
@@ -560,7 +563,8 @@ export class Track {
     const here = LM[inZone];
     if (here) {
       const s = sideFor(inZone);
-      this._decor(here[0], s * here[1], 0, tz - here[2], s > 0 ? -Math.PI / 2 : Math.PI / 2);
+      const rot = here[3] === 'diag' ? (s > 0 ? -Math.PI / 4 : Math.PI / 4) : (s > 0 ? -Math.PI / 2 : Math.PI / 2);
+      this._decor(here[0], s * here[1], 0, tz - here[2], rot);
     }
     if (inZone === 540 || inZone === 1200) this._decor('landmark_metro_bridge', 0, 0, tz - 6);
     if (inZone === 2940) this._decor('landmark_dchowk_gate', 0, 0, tz - BLOCK_L + 1);   // ride under it exactly at 3000 m
@@ -578,17 +582,18 @@ export class Track {
           this._front(s, tz, chance(0.75) ? 'bluearea' : 'market');
         }
         if (i === 1) this._decor('lamp_bunting', 0, 0, tz - 4);   // one prop = both lamps + Jashn-e-Azadi bunting
+        if (i === 2) this._parkedLorry(tz);
         if (i === 3 && chance(0.5)) { const s = pick(both); this._decor(pick(['rickshaw', 'rickshaw_cng']), s * 6.5, 0, tz - 4, s > 0 ? Math.PI : 0); }
         break;
       case 'chokepoint':   // Srinagar Highway markets sealed off by container stacks
         for (const s of both) this._front(s, tz, 'choke');
-        if (i === 2 && chance(0.6)) { const s = pick(both); this._decor('police_van', s * 6.0, 0, tz - 2, s > 0 ? Math.PI : 0); }
+        if (i === 2) this._parkedLorry(tz);
         if (i === 1 && chance(0.5)) { const s = pick(both); this._decor('tyre_stack', s * 5.4, 0, tz - 5); }
         break;
       case 'redzone':   // Constitution Avenue: white government blocks behind lawns, wide and open
         for (const s of both) { if (open(s)) this._clearLot(s, tz); else this._front(s, tz, 'govt'); }
         // no overhead gantries on Constitution Avenue: they boxed in the Parliament / Supreme Court views
-        if (i === 2 && chance(0.5)) { const s = pick(both); this._decor('police_van', s * 6.0, 0, tz - 2, s > 0 ? Math.PI : 0); }
+        if (i === 2) { const s = pick(both); this._decor(pick(['rickshaw', 'rickshaw_cng']), s * 5.3, 0, tz - 4, Math.PI); }   // parked at the kerb, close to the camera
         break;
       case 'dchowk':   // the final sprint down Jinnah Avenue: plazas, flags, the metro station
         for (const s of both) {
@@ -597,6 +602,7 @@ export class Track {
         }
         if (i === 0 || i === 3) this._decor('flag_pole', (i === 0 ? 1 : -1) * 6.4, 0, tz - 3);   // fewer poles: keeps D-Chowk inside the draw-call budget with the taller view
         if (i === 1) this._decor('lamp_bunting', 0, 0, tz - 6);
+        if (i === 3) this._parkedLorry(tz);
         if (i === 4 && chance(0.3)) this._decor('overpass_sign', 0, 0, tz);
         break;
     }

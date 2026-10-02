@@ -84,7 +84,7 @@ def _faisal(o, S, white, shade, glass, gold, base_m):
     central ridge (front face = one big triangle, split down the middle by the fold), a glass band at
     its foot, and four tapered, fluted pencil minarets standing out at the corners of the courtyard."""
     R = 11.0 * S            # half-width of the hall
-    D = R + 5.0 * S         # minaret offset from the hall centre (corners of the courtyard)
+    D = R + 2.2 * S         # minaret offset from the hall centre: close in, at the courtyard corners
     cy = D + 1.5 * S        # hall centre: front minarets stand just behind the origin line
     H = 12.5 * S            # apex height above the hall floor: wide and low
     ridge = 3.5 * S
@@ -95,8 +95,8 @@ def _faisal(o, S, white, shade, glass, gold, base_m):
     zt = zb + 2.4 * S
     c = [(-R, cy - R, zt), (R, cy - R, zt), (R, cy + R, zt), (-R, cy + R, zt)]
     af = (0, cy - ridge, zt + H); ab = (0, cy + ridge, zt + H)
-    mf = (0, cy - R, zt)            # middle of the front base edge: the vertical fold
-    mb = (0, cy + R, zt)
+    mf = (0, cy - R * 0.72, zt + 1.2 * S)   # middle of the front base edge, pulled in + up: the fold
+    mb = (0, cy + R * 0.72, zt + 1.2 * S)
     lite = mat("fm_face_lite", "#fbfaf6")
     faces = [  # (verts, material) -- flat facets, two per end face so the central fold reads
         ([c[0], mf, af], white), ([mf, c[1], af], lite),
@@ -106,6 +106,15 @@ def _faisal(o, S, white, shade, glass, gold, base_m):
     for k, (vs, m) in enumerate(faces):
         o.append(mesh_from(f"hall_{k}", vs, [tuple(range(len(vs)))], m, both=True))
     o.append(beam("ridge", af, ab, 0.35 * S, shade))
+    rib = mat("fm_rib", "#9aa3ad")
+    for (p0, p1, apex) in ((c[0], mf, af), (mf, c[1], af), (c[2], mb, ab), (mb, c[3], ab), (c[1], c[2], None), (c[3], c[0], None)):
+        for k in range(1, 4):           # grey ribs running up each facet to the apex / ridge
+            t = k / 4
+            base = tuple(p0[i] + (p1[i] - p0[i]) * t for i in range(3))
+            top = apex if apex else tuple(af[i] + (ab[i] - af[i]) * t for i in range(3))
+            o.append(beam("rib", base, top, 0.22 * S, rib))
+        if apex:
+            o.append(beam("fold", mf if p1 == mf or p0 == mf else mb, apex, 0.3 * S, rib))
     o.append(box("front_slot", (0.5 * S, 0.2 * S, H * 0.6), (0, cy - R + 0.4 * S, zt + H * 0.3), glass))
     o.append(cyl("finial", 0.15 * S, 2.6 * S, (0, cy, zt + H + 1.2 * S), gold, verts=6))
     o.append(torus("crescent", 0.6 * S, 0.12 * S, (0, cy, zt + H + 2.9 * S), gold, rot=(90, 0, 0), seg=12, ring=4))
@@ -135,7 +144,7 @@ def landmark_faisal():
     white = mat("lf_white", "#f8f6f0"); shade = mat("lf_shade", "#c6cad4"); glass = mat("lf_glass", "#33506b")
     gold = mat("lf_gold", "#e8b923"); base_m = mat("lf_base", "#d8d0bf")
     o = []
-    _faisal(o, 1.25, white, shade, glass, gold, base_m)
+    _faisal(o, 1.0, white, shade, glass, gold, base_m)
     register(o, "landmark_faisal", ao=False)
 
 
@@ -177,13 +186,13 @@ def _leaf_petal(name, ang, r0, r1, H, half0, outer, inner, stripe, thick, cy=0.0
 def _monument(o, S, granite, inner, grey, steel):
     """Pakistan Monument: four tall curved petal shells (provinces) splaying outward around three smaller
     ones (territories) and the steel star-and-crescent -- about 2.3x wider than tall."""
-    cy = 14.0 * S
+    cy = 11.5 * S
     stripe = mat("pm_carving", "#d9a77e")
-    o.append(cyl("plinth", 15.0 * S, 0.8 * S, (0, cy, 0.4 * S), grey, verts=24))
-    o.append(cyl("step", 12.5 * S, 0.4 * S, (0, cy, 1.0 * S), mat("pm_step", "#b8b2a6"), verts=24))
+    o.append(cyl("plinth", 11.0 * S, 0.8 * S, (0, cy, 0.4 * S), grey, verts=24))
+    o.append(cyl("step", 9.5 * S, 0.4 * S, (0, cy, 1.0 * S), mat("pm_step", "#b8b2a6"), verts=24))
     z0 = 1.2 * S
     for k, a in enumerate((0, 90, 180, 270)):
-        o.append(_leaf_petal(f"petal_{k}", math.radians(a + 45), 2.6 * S, 13.0 * S, 11.0 * S, math.radians(36), granite, inner, stripe, 0.35 * S, cy=cy, z0=z0))
+        o.append(_leaf_petal(f"petal_{k}", math.radians(a + 45), 2.4 * S, 11.0 * S, 12.5 * S, math.radians(37), granite, inner, stripe, 0.35 * S, cy=cy, z0=z0))
     for k, a in enumerate((0, 120, 240)):
         o.append(_leaf_petal(f"spetal_{k}", math.radians(a + 15), 1.4 * S, 6.0 * S, 6.5 * S, math.radians(38), granite, inner, stripe, 0.25 * S, cy=cy, z0=z0, segs=7, cols=4))
     o.append(cyl("star_pole", 0.18 * S, 6.0 * S, (0, cy, z0 + 3.0 * S), steel, verts=6))
@@ -225,8 +234,8 @@ def centaurus():
     o.append(mesh_from("wave_front", fv, ff, mat("ct_roof_front", "#f2f4f6"), both=True))
     for i, x in enumerate((-16, 0, 16)):
         floors = 17 if i == 1 else 15
-        o.append(_rounded_tower("tower", x, 13, 11.0, 8.0, 10.0, floors, 3.2, glass, band))
-        o.append(box("crown", (11.4, 8.4, 1.6), (x, 13, 10.0 + floors * 3.2 + 0.8), band))
+        o.append(_rounded_tower("tower", x, 13, 10.0, 10.0, 10.0, floors, 3.2, glass, band))
+        o.append(cyl("crown", 5.3, 1.6, (x, 13, 10.0 + floors * 3.2 + 0.8), band, verts=16))
     register(o, "centaurus", ao=False)
 
 
@@ -688,7 +697,7 @@ def _rounded_tower(name, cx, cy, w, d, z0, floors, fh, glass, band, segs=16):
     for k in range(segs):
         a = 2 * math.pi * k / segs
         ca, sa = math.cos(a), math.sin(a)
-        ex = 0.35   # superellipse exponent < 1 squares the ends off: rounded rectangle, not a drum
+        ex = 1.0    # round towers (as in the photo + R2)
         ring.append((cx + w / 2 * math.copysign(abs(ca) ** ex, ca), cy + d / 2 * math.copysign(abs(sa) ** ex, sa)))
     verts, faces, mats = [], [], []
     zs = []

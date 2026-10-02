@@ -564,7 +564,7 @@ def road_texture():
     W, H = 512, 1024                      # carriageway: 71 px/m across, 85 px/m along
     n = tile_noise(W, H, [(16, 0.5), (48, 0.3), (160, 0.2)], 1)
     base = 104 + n * 28
-    rgb = np.stack([base * 1.0, base * 1.0, base * 1.02], -1)   # neutral blue-grey asphalt   # warm, sun-baked asphalt
+    rgb = np.stack([base * 1.12, base * 1.07, base * 0.99], -1)   # warm-neutral asphalt (~112,106,98 on screen)   # warm, sun-baked asphalt
     xs = (np.arange(W) + 0.5) / W * 7.2 - 3.6               # metres across
     # tyre-polished lighter bands and oil drip down the middle of each lane
     for lc in (-2.2, 0.0, 2.2):
