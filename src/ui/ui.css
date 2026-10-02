@@ -414,7 +414,7 @@ button { font-family: var(--font); cursor: pointer; }
 .rps-pick b { display: block; font-size: 17px; }
 .rps[data-phase="count"] .rps-picks, .rps[data-phase="reveal"] .rps-picks { opacity: .0; pointer-events: none; transition: opacity .15s; }
 .rps-countwrap { position: absolute; inset: 0; pointer-events: none; display: flex; align-items: center; justify-content: center; }
-.rps-count { display: flex; flex-direction: column; align-items: center; animation: rps-count .45s cubic-bezier(.2,1.6,.4,1); }
+.rps-count { display: flex; flex-direction: column; align-items: center; animation: rps-count .12s ease-out; }
 .rps-count .nast { font-family: 'NastaliqCount', 'Noto Nastaliq Urdu', serif; font-size: min(46vw, 210px); line-height: 1.5; color: var(--yellow); -webkit-text-stroke: 3px #1a2238; paint-order: stroke fill; text-shadow: 0 8px 0 #1a2238, 0 0 40px rgba(224,56,43,.9); direction: rtl; }
 .rps-count span { margin-top: -26px; font-weight: 900; font-size: min(15vw, 66px); letter-spacing: 3px; color: #fff; -webkit-text-stroke: 2px #1a2238; paint-order: stroke fill; text-shadow: 0 5px 0 #1a2238; }
 .rps-count[data-n="3"] .nast { color: #ff6a5c; }
@@ -804,3 +804,30 @@ details.go-more.all .btn.compact { width: 100%; box-sizing: border-box; margin-t
 /* countdown: numeral to the right of him, off his torso */
 .rps-countwrap { justify-content: flex-end; padding-right: 9%; }
 .rps-count .nast { font-size: min(44vw, 200px); }
+
+/* ------- round 17 ------- */
+.rps-fx { z-index: 5 !important; }                 /* coins above the hand band; head/hand rects are excluded in code */
+.rps-prize { z-index: 7; }
+.panel.gameover.busted.full .bz-coins { position: static; margin: 2px 0 0; font-size: 15px; }
+
+/* ------- round 18: the win frame reads "win" top to bottom ------- */
+.rps[data-result="win"] .rps-stage::before { background: linear-gradient(rgba(74,46,0,.9), rgba(52,30,0,.94)); border-color: #3a2400; }
+
+@keyframes rps-count { 0% { transform: scale(1.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+/* ------- round 20 ------- */
+.rps-count .nast { font-size: min(56vw, 250px); }
+.rps-countwrap { padding-right: 7%; }
+/* after-lose (non-record): plain truck-art frame, nothing busy behind the score */
+.panel.gameover.busted.full.jail { border: 12px solid; border-image: repeating-linear-gradient(45deg, #e0382b 0 14px, #ffcc33 14px 28px, #1fb2a6 28px 42px, #7b3fe4 42px 56px, #ff7a1a 56px 70px) 12; box-shadow: none; }
+
+/* ------- round 22: compact score block, PLAY AGAIN lower, so the bigger sprinter keeps his legs */
+.panel.gameover.busted.full.jail .bz-card { top: 4.5%; }
+.panel.gameover.busted.full.jail .bz-col:not(.best) b { font-size: clamp(76px, 24vw, 112px); }
+.panel.gameover.busted.full.jail .bz-label { font-size: 18px; }
+.panel.gameover.busted.full.jail .bz-actions { bottom: calc(1.5% + var(--safe-bottom)); }
+
+/* ------- round 23: declutter, BEST small and grey */
+.panel.gameover.busted.full.jail .bz-col.best, .panel.gameover.busted.full.jail .bz-col.best small, .panel.gameover.busted.full.jail .bz-col.best .bz-dist { opacity: .75; }
+.panel.gameover.busted.full.jail .bz-col.best b { font-size: 15px; color: #7a4a10; -webkit-text-stroke: 0; text-shadow: none; }
+.panel.gameover.busted.full.jail .bz-col.best small, .panel.gameover.busted.full.jail .bz-col.best .bz-dist { color: #7a4a10; text-shadow: none; font-size: 12px; }

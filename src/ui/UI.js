@@ -270,7 +270,7 @@ export class UI {
     // Weather badge (WeatherCheck.js): fetch is async and may resolve while the menu is already
     // open, so re-render the menu topbar when a real reading lands — but only if the menu is still
     // the visible screen, so a resolve mid-run/shop doesn't yank the player back.
-    game.weather.on(() => { if (this.root.querySelector('#menu')) this.showMenu(); });
+    game.weather.on(() => { if (this.root.querySelector('#menu') && !this.root.querySelector('.name-input')) this.showMenu(); });   // never rebuild the menu under an open modal (it wiped the first-run name editor)
   }
 
   /** Small topbar pill: icon + °C. Nothing rendered until a real weather reading has ever landed
@@ -685,7 +685,7 @@ export class UI {
   showGameOver(args) {
     const { run, canRevive, keysNeeded, cause, coinsNeeded, canReviveWithCoins } = args;
     const recordRun = Math.floor(run.score) > (this.game.save.data.highScore || 0);
-    if (run.luckLost && this.game.standoff) { const st = this.game.standoff; st.setFocus(false); st.setDim(false); if (recordRun) { st.showBiker(true); st.setMood('record'); st.setLower(0.7); } else { st.setLower(1.7); st.setDim(true); st.setRedHeavy(true); st.setPlain(false); st.setMuted(true); } }
+    if (run.luckLost && this.game.standoff) { const st = this.game.standoff; st.setFocus(false); st.setDim(false); if (recordRun) { st.showBiker(true); st.setMood('record'); st.setLower(0.7); } else { st.setMood('neutral'); st.setPlain(true); st.setLower(0.95); st.setDim(false); st.setPose('sprint'); st.setStreaks(true); st.setOutline(true); } }
     this._goArgs = args;
     const g = this.game, s = g.save.data;
     const canLuck = !run.luckOffers && !run.luckLost;     // one "Try your luck?" per run
@@ -745,14 +745,13 @@ export class UI {
     const bestScore = Math.max(s.highScore || 0, Math.floor(run.score));
     const HOME_ICON = '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z" fill="#fff" stroke="#0d0f1c" stroke-width="1.6" stroke-linejoin="round"/></svg>';
     const bustedHtml = `<div class="overlay ui-block fade-in"><div class="panel gameover busted full ${isBest ? 'record' : 'jail'}">
-      ${isBest ? '' : `<div class="rps-bars">${'<i></i>'.repeat(9)}</div>
-      <div class="busted-head"><div class="stamp"><b class="nast">پکڑا گیا!</b><small>Pakra gaya</small></div></div>`}
+      
       <div class="bz-card">
         <div class="bz-label ${isBest ? 'record' : ''}">${isBest ? '★ NAYA RECORD ★' : 'SCORE'}</div>
         <div class="bz-score"><div class="bz-col"><b data-count="score">0</b></div><div class="bz-col best"><small>BEST</small><b>${fmt(bestScore)}</b><span class="bz-dist">${isBest ? '' : '· '}${fmt(dist)} m</span></div></div>
+        <div class="bz-coins">${run.coins > 0 ? `+<b data-count="coins">0</b>${perkBonus ? ` (+${perkBonus})` : ''} coins` : ''}</div>
       </div>
       <div class="bz-actions">
-        <div class="bz-coins">${run.coins > 0 ? `+<b data-count="coins">0</b>${perkBonus ? ` (+${perkBonus})` : ''} coins` : ''}</div>
         <div class="bz-row"><button class="bz-home" data-act="home" aria-label="Home">${HOME_ICON}</button><button class="btn orange bz-play" data-act="again">PLAY AGAIN</button></div>
       </div>
     </div></div>`;
@@ -845,16 +844,37 @@ export class UI {
       const er = el.getBoundingClientRect(), pr = prize.getBoundingClientRect();
       const T = { x: pr.left - er.left + pr.width / 2, y: pr.top - er.top + pr.height / 2 };
       const total = g.reviveCost().coinsNeeded;               // what a coin revive would have cost: the real value of the free ride
-      const N = 230;
+      const N = 0;
       // coins are launched FROM the chip and fly out to the screen sides and down the edges. Real exclusion rects (projected head + the two hands) hide any coin that would cross them.
       const headR = g.standoff.headRect(er.width, er.height);
       const handRs = Array.from(el.querySelectorAll('.rps-hand')).map((h) => { const r = h.getBoundingClientRect(); return { x0: r.left - er.left, x1: r.right - er.left, y0: r.top - er.top, y1: r.bottom - er.top }; });
       const excl = [headR, ...handRs];
       const hit = (p, r) => excl.some((z) => p.x + r > z.x0 && p.x - r < z.x1 && p.y + r > z.y0 && p.y - r < z.y1);
-      const ps = Array.from({ length: N }, () => {
-        const ang = (Math.PI * (0.08 + Math.random() * 0.84)), sp = 240 + Math.random() * 330;   // a downward fan from the chip, 15..165 degrees
-        return { p0: { x: T.x + (Math.random() - 0.5) * 80, y: T.y }, vx: Math.cos(ang) * sp * 1.15, vy: Math.sin(ang) * sp * 0.7 - 60, t0: Math.random() * 0.3, dur: 1.7 + Math.random() * 0.6, r: 17 + Math.random() * 13, rot: Math.random() * 6, vr: 8 + Math.random() * 8, done: false };
-      });
+      // a radial fan from behind the chip (and the winner's fist) that fills the upper-middle EVENLY: jittered grid of targets, always fully on screen, never inside the head/hand rects
+      const fist = handRs[0] ? { x: (handRs[0].x0 + handRs[0].x1) / 2, y: (handRs[0].y0 + handRs[0].y1) / 2 } : T;
+      // MIRROR-SYMMETRIC emission: an arc framing his head and shoulders, equal counts left and right of the head's centre line.
+      const cxHead = (headR.x0 + headR.x1) / 2, headRad = (headR.x1 - headR.x0) / 2, cyHead = (headR.y0 + headR.y1) / 2;
+      const yMin = T.y + 26, yMax = H * 0.56;
+      const PER_SIDE = 48;
+      const inside = (e, r) => e.x - r < 8 || e.x + r > W - 8 || e.y - r < yMin || e.y + r > yMax || hit(e, r + 3);
+      const ps = [];
+      for (let i = 0; i < PER_SIDE; i++) {
+        for (let tries = 0; tries < 60; tries++) {
+          const ang = -0.7 + (Math.PI * 0.72) * (i + Math.random()) / PER_SIDE;        // from just below the horizontal (shoulders) up and over the top, right side
+          const rad = headRad * (1.25 + Math.random() * 0.75), r = 15 + Math.random() * 7;
+          const ex = rad * Math.cos(ang), ey = rad * 0.9 * Math.sin(ang);
+          const eR = { x: cxHead + ex, y: cyHead - ey }, eL = { x: cxHead - ex, y: cyHead - ey };
+          if (inside(eR, r) || inside(eL, r)) continue;                                  // keep BOTH or neither, so the counts stay equal
+          const t0 = Math.random() * 0.2, dur = 0.3 + Math.random() * 0.2, hold = 2.2 + Math.random() * 0.6, rot = Math.random() * 6, vr = 6 + Math.random() * 6;
+          const from = Math.random() < 0.25 ? fist : T;
+          ps.push({ p0: { x: T.x + (eR.x - cxHead) * 0.0 + (from === T ? 0 : from.x - T.x), y: from.y }, e: eR, t0, dur, hold, r, rot, vr, done: false, side: 1 });
+          ps.push({ p0: { x: T.x, y: T.y }, e: eL, t0, dur, hold, r, rot: rot + 1.3, vr, done: false, side: -1 });
+          break;
+        }
+      }
+      const stars = [];
+      for (let i = 0; i < 9; i++) { const ang = -0.1 + Math.random() * 1.9, rad = headRad * (1.4 + Math.random() * 2), x = rad * Math.cos(ang), y = rad * 0.9 * Math.sin(ang), s2 = 7 + Math.random() * 9, ph = Math.random() * 6; stars.push({ x: cxHead + x, y: cyHead - y, s: s2, ph }, { x: cxHead - x, y: cyHead - y, s: s2, ph }); }
+      const drawStar = (st, tt) => { const k = 0.5 + 0.5 * Math.sin(tt * 9 + st.ph); const R = st.s * (0.5 + k); ctx.save(); ctx.translate(st.x, st.y); ctx.fillStyle = '#fffbe0'; ctx.strokeStyle = '#d99a00'; ctx.lineWidth = 2; ctx.beginPath(); for (let i = 0; i < 8; i++) { const rr = i % 2 ? R * 0.28 : R; const an = i * Math.PI / 4; ctx.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); };
       const quad = (p0, c, t2, u) => ({ x: (1 - u) * (1 - u) * p0.x + 2 * (1 - u) * u * c.x + u * u * t2.x, y: (1 - u) * (1 - u) * p0.y + 2 * (1 - u) * u * c.y + u * u * t2.y });
       const drawCoin = (q, pos) => {
         ctx.save(); ctx.translate(pos.x, pos.y); ctx.scale(Math.abs(Math.cos(q.rot)) * 0.9 + 0.1, 1);
@@ -874,20 +894,24 @@ export class UI {
         const val = Math.max(1, Math.round(total * frac));
         if (val !== lastShown) { lastShown = val; nEl.textContent = String(val); prize.classList.add('live'); }
         ctx.clearRect(0, 0, W, H);
+        const stat = g.coinStats = { l: 0, r: 0 };
         let alive = 0;
         for (const q of ps) {
           if (q.done) continue;
           alive++;
           if (t < q.t0) continue;
-          const u = Math.min(1, (t - q.t0) / q.dur);
+          const life = (t - q.t0) / (q.dur + q.hold);
           q.rot += q.vr * 0.016;
-          if (u >= 1) { q.done = true; continue; }
-          const dt2 = t - q.t0; const pos = { x: q.p0.x + q.vx * dt2, y: q.p0.y + q.vy * dt2 + 140 * dt2 * dt2 };
+          if (life >= 1) { q.done = true; continue; }
+          const k = Math.min(1, (t - q.t0) / q.dur), ek = 1 - (1 - k) * (1 - k) * (1 - k);
+          const pos = { x: q.p0.x + (q.e.x - q.p0.x) * ek, y: q.p0.y + (q.e.y - q.p0.y) * ek + Math.sin(t * 3 + q.rot) * 2 * ek };
           if (hit(pos, q.r)) continue;
-          ctx.globalAlpha = u > 0.85 ? (1 - u) / 0.15 : 1;
+          ctx.globalAlpha = life > 0.85 ? (1 - life) / 0.15 : 1;
           drawCoin(q, pos);
           ctx.globalAlpha = 1;
+          if (pos.x < cxHead) stat.l++; else stat.r++;
         }
+        if (t > 0.1) for (const st of stars) drawStar(st, t);
         if (alive > 0 && t < 8) requestAnimationFrame(step); else { nEl.textContent = String(total); prize.classList.add('live'); }
       };
       requestAnimationFrame(step);

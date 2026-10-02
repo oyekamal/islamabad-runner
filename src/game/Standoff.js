@@ -5,6 +5,7 @@
  * Game._render() draws this instead of the world while `game.standoff` is set.
  */
 import * as THREE from 'three';
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const TAU = Math.PI * 2;
 
@@ -42,7 +43,7 @@ function chamakPatti(ctx, x, y, w, h) {
 }
 
 function backdropTexture(stops = [['0', '#7b3fe4'], ['0.45', '#e0382b'], ['1', '#ff7a1a']], mode = '') {
-  const plain = mode === 'plain', dim = mode === 'dim' || plain, cool = mode === 'cool', clean = mode === 'clean' || plain;
+  const plain = mode === 'plain', dim = mode === 'dim' || (plain && false), cool = mode === 'cool', clean = mode === 'clean' || plain || mode === 'saffron';
   const W = 512, H = 910;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const ctx = c.getContext('2d');
@@ -135,6 +136,25 @@ function linesTexture() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
+/** Bold diagonal speed streaks, mirror-symmetric about the vertical centre line, full-frame. */
+function streakTexture() {
+  const W = 512, H = 910; const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  const ang = 0.5;                                          // he runs toward the lower-right, so the trail streams off his back toward the upper-left
+  const rows = [[0.50, 0.50, 190, 13], [0.40, 0.57, 250, 17], [0.32, 0.64, 210, 12], [0.44, 0.71, 260, 16], [0.30, 0.78, 180, 11], [0.48, 0.45, 150, 9]];
+  rows.forEach(([fx, fy, len, th], i) => {
+    ctx.save(); ctx.translate(fx * W, fy * H); ctx.rotate(Math.PI + ang);
+    const g = ctx.createLinearGradient(0, 0, len, 0); const col = i % 2 ? '255,255,255' : '255,244,214';
+    g.addColorStop(0, `rgba(${col},.9)`); g.addColorStop(1, `rgba(${col},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -th / 2); ctx.lineTo(len, 0); ctx.lineTo(0, th / 2); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  });
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+/** Explicit bone offsets stacked on the widest-stride Run frame. 'F' = front side limb, 'B' = back side limb (resolved at runtime). */
+const SPRINT = { lean: 0.35, yaw: -1.0, head: [-0.3, 1.0, 0] };
+
 export class Standoff {
   constructor(game) {
     this.game = game;
@@ -150,6 +170,8 @@ export class Standoff {
     this.bg = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: backdropTexture(), depthTest: true, depthWrite: false }));
     this.neutralTex = this.bg.material.map;
     this.bg.renderOrder = -3; this.camera.add(this.bg);
+    this.streaks = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: streakTexture(), transparent: true, depthTest: true, depthWrite: false, side: THREE.DoubleSide }));
+    this.streaks.renderOrder = -1; this.streaks.visible = false; this.camera.add(this.streaks);
     this.rays = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: raysTexture(), transparent: true, depthTest: true, depthWrite: false }));
     this.rays.renderOrder = -2; this.camera.add(this.rays);
     this.scene.add(this.camera);
@@ -166,6 +188,10 @@ export class Standoff {
     this.holder.add(this.ranger.root);
     this.ranger.root.rotation.y = Math.PI;      // chasers face -Z in the world; turn him to face the camera
     this.scene.add(this.holder);
+    { const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S; const cx = cv.getContext('2d'); const gr = cx.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(255,240,150,1)'); gr.addColorStop(0.45, 'rgba(255,200,60,.55)'); gr.addColorStop(1, 'rgba(255,170,0,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, S, S);
+      const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+      this.glow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tx, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.45 }));
+      this.glow.position.set(0, 1.35, -1.6); this.glow.scale.set(5.2, 5.2, 1); this.glow.visible = false; this.scene.add(this.glow); }
     // the BIKER, rendered the same way, for the NAYA RECORD screen
     this.biker = game.assets.character('biker');
     let pal = {}; try { pal = { ...(game.characterDef().palette || {}), ...(game.bikeDef().palette || {}) }; } catch (e) { /* default colours */ }
@@ -230,6 +256,7 @@ export class Standoff {
     cam.lookAt(0, 0.85 + 0.32 * e + 0.75 * this.lw * (1 - e), 0);
     const d = 20, hgt = 2 * d * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
     const ta = 512 / 910, vw = hgt * aspect;       // cover-fit the backdrop art
+    this.streaks.position.set(0, 0, -d + 2); { const k = (d - 2) / d; this.streaks.scale.copy(this.bg.scale).multiplyScalar(k); this.streaks.scale.x *= -1; }   // mirrored: he runs toward screen-left, the trail streams off to the right
     this.bg.position.set(0, 0, -d);
     if (aspect > ta) this.bg.scale.set(vw, vw / ta, 1); else this.bg.scale.set(hgt * ta, hgt, 1);
     this.rays.position.set(0, hgt * 0.12, -d + 1); this.raysBase = hgt * 1.7; if (this.mood !== 'win') this.rays.scale.setScalar(this.raysBase);
@@ -244,16 +271,70 @@ export class Standoff {
   headRect(W, H) {
     const hd = this.bones.Head; const v = new THREE.Vector3(); this.scene.updateMatrixWorld(true);
     hd.getWorldPosition(v); v.y += 0.25; const c = v.clone().project(this.camera);
-    const e = v.clone(); e.x += 0.55; e.project(this.camera);
+    const e = v.clone(); e.x += 0.34; e.project(this.camera);
     const r = Math.abs(e.x - c.x) * W / 2 * 1.0;
     const cx = (c.x + 1) / 2 * W, cy = (1 - c.y) / 2 * H;
     return { x0: cx - r, x1: cx + r, y0: cy - r * 1.45, y1: cy + r * 1.1 };
+  }
+  /** Dark back-face outline (inflated clones sharing the skeleton) + soft floor shadow, so the khaki ranger stands off a bright field. */
+  setOutline(on) {
+    if (on && !this.outlines) {
+      this.outlines = [];
+      const mat = new THREE.MeshBasicMaterial({ color: 0x2a1500, side: THREE.BackSide });
+      mat.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normalize(normal) * 0.03;'); };
+      const list = []; this.ranger.root.traverse((o) => { if (o.isSkinnedMesh) list.push(o); });
+      for (const o of list) {
+        // flat-shaded low-poly meshes have split normals, so an inflated hull tears at every hard edge: weld positions and smooth the normals on a COPY (skin attributes kept)
+        const g0 = o.geometry, g1 = new THREE.BufferGeometry();
+        g1.setAttribute('position', g0.attributes.position); g1.setAttribute('skinIndex', g0.attributes.skinIndex); g1.setAttribute('skinWeight', g0.attributes.skinWeight);
+        if (g0.index) g1.setIndex(g0.index);
+        const gm = mergeVertices(g1, 6e-3); gm.computeVertexNormals();
+        const m = new THREE.SkinnedMesh(gm, mat); m.bind(o.skeleton, o.bindMatrix); m.frustumCulled = false; o.parent.add(m); this.outlines.push(m); }
+      const S = 128, cv = document.createElement('canvas'); cv.width = cv.height = S; const cx = cv.getContext('2d'); const gr = cx.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(60,25,0,.6)'); gr.addColorStop(1, 'rgba(60,25,0,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, S, S);
+      this.shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.7), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false }));
+      this.shadow.rotation.x = -Math.PI / 2; this.shadow.position.set(0.2, 0.02, 0); this.holder.add(this.shadow);
+    }
+    if (this.outlines) { for (const m of this.outlines) m.visible = !!on; this.shadow.visible = !!on; }
+    if (this.thumb && on) this.thumb.visible = false;   // the 'to the thana' thumb stub is a separate un-outlined mesh: not wanted on this screen
+  }
+  /** Project the key joints to screen px (W x H box) and return the numbers the pose targets are checked against. */
+  measurePose(W, H) {
+    this.update(0.0001); this.scene.updateMatrixWorld(true);
+    const B = this.bones, V = THREE.Vector3, w = (n) => B[n].getWorldPosition(new V());
+    const lenOf = (a, b) => w(a).distanceTo(w(b));
+    const tip = (n, from, to) => { const p = w(n), d = new V(0, 1, 0).transformDirection(B[n].matrixWorld); return p.add(d.multiplyScalar(lenOf(from, to))); };
+    const sc = (v) => { const q = v.clone().project(this.camera); return { x: (q.x + 1) / 2 * W, y: (1 - q.y) / 2 * H }; };
+    const footLx = sc(tip('LowerLegL', 'UpperLegL', 'LowerLegL')).x, footRx = sc(tip('LowerLegR', 'UpperLegR', 'LowerLegR')).x;
+    const f = footLx > footRx ? 'L' : 'R', bk = footLx > footRx ? 'R' : 'L';          // FRONT = the leg whose foot is further toward the direction of travel (screen right)
+    const hipF = sc(w('UpperLeg' + f)), hipB = sc(w('UpperLeg' + bk)), kneeF = sc(w('LowerLeg' + f)), kneeB = sc(w('LowerLeg' + bk));
+    const footF = sc(tip('LowerLeg' + f, 'UpperLeg' + f, 'LowerLeg' + f)), footB = sc(tip('LowerLeg' + bk, 'UpperLeg' + bk, 'LowerLeg' + bk));
+    const hip = { x: (hipF.x + hipB.x) / 2, y: (hipF.y + hipB.y) / 2 };
+    const head = sc(w('Head').add(new V(0, 0.45, 0))), neck = sc(w('Head'));
+    const bodyH = Math.max(footF.y, footB.y) - head.y;
+    const arm = (sd) => { const s0 = sc(w('UpperArm' + sd)), e = sc(w('LowerArm' + sd)), wr = sc(tip('LowerArm' + sd, 'UpperArm' + sd, 'LowerArm' + sd)); const a = Math.atan2(s0.y - e.y, s0.x - e.x), b = Math.atan2(wr.y - e.y, wr.x - e.x); let d = Math.abs(a - b) * 180 / Math.PI; if (d > 180) d = 360 - d; return { s: s0, e, wr, elbow: d }; };
+    const aF = arm(f), aB = arm(bk);
+    const shL = sc(w('UpperArmL')), shR = sc(w('UpperArmR')), shMid = { x: (shL.x + shR.x) / 2, y: (shL.y + shR.y) / 2 };
+    const dirX = 1;                                                        // he runs toward screen-right (streaks trail off to the left)
+    const mid = { y: (hip.y + footF.y) / 2 };
+    const thighDeg = Math.abs(Math.atan2(kneeF.x - hipF.x, kneeF.y - hipF.y)) * 180 / Math.PI;
+    return { bodyH, kneeLift: (mid.y - kneeF.y) / bodyH, backFootBehind: (hip.x - footB.x) * dirX / bodyH, thighDeg,
+      lean: Math.atan2(Math.abs(shMid.x - hip.x), hip.y - shMid.y) * 180 / Math.PI, elbowF: aF.elbow, elbowB: aB.elbow,
+      fistF: { dx: (aF.wr.x - hip.x) * dirX / bodyH, dy: (hip.y - aF.wr.y) / bodyH }, fistB: { dx: (aB.wr.x - hip.x) * dirX / bodyH, dy: (hip.y - aB.wr.y) / bodyH },
+      headBox: (() => { const c = sc(w('Head').add(new V(0, 0.2, 0))), e = sc(w('Head').add(new V(0.3, 0.2, 0))); const r = Math.abs(e.x - c.x); return { x: c.x - r, y: c.y - r, w: 2 * r, h: 2 * r }; })(),
+      torso: (hip.y - neck.y) / bodyH, sepFeet: Math.abs(footF.x - footB.x) / bodyH, sepFists: Math.abs(aF.wr.x - aB.wr.x) / bodyH };
+  }
+  setStreaks(on) { this.streaks.visible = !!on; }
+  /** Ranger on the move (striding march) for the post-loss screen. */
+  setRun(on) {
+    const A = this.ranger.actions; const to = A[on ? 'Run' : 'Idle'] || A.Idle; if (!to) return;
+    for (const a of Object.values(A)) if (a !== to) a.fadeOut(0.15);
+    to.reset().fadeIn(0.15).play(); if (on) to.timeScale = 0.9;
   }
   setFocus(on) { this.focus = on === true ? 1 : (+on || 0); }
   /** Plain backdrop (no flowers, no burst): one hero + one number on the jail aftermath. */
   setPlain(on) {
     this.plainBg = !!on;
-    if (on) { if (!this.plainTex) this.plainTex = backdropTexture([['0', '#3a1418'], ['0.5', '#4a1a1e'], ['1', '#2a0e12']], 'plain'); this.bg.material.map = this.plainTex; this.bg.material.needsUpdate = true; }
+    if (on) { if (!this.plainTex) this.plainTex = backdropTexture([['0', '#ffc233'], ['0.5', '#ff9a1f'], ['1', '#f2700c']], 'saffron'); this.bg.material.map = this.plainTex; this.bg.material.needsUpdate = true; }
   }
   /** Sit a little lower in frame (countdown), leaving a clear band above his cap for the numeral. */
   setLower(on) { this.lower = on === true ? 1 : (+on || 0); }
@@ -267,6 +348,7 @@ export class Standoff {
   /** Whole-frame colour flip behind him: 'win' gold sunburst + flash, 'lose' red/blue police strobe, anything else neutral. */
   setMood(m) {
     this.mood = m; this.moodT = 0;
+    if (this.glow) this.glow.visible = m === 'win';
     if (m === 'win') {                                  // swap to the gold backdrop (built once)
       if (!this.goldTex) this.goldTex = backdropTexture([['0', '#fff4a8'], ['0.5', '#ffcf2e'], ['1', '#ff9a1a']]);
       this.bg.material.map = this.goldTex; this.bg.material.needsUpdate = true;
@@ -315,7 +397,7 @@ export class Standoff {
     }
     for (const [bn, r0] of this.baseRot) bn.rotation.copy(r0);   // reset to bind pose, then let the clips animate what they own
     if (this.plainBg) this.rays.material.opacity = 0.1;
-    this.ranger.mixer.update(dt);
+    if (this.pose !== 'sprint') this.ranger.mixer.update(dt);   // sprint is a pure bone pose (bind pose + offsets), no clip
     this.sideK += (this.sideT - this.sideK) * Math.min(1, dt * 6);
     if (this.bikerHolder.visible) {                       // the biker: a proud little hop
       this.biker.mixer.update(dt);
@@ -347,6 +429,17 @@ export class Standoff {
       add('UpperArmL', 0, 0, 0.5 * k);
       const T = [0, 0, -1.57, -0.5, 0, 0];      // arm thrown out toward the edge of the screen, finger-thumb pointing the way
       add('UpperArmR', T[0] * k, T[1] * k, T[2] * k); add('LowerArmR', T[3] * k, T[4] * k, T[5] * k);
+    } else if (this.pose === 'sprint') {                // bind pose + explicit offsets (the round-22 runner): upright-ish torso, leg split, opposite arm pump
+      const P = (typeof window !== 'undefined' && window.__sp) || SPRINT;
+      lean = P.lean; yaw = P.yaw; bob = 0.3; sc = 0.95;
+      add('UpperLegL', -1.3, 0, 0.5); add('LowerLegL', 1.6, 0, 0);
+      add('UpperLegR', 0.65, 0, 0); add('LowerLegR', 0.4, 0, 0);
+      add('UpperArmR', -1.1, 0, -0.2); add('LowerArmR', -1.4, 0, 0);
+      add('UpperArmL', 0.9, 0, 0.2); add('LowerArmL', -0.5, 0, 0);
+      add('Head', P.head[0], P.head[1], P.head[2]);        // head yaw is independent of the body yaw: it turns back toward the camera
+    } else if (this.pose === 'march') {                 // striding, leaning into it, turned a little: a triumphant march
+      lean = 0.2; yaw = -0.45; bob = Math.abs(Math.sin(t * 7)) * 0.06; sc = 0.92;
+      add('Head', 0.0, 0.2, -0.05);
     } else if (this.pose === 'beat') {                  // pumping a fist on each count
       const k = 0.6 + 0.4 * Math.max(0, 1 - ((t * 2.2) % 1) * 2);   // fist held up, pumping on each beat
       bob = (k - 0.6) * 0.2; lean = (k - 0.6) * 0.2;
@@ -354,6 +447,7 @@ export class Standoff {
     }
     h.scale.setScalar(sc);
     h.position.y = bob; h.position.x = -0.4 * this.sideK; h.position.z = -0.5 * this.sideK;
+    h.rotation.order = this.pose === 'sprint' ? 'YXZ' : 'XYZ';   // sprint: yaw first, then lean about his own facing axis, so the lean shows on screen   // sprint: yaw first, then lean about his own facing axis (so the lean is along his direction of travel)
     h.rotation.x = lean; h.rotation.y = yaw;
 
     // screen shake on the count
@@ -366,6 +460,7 @@ export class Standoff {
 
   dispose() {
     if (this.goldTex) this.goldTex.dispose();
+    if (this.streaks) { this.streaks.material.map.dispose(); }
     if (this.mutedTex) this.mutedTex.dispose();
     if (this.plainTex) this.plainTex.dispose();
     if (this.cleanTex) this.cleanTex.dispose();
