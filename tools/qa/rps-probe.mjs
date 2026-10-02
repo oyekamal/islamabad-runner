@@ -129,6 +129,14 @@ const shot = (page, n) => page.screenshot({ path: `${SHOTS}/${n}.png` });
   check('AFTERMATH (non-record): plain frame (no bars), NO repeated stamp, one score', await page.locator('.panel.gameover.busted.jail').count() === 1 && await page.locator('.panel.gameover.busted .stamp').count() === 0);
   const contrast = await page.evaluate(() => { const g = window.__game, r = g.renderer, st = g.standoff; st.render(r); const gl = r.getContext(); const W = gl.drawingBufferWidth, H = gl.drawingBufferHeight; const px = (fx, fy) => { const b = new Uint8Array(4); gl.readPixels(Math.floor(W * fx), Math.floor(H * (1 - fy)), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); return (b[0] + b[1] + b[2]) / 3; }; const body = px(0.47, 0.64), bg = px(0.85, 0.6); return { body, bg, diff: Math.abs(bg - body), pose: st.pose, streaks: st.streaks.visible }; });
   check('AFTERMATH (non-record): the sprinting ranger contrasts with the bright background (luminance diff >= 40) and streaks are attached', contrast.diff >= 40 && contrast.streaks && contrast.pose === 'sprint', JSON.stringify(contrast));
+  const pose = await page.evaluate(() => window.__game.standoff.measurePose(450, 800));
+  const pf = (n) => +n.toFixed(2);
+  check('POSE: front knee raised (knee above the hip-foot midpoint by >= 5% of body height; goal 12%)', pose.kneeLift >= 0.05, `kneeLift=${pf(pose.kneeLift)} thigh=${pf(pose.thighDeg)}deg`);
+  check('POSE: back leg stretched behind (back foot >= 25% of body height behind the hip)', pose.backFootBehind >= 0.25, `backFootBehind=${pf(pose.backFootBehind)}`);
+  check('POSE: opposite arms (front fist forward at chest height, back fist behind the hip), elbows bent 65-115 deg', pose.fistF.dx > 0.05 && pose.fistF.dy >= 0.25 && pose.fistB.dx < -0.1 && pose.elbowF >= 65 && pose.elbowF <= 115 && pose.elbowB >= 65 && pose.elbowB <= 115, JSON.stringify({ fistF: pose.fistF, fistB: pose.fistB, elbowF: pf(pose.elbowF), elbowB: pf(pose.elbowB) }));
+  check('POSE: torso lean 18-32 deg forward', pose.lean >= 18 && pose.lean <= 32, `lean=${pf(pose.lean)}`);
+  check('POSE: both legs and both arms are separated on screen (feet >= 30%, fists >= 30% of body height apart)', pose.sepFeet >= 0.3 && pose.sepFists >= 0.3, `sepFeet=${pf(pose.sepFeet)} sepFists=${pf(pose.sepFists)}`);
+  console.log('POSE numbers: ' + JSON.stringify(pose, (k, x) => typeof x === 'number' ? +x.toFixed(2) : x));
   check('no page errors (lose)', errs.length === 0, errs.join(' | '));
   await ctx.close();
 }

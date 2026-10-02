@@ -152,6 +152,15 @@ function streakTexture() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
+/** Explicit bone offsets stacked on the widest-stride Run frame. 'F' = front side limb, 'B' = back side limb (resolved at runtime). */
+// (values found by a hill-climb against the numeric targets checked in tools/qa/rps-probe.mjs; see Standoff.measurePose)
+const SPRINT = { lean: 0.482, yaw: 0.897, bones: [
+  ['UpperLegF', -2.143, 0, -0.319], ['LowerLegF', 0.776, 0, 0.046],
+  ['UpperLegB', 1.697, 0, 0.384], ['LowerLegB', -0.6, 0, -0.306],
+  ['UpperArmF', -0.234, 0, 0.182], ['LowerArmF', -1.218, 0, 0.017],
+  ['UpperArmB', -0.1, 0, -0.189], ['LowerArmB', -1.752, 0, -0.159],
+  ['Head', -0.245, -0.375, 0] ] };
+
 export class Standoff {
   constructor(game) {
     this.game = game;
@@ -285,13 +294,38 @@ export class Standoff {
         const g0 = o.geometry, g1 = new THREE.BufferGeometry();
         g1.setAttribute('position', g0.attributes.position); g1.setAttribute('skinIndex', g0.attributes.skinIndex); g1.setAttribute('skinWeight', g0.attributes.skinWeight);
         if (g0.index) g1.setIndex(g0.index);
-        const gm = mergeVertices(g1, 1e-4); gm.computeVertexNormals();
+        const gm = mergeVertices(g1, 6e-3); gm.computeVertexNormals();
         const m = new THREE.SkinnedMesh(gm, mat); m.bind(o.skeleton, o.bindMatrix); m.frustumCulled = false; o.parent.add(m); this.outlines.push(m); }
       const S = 128, cv = document.createElement('canvas'); cv.width = cv.height = S; const cx = cv.getContext('2d'); const gr = cx.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(60,25,0,.6)'); gr.addColorStop(1, 'rgba(60,25,0,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, S, S);
       this.shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.7), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false }));
       this.shadow.rotation.x = -Math.PI / 2; this.shadow.position.set(0.2, 0.02, 0); this.holder.add(this.shadow);
     }
     if (this.outlines) { for (const m of this.outlines) m.visible = !!on; this.shadow.visible = !!on; }
+    if (this.thumb && on) this.thumb.visible = false;   // the 'to the thana' thumb stub is a separate un-outlined mesh: not wanted on this screen
+  }
+  /** Project the key joints to screen px (W x H box) and return the numbers the pose targets are checked against. */
+  measurePose(W, H) {
+    this.update(0.0001); this.scene.updateMatrixWorld(true);
+    const B = this.bones, V = THREE.Vector3, w = (n) => B[n].getWorldPosition(new V());
+    const lenOf = (a, b) => w(a).distanceTo(w(b));
+    const tip = (n, from, to) => { const p = w(n), d = new V(0, 1, 0).transformDirection(B[n].matrixWorld); return p.add(d.multiplyScalar(lenOf(from, to))); };
+    const sc = (v) => { const q = v.clone().project(this.camera); return { x: (q.x + 1) / 2 * W, y: (1 - q.y) / 2 * H }; };
+    const footLx = sc(tip('LowerLegL', 'UpperLegL', 'LowerLegL')).x, footRx = sc(tip('LowerLegR', 'UpperLegR', 'LowerLegR')).x;
+    const f = footLx > footRx ? 'L' : 'R', bk = footLx > footRx ? 'R' : 'L';          // FRONT = the leg whose foot is further toward the direction of travel (screen right)
+    const hipF = sc(w('UpperLeg' + f)), hipB = sc(w('UpperLeg' + bk)), kneeF = sc(w('LowerLeg' + f)), kneeB = sc(w('LowerLeg' + bk));
+    const footF = sc(tip('LowerLeg' + f, 'UpperLeg' + f, 'LowerLeg' + f)), footB = sc(tip('LowerLeg' + bk, 'UpperLeg' + bk, 'LowerLeg' + bk));
+    const hip = { x: (hipF.x + hipB.x) / 2, y: (hipF.y + hipB.y) / 2 };
+    const head = sc(w('Head').add(new V(0, 0.45, 0))), neck = sc(w('Head'));
+    const bodyH = Math.max(footF.y, footB.y) - head.y;
+    const arm = (sd) => { const s0 = sc(w('UpperArm' + sd)), e = sc(w('LowerArm' + sd)), wr = sc(tip('LowerArm' + sd, 'UpperArm' + sd, 'LowerArm' + sd)); const a = Math.atan2(s0.y - e.y, s0.x - e.x), b = Math.atan2(wr.y - e.y, wr.x - e.x); let d = Math.abs(a - b) * 180 / Math.PI; if (d > 180) d = 360 - d; return { s: s0, e, wr, elbow: d }; };
+    const aF = arm(f), aB = arm(bk);
+    const dirX = 1;                                                        // he runs toward screen-right (streaks trail off to the left)
+    const mid = { y: (hip.y + footF.y) / 2 };
+    const thighDeg = Math.abs(Math.atan2(kneeF.x - hipF.x, kneeF.y - hipF.y)) * 180 / Math.PI;
+    return { bodyH, kneeLift: (mid.y - kneeF.y) / bodyH, backFootBehind: (hip.x - footB.x) * dirX / bodyH, thighDeg,
+      lean: Math.atan2((neck.x - hip.x) * dirX, hip.y - neck.y) * 180 / Math.PI, elbowF: aF.elbow, elbowB: aB.elbow,
+      fistF: { dx: (aF.wr.x - hip.x) * dirX / bodyH, dy: (hip.y - aF.wr.y) / bodyH }, fistB: { dx: (aB.wr.x - hip.x) * dirX / bodyH, dy: (hip.y - aB.wr.y) / bodyH },
+      torso: (hip.y - neck.y) / bodyH, sepFeet: Math.abs(footF.x - footB.x) / bodyH, sepFists: Math.abs(aF.wr.x - aB.wr.x) / bodyH };
   }
   setStreaks(on) { this.streaks.visible = !!on; }
   /** Ranger on the move (striding march) for the post-loss screen. */
@@ -407,8 +441,9 @@ export class Standoff {
       const T = [0, 0, -1.57, -0.5, 0, 0];      // arm thrown out toward the edge of the screen, finger-thumb pointing the way
       add('UpperArmR', T[0] * k, T[1] * k, T[2] * k); add('LowerArmR', T[3] * k, T[4] * k, T[5] * k);
     } else if (this.pose === 'sprint') {                // the Run clip frozen at its strongest stride (most leg separation), leaning forward ~15 degrees
-      lean = 0.26; yaw = -0.8; bob = 0.3; sc = 0.95;
-      if (this.sprintT !== undefined) { const f = this.fwdIsL ? 'L' : 'R', bk = this.fwdIsL ? 'R' : 'L'; add('UpperLeg' + f, -0.55, 0, 0); add('LowerLeg' + f, 0.5, 0, 0); add('UpperLeg' + bk, 0.35, 0, 0); add('LowerLeg' + bk, 0.5, 0, 0); }   // exaggerate the sampled stride a little so it reads at a glance
+      const P = (typeof window !== 'undefined' && window.__sp) || SPRINT;
+      lean = P.lean; yaw = P.yaw; bob = 0.3; sc = 0.82;
+      if (this.sprintT !== undefined) { const f = this.fwdIsL ? 'L' : 'R', bk = this.fwdIsL ? 'R' : 'L'; for (const [nm, x, y, z] of P.bones) add(nm.replace('F', f).replace('B', bk), x, y, z); }
     } else if (this.pose === 'march') {                 // striding, leaning into it, turned a little: a triumphant march
       lean = 0.2; yaw = -0.45; bob = Math.abs(Math.sin(t * 7)) * 0.06; sc = 0.92;
       add('Head', 0.0, 0.2, -0.05);
@@ -418,7 +453,8 @@ export class Standoff {
       add('UpperArmR', -2.6 * k, 0, 0.35 * k); add('LowerArmR', -0.7 * k, 0, 0);
     }
     h.scale.setScalar(sc);
-    h.position.y = bob; h.position.x = -0.4 * this.sideK; h.position.z = -0.5 * this.sideK;
+    h.position.y = bob; h.position.x = -0.4 * this.sideK - (this.pose === 'sprint' ? 0.45 : 0); h.position.z = -0.5 * this.sideK;
+    h.rotation.order = this.pose === 'sprint' ? 'YXZ' : 'XYZ';   // sprint: yaw first, then lean about his own facing axis (so the lean is along his direction of travel)
     h.rotation.x = lean; h.rotation.y = yaw;
 
     // screen shake on the count
