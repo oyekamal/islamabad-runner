@@ -189,6 +189,7 @@ export class Game {
     // hidden while their trackside twin is in view (see _updateSkyline), Centaurus only near Blue Area.
     this.skyFaisal = add('faisal_mosque', -14, -300, 0.3, 1.8, 0.18);
     this.skyCentaurus = add('centaurus', 30, -330, -0.2, 1.5, 0.2);
+    this.skyParliament = add('landmark_parliament', 0, -320, 0, 1.7, 0.2);   // D-Chowk faces Parliament
     for (let i = 0; i < 10; i++) {
       const s = i % 2 ? 1 : -1;
       add('building_' + [0, 2, 3, 5][i % 4], s * (45 + Math.random() * 40), -160 - i * 18, s * Math.PI / 2 + (Math.random() - 0.5), 1.0 + Math.random() * 0.5);   // low blocks only: towers are near-field now
@@ -981,10 +982,12 @@ export class Game {
       let twinF = false, twinC = false;
       for (const dd of this.track.decor) {
         const n = dd.mesh.userData.poolName;
-        if ((n === 'landmark_faisal' || n === 'centaurus') && dd.mesh.visible && this._frustum.intersectsObject(dd.mesh)) { if (n === 'centaurus') twinC = true; else twinF = true; }
+        // only counts when it is close enough to actually read (fog hides it beyond ~200 m)
+        if ((n === 'landmark_faisal' || n === 'centaurus') && dd.mesh.visible && p.z - dd.z < 200 && this._frustum.intersectsObject(dd.mesh)) { if (n === 'centaurus') twinC = true; else twinF = true; }
       }
       this.skyFaisal.visible = d < 2600 && !twinF;
-      this.skyCentaurus.visible = (d < 700 || d > 2600) && !twinC;
+      this.skyCentaurus.visible = d < 700 && !twinC;
+      this.skyParliament.visible = d > 2600;
     }
     this.clouds.position.z = p.z;
     this.sun.position.set(p.x - 6, 14, p.z + 8);

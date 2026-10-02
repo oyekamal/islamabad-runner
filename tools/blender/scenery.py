@@ -90,31 +90,28 @@ def _faisal(o, S, white, shade, glass, gold, base_m):
     ridge = 3.5 * S
     o.append(box("court", (2 * D + 6 * S, 2 * D + 3 * S, 0.5 * S), (0, cy, 0.25 * S), base_m))
     o.append(box("plinth", (2 * R + 3 * S, 2 * R + 3 * S, 1.0 * S), (0, cy, 1.0 * S), shade))
+    o.append(box("court_wall", (2 * D + 6 * S, 0.8 * S, 3.0 * S), (0, cy - D - 1.5 * S, 1.5 * S), white))
+    o.append(atlas_quad("court_arcade", 2 * D + 5 * S, 2.6 * S, (0, cy - D - 1.92 * S, 1.5 * S), "fac_govt", '-Y', (4, 1)))
     zb = 1.5 * S
     o.append(box("glass", (2 * R - 1.5 * S, 2 * R - 1.5 * S, 2.4 * S), (0, cy, zb + 1.2 * S), glass))
     zt = zb + 2.4 * S
     c = [(-R, cy - R, zt), (R, cy - R, zt), (R, cy + R, zt), (-R, cy + R, zt)]
     af = (0, cy - ridge, zt + H); ab = (0, cy + ridge, zt + H)
-    mf = (0, cy - R * 0.72, zt + 1.2 * S)   # middle of the front base edge, pulled in + up: the fold
-    mb = (0, cy + R * 0.72, zt + 1.2 * S)
-    lite = mat("fm_face_lite", "#fbfaf6")
-    faces = [  # (verts, material) -- flat facets, two per end face so the central fold reads
-        ([c[0], mf, af], white), ([mf, c[1], af], lite),
-        ([c[2], mb, ab], white), ([mb, c[3], ab], lite),
-        ([c[1], c[2], ab, af], shade), ([c[3], c[0], af, ab], shade),
-    ]
-    for k, (vs, m) in enumerate(faces):
+    # every face of the tent is folded inwards along its middle: the base edge's midpoint is pulled in
+    # and up, so each side reads as TWO flat triangular facets (light / shaded) meeting in a V crease
+    mf = (0, cy - R * 0.5, zt + 2.6 * S); mb = (0, cy + R * 0.5, zt + 2.6 * S)
+    mr = (R * 0.5, cy, zt + 2.6 * S); ml = (-R * 0.5, cy, zt + 2.6 * S)
+    lite = mat("fm_face_lite", "#fbfaf6"); dim = mat("fm_face_dim", "#d6dbe3")
+    facets = [([c[0], mf, af], lite), ([mf, c[1], af], dim),
+              ([c[2], mb, ab], lite), ([mb, c[3], ab], dim),
+              ([c[1], mr, af], lite), ([mr, c[2], ab], dim), ([mr, ab, af], white),
+              ([c[3], ml, ab], lite), ([ml, c[0], af], dim), ([ml, af, ab], white)]
+    for k, (vs, m) in enumerate(facets):
         o.append(mesh_from(f"hall_{k}", vs, [tuple(range(len(vs)))], m, both=True))
     o.append(beam("ridge", af, ab, 0.35 * S, shade))
-    rib = mat("fm_rib", "#aab2bc")
-    for (p0, p1, apex) in ((c[0], mf, af), (mf, c[1], af), (c[2], mb, ab), (mb, c[3], ab), (c[1], c[2], None), (c[3], c[0], None)):
-        for k in range(1, 4):           # grey ribs running up each facet to the apex / ridge
-            t = k / 4
-            base = tuple(p0[i] + (p1[i] - p0[i]) * t for i in range(3))
-            top = apex if apex else tuple(af[i] + (ab[i] - af[i]) * t for i in range(3))
-            o.append(beam("rib", base, top, 0.22 * S, rib))
-        if apex:
-            o.append(beam("fold", mf if p1 == mf or p0 == mf else mb, apex, 0.3 * S, rib))
+    edge = mat("fm_edge", "#9aa3ad")
+    for p0, apex in ((c[0], af), (c[1], af), (c[2], ab), (c[3], ab), (mf, af), (mb, ab), (mr, af), (ml, af)):
+        o.append(beam("crease", p0, apex, 0.24 * S, edge))   # grey edge/crease lines make the folds read
     o.append(box("front_slot", (0.5 * S, 0.2 * S, H * 0.6), (0, cy - R + 0.4 * S, zt + H * 0.3), glass))
     o.append(cyl("finial", 0.15 * S, 2.6 * S, (0, cy, zt + H + 1.2 * S), gold, verts=6))
     o.append(torus("crescent", 0.6 * S, 0.12 * S, (0, cy, zt + H + 2.9 * S), gold, rot=(90, 0, 0), seg=12, ring=4))
@@ -128,7 +125,7 @@ def _faisal(o, S, white, shade, glass, gold, base_m):
                 o.append(beam("flute", (x + math.cos(a) * 1.0 * S, y + math.sin(a) * 1.0 * S, 0.2 * S),
                               (x + math.cos(a) * 0.6 * S, y + math.sin(a) * 0.6 * S, MH * 0.97), 0.16 * S, shade))
             o.append(cyl("gallery", 0.95 * S, 0.7 * S, (x, y, MH * 0.7), shade, verts=8))
-            o.append(cone("tip", 0.64 * S, 0.0, 8.0 * S, (x, y, MH + 4.0 * S), white, verts=8, smooth=False))
+            o.append(cone("tip", 0.62 * S, 0.0, 12.0 * S, (x, y, MH + 6.0 * S), white, verts=8, smooth=False))   # long sharp pencil point
 
 
 def faisal_mosque():
@@ -208,7 +205,7 @@ def pakistan_monument():
 
 def landmark_monument():
     o = []
-    _monument(o, 1.0, mat("lm_granite", "#a3613f"), mat("lm_inner", "#f8c890"), mat("lm_grey", "#8a8f94"), mat("lm_steel", "#e3e6ea"))
+    _monument(o, 1.4, mat("lm_granite", "#a3613f"), mat("lm_inner", "#f8c890"), mat("lm_grey", "#8a8f94"), mat("lm_steel", "#e3e6ea"))
     register(o, "landmark_monument", ao=False)
 
 
@@ -219,6 +216,21 @@ def centaurus():
     roof = mat("ct_roof", "#c8d2db"); dark = mat("ct_dark", "#36485a")
     o = [box("mall", (54, 26, 8), (0, 13, 4), mall),
          box("mall_glass", (52, 0.2, 4.5), (0, -0.05, 3.2), dark)]
+    o.append(atlas_quad("mall_shops", 50, 3.2, (0, -0.17, 2.0), "fac_shopfront", '-Y', (4, 1)))
+    o.append(atlas_quad("mall_sign", 12, 1.6, (0, -0.18, 6.6), "shop_3", '-Y'))
+    o.append(atlas_quad("mall_upper", 50, 2.4, (0, -0.17, 5.0), "fac_glass_blue", '-Y', (4, 1)))
+    for sx, face in ((-1, '-X'), (1, '+X')):   # the end walls are what you see first, side-on
+        o.append(atlas_quad("mall_end", 26, 3.0, (sx * 27.02, 13, 2.0), "fac_shopfront", face, (2, 1)))
+        o.append(atlas_quad("mall_end_up", 26, 2.6, (sx * 27.02, 13, 5.3), "fac_glass_blue", face, (2, 1)))
+    # the curved podium that ties the three towers together: a crescent of glass + stone
+    arc = []
+    for k in range(13):
+        a_ = math.radians(200 + k * (140 / 12))
+        arc.append((math.cos(a_) * 19.0, 13 + 6.0 + math.sin(a_) * 9.0))
+    for k in range(12):
+        (x0, y0), (x1, y1) = arc[k], arc[k + 1]
+        o.append(beam("podium_glass", (x0, y0, 8.0), (x1, y1, 8.0), 4.0, glass, thick2=1.2))
+        o.append(beam("podium_band", (x0, y0, 10.4), (x1, y1, 10.4), 1.0, band, thick2=1.5))
     N = 30
     verts, faces = [], []
     for i in range(N + 1):
@@ -292,15 +304,17 @@ def landmark_supreme_court():
     o.append(atlas_quad("fins_l", 14, 9, (-12, -0.02, 5.0), "fac_court", '-Y', (1, 3)))
     o.append(atlas_quad("fins_r", 14, 9, (12, -0.02, 5.0), "fac_court", '-Y', (1, 3)))
     o.append(box("entrance", (8, 0.2, 8), (0, -0.05, 4.0), mat("sc_dark", "#3f4b58")))
-    cv = [(-24, -8, 23.0), (24, -8, 23.0), (24, 18, 11.5), (-24, 18, 11.5),
-          (-24, -8, 21.8), (24, -8, 21.8), (24, 18, 10.6), (-24, 18, 10.6)]
+    # sloped canopy: rests on the block at the back (z 11) and rises to 16 m over the entrance colonnade
+    cv = [(-21, -6, 16.5), (21, -6, 16.5), (21, 16, 11.6), (-21, 16, 11.6),
+          (-21, -6, 15.3), (21, -6, 15.3), (21, 16, 10.9), (-21, 16, 10.9)]
     cf = [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)]
     o.append(mesh_from("canopy", cv, cf, white, both=True))
-    o.append(box("canopy_edge", (48.4, 0.6, 1.6), (0, -8.2, 22.4), mat("sc_edge", "#bdb6a6")))
-    for x in (-18, -9, 0, 9, 18):
-        o.append(box("canopy_col", (0.8, 0.8, 21.6), (x, -7.0, 10.8), white))
-    o.append(cyl("flagpole", 0.12, 6, (20, 2, 26), trim, verts=6))
-    o.append(box("flag", (2.4, 0.05, 1.6), (21.25, 2, 28.3), mat("sc_flag", "#0f7a3d")))
+    o.append(box("canopy_edge", (42.4, 0.6, 1.4), (0, -6.2, 15.9), mat("sc_edge", "#bdb6a6")))
+    o.append(box("canopy_soffit", (40, 5.6, 0.1), (0, -3.2, 14.6), mat("sc_dark", "#3f4b58")))
+    for x in (-18, -12, -6, 0, 6, 12, 18):
+        o.append(box("canopy_col", (0.9, 0.9, 15.2), (x, -5.0, 7.6), white))
+    o.append(cyl("flagpole", 0.12, 6, (18, 2, 17.7), trim, verts=6))      # stands on the canopy
+    o.append(box("flag", (2.4, 0.05, 1.6), (19.25, 2, 20.0), mat("sc_flag", "#0f7a3d")))
     register(o, "landmark_supreme_court", ao=False)
 
 

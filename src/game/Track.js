@@ -27,7 +27,7 @@ export class Track {
   static LANDMARKS = {
     240: ['landmark_faisal', 4.5, 24],   // origin on the kerb: the tent hall itself sits in the (narrow, telephoto) sightline   // |x| small: the portrait view is only ~36 deg wide
     420: ['centaurus', 3, 30],
-    1740: ['landmark_monument', 5.0, 34],
+    1740: ['landmark_monument', 3.5, 34],
     2040: ['landmark_supreme_court', 7, 30],
     2280: ['landmark_parliament', 22, 40, 'diag'],   // turned to face the oncoming rider: colonnade, not a side wall
   };
@@ -535,7 +535,8 @@ export class Track {
     // stack, police picket, rickshaw queue): 1-2 big shapes always in the 10-30 m band. Scenery only.
     const big = { bluearea: ['fr_bluearea_bus', 'fr_bluearea_lorry', 'fr_bluearea_rk'], market: ['fr_market_lorry', 'fr_market_rk'],
       choke: ['fr_choke_cont', 'fr_choke_picket', 'fr_choke_lorry'], govt: ['fr_govt_picket', 'fr_govt_bus'] }[kind];
-    const name = chance(0.35) ? pick(big) : pick(sets[kind]);
+    // Faisal Ave gets them more often (and mostly truck-art lorries): R5's kerbside lorry won d100/d500
+    const name = chance(kind === 'bluearea' ? 0.5 : 0.35) ? (kind === 'bluearea' && chance(0.6) ? 'fr_bluearea_lorry' : pick(big)) : pick(sets[kind]);
     this._decor(name, s * 6.6, 0, tz - 6, s > 0 ? -Math.PI / 2 : Math.PI / 2);   // 0.6 m closer to the kerb than before
   }
 
@@ -600,11 +601,11 @@ export class Track {
       case 'dchowk':   // the final sprint down Jinnah Avenue: plazas, flags, the metro station
         for (const s of both) {
           if (i === 2 && s > 0) { this._decor('metro_station', 7.4, 0, tz, 0); continue; }
-          this._front(s, tz, chance(0.8) ? 'bluearea' : 'market');
+          this._front(s, tz, chance(0.9) ? 'govt' : 'market');   // D-Chowk opens out in front of Parliament: low white blocks so the backdrop shows
         }
         if (i === 0 || i === 3) this._decor('flag_pole', (i === 0 ? 1 : -1) * 6.4, 0, tz - 3);   // fewer poles: keeps D-Chowk inside the draw-call budget with the taller view
         if (i === 1) this._decor('lamp_bunting', 0, 0, tz - 6);
-        if (i === 4) this._decor('overpass_sign', 0, 0, tz);   // the Jinnah Ave / D-Chowk gantry is D-Chowk's skyline
+        if (i === 4 && chance(0.4)) this._decor('overpass_sign', 0, 0, tz);   // the Jinnah Ave / D-Chowk gantry, now and then, framing Parliament
         break;
     }
   }
