@@ -5,6 +5,7 @@
  * Game._render() draws this instead of the world while `game.standoff` is set.
  */
 import * as THREE from 'three';
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const TAU = Math.PI * 2;
 
@@ -277,9 +278,15 @@ export class Standoff {
     if (on && !this.outlines) {
       this.outlines = [];
       const mat = new THREE.MeshBasicMaterial({ color: 0x2a1500, side: THREE.BackSide });
-      mat.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normalize(normal) * 0.035;'); };
+      mat.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normalize(normal) * 0.03;'); };
       const list = []; this.ranger.root.traverse((o) => { if (o.isSkinnedMesh) list.push(o); });
-      for (const o of list) { const m = new THREE.SkinnedMesh(o.geometry, mat); m.bind(o.skeleton, o.bindMatrix); m.frustumCulled = false; o.parent.add(m); this.outlines.push(m); }
+      for (const o of list) {
+        // flat-shaded low-poly meshes have split normals, so an inflated hull tears at every hard edge: weld positions and smooth the normals on a COPY (skin attributes kept)
+        const g0 = o.geometry, g1 = new THREE.BufferGeometry();
+        g1.setAttribute('position', g0.attributes.position); g1.setAttribute('skinIndex', g0.attributes.skinIndex); g1.setAttribute('skinWeight', g0.attributes.skinWeight);
+        if (g0.index) g1.setIndex(g0.index);
+        const gm = mergeVertices(g1, 1e-4); gm.computeVertexNormals();
+        const m = new THREE.SkinnedMesh(gm, mat); m.bind(o.skeleton, o.bindMatrix); m.frustumCulled = false; o.parent.add(m); this.outlines.push(m); }
       const S = 128, cv = document.createElement('canvas'); cv.width = cv.height = S; const cx = cv.getContext('2d'); const gr = cx.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(60,25,0,.6)'); gr.addColorStop(1, 'rgba(60,25,0,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, S, S);
       this.shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.7), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false }));
       this.shadow.rotation.x = -Math.PI / 2; this.shadow.position.set(0.2, 0.02, 0); this.holder.add(this.shadow);
@@ -360,7 +367,14 @@ export class Standoff {
     }
     for (const [bn, r0] of this.baseRot) bn.rotation.copy(r0);   // reset to bind pose, then let the clips animate what they own
     if (this.plainBg) this.rays.material.opacity = 0.1;
-    if (this.pose !== 'sprint') this.ranger.mixer.update(dt);
+    if (this.pose === 'sprint') {
+      if (this.sprintT === undefined) {                // find the frame with the most leg separation, once
+        const run = this.ranger.actions.Run; for (const o of Object.values(this.ranger.actions)) { o.stop(); } run.reset(); run.setEffectiveWeight(1); run.fadeIn(0); run.play(); const dur = run.getClip().duration; let best = 0, bt = 0; const L = this.bones.UpperLegL, R = this.bones.UpperLegR;
+        for (let i = 0; i < 40; i++) { for (const [bn, r0] of this.baseRot) bn.rotation.copy(r0); this.ranger.mixer.setTime(dur * i / 40); this.ranger.root.updateMatrixWorld(true); const pl = new THREE.Vector3(), pr = new THREE.Vector3(); this.bones.LowerLegL.getWorldPosition(pl); this.bones.LowerLegR.getWorldPosition(pr); const sep = Math.abs(pl.z - pr.z) + 0.3 * Math.abs(pl.y - pr.y); if (sep > best) { best = sep; bt = dur * i / 40; } }
+        this.sprintT = bt; this.ranger.mixer.setTime(bt); this.ranger.root.updateMatrixWorld(true); const q1 = new THREE.Vector3(), q2 = new THREE.Vector3(); this.bones.LowerLegL.getWorldPosition(q1); this.bones.LowerLegR.getWorldPosition(q2); this.fwdIsL = q1.z < q2.z;
+      }
+      this.ranger.mixer.setTime(this.sprintT);
+    } else this.ranger.mixer.update(dt);
     this.sideK += (this.sideT - this.sideK) * Math.min(1, dt * 6);
     if (this.bikerHolder.visible) {                       // the biker: a proud little hop
       this.biker.mixer.update(dt);
@@ -392,13 +406,9 @@ export class Standoff {
       add('UpperArmL', 0, 0, 0.5 * k);
       const T = [0, 0, -1.57, -0.5, 0, 0];      // arm thrown out toward the edge of the screen, finger-thumb pointing the way
       add('UpperArmR', T[0] * k, T[1] * k, T[2] * k); add('LowerArmR', T[3] * k, T[4] * k, T[5] * k);
-    } else if (this.pose === 'sprint') {                // frozen mid-stride key pose: knee high, arms pumping, leaning into it
+    } else if (this.pose === 'sprint') {                // the Run clip frozen at its strongest stride (most leg separation), leaning forward ~15 degrees
       lean = 0.26; yaw = -0.8; bob = 0.3; sc = 0.95;
-      add('UpperLegL', -1.3, 0, 0.5); add('LowerLegL', 1.6, 0, 0);
-      add('UpperLegR', 0.65, 0, 0); add('LowerLegR', 0.4, 0, 0);
-      add('UpperArmR', -1.1, 0, -0.2); add('LowerArmR', -1.4, 0, 0);
-      add('UpperArmL', 0.9, 0, 0.2); add('LowerArmL', -0.5, 0, 0);
-      add('Head', -0.1, 0.15, 0);
+      if (this.sprintT !== undefined) { const f = this.fwdIsL ? 'L' : 'R', bk = this.fwdIsL ? 'R' : 'L'; add('UpperLeg' + f, -0.55, 0, 0); add('LowerLeg' + f, 0.5, 0, 0); add('UpperLeg' + bk, 0.35, 0, 0); add('LowerLeg' + bk, 0.5, 0, 0); }   // exaggerate the sampled stride a little so it reads at a glance
     } else if (this.pose === 'march') {                 // striding, leaning into it, turned a little: a triumphant march
       lean = 0.2; yaw = -0.45; bob = Math.abs(Math.sin(t * 7)) * 0.06; sc = 0.92;
       add('Head', 0.0, 0.2, -0.05);

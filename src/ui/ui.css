@@ -826,3 +826,8 @@ details.go-more.all .btn.compact { width: 100%; box-sizing: border-box; margin-t
 .panel.gameover.busted.full.jail .bz-col:not(.best) b { font-size: clamp(76px, 24vw, 112px); }
 .panel.gameover.busted.full.jail .bz-label { font-size: 18px; }
 .panel.gameover.busted.full.jail .bz-actions { bottom: calc(1.5% + var(--safe-bottom)); }
+
+/* ------- round 23: declutter, BEST small and grey */
+.panel.gameover.busted.full.jail .bz-col.best, .panel.gameover.busted.full.jail .bz-col.best small, .panel.gameover.busted.full.jail .bz-col.best .bz-dist { opacity: .75; }
+.panel.gameover.busted.full.jail .bz-col.best b { font-size: 15px; color: #7a4a10; -webkit-text-stroke: 0; text-shadow: none; }
+.panel.gameover.busted.full.jail .bz-col.best small, .panel.gameover.busted.full.jail .bz-col.best .bz-dist { color: #7a4a10; text-shadow: none; font-size: 12px; }
