@@ -148,12 +148,17 @@ const shot = (page, n) => page.screenshot({ path: `${SHOTS}/${n}.png` });
   await die(page);
   await page.click('[data-act="luck"]');
   const t0 = Date.now();
+  await page.evaluate(() => { window.__game.standoffHold = 3500; });   // hold the BARABAR frame long enough to capture it under load
   await page.click('.rps [data-pick="scissors"]');
   await page.waitForSelector('.rps[data-result="draw"]', { timeout: 15000 });
   const revealMs = Date.now() - t0;
   check('standoff is snappy (pick to reveal < 6 s of wall time, no QA holds)', revealMs < 6000, `${revealMs} ms`);
+  await page.waitForTimeout(500);
   await shot(page, '7-draw');
-  await page.waitForFunction(() => { const r = document.querySelector('.rps'); return r && !r.dataset.result && document.querySelector('.rps [data-pick="rock"]'); }, null, { timeout: 8000 }).catch(() => {});
+  const drawState = await page.evaluate(() => { const g = window.__game, r = g.renderer, st = g.standoff; st.render(r); const gl = r.getContext(); const W = gl.drawingBufferWidth, H = gl.drawingBufferHeight; const buf = new Uint8Array(4); gl.readPixels(Math.floor(W * 0.03), Math.floor(H * 0.5), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, buf); return { verdict: document.querySelector('.rps-verdict')?.textContent, phase: document.querySelector('.rps')?.dataset.phase, mood: st.mood, px: Array.from(buf) }; });
+  check('DRAW frame: shows BARABAR in the reveal phase', /BARABAR/.test(drawState.verdict || '') && drawState.phase === 'reveal', JSON.stringify(drawState));
+  check('DRAW frame: backdrop is genuinely blue-grey (edge pixel is blue-dominant, not warm)', drawState.mood === 'draw' && drawState.px[2] > drawState.px[0] + 8 && drawState.px[2] > 80, JSON.stringify(drawState.px));
+  await page.waitForFunction(() => { const r = document.querySelector('.rps'); return r && !r.dataset.result && document.querySelector('.rps [data-pick="rock"]'); }, null, { timeout: 15000 }).catch(() => {});
   const replay = await page.locator('.rps [data-pick="rock"]').count();
   check('DRAW replays instantly (picker returns, still dead)', replay === 1 && await page.evaluate(() => window.__game.state) === 'dead');
   await page.evaluate(() => { window.__game.rpsForce = 'win'; });

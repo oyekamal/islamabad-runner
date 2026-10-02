@@ -847,7 +847,7 @@ export class UI {
       const total = g.reviveCost().coinsNeeded;               // what a coin revive would have cost: the real value of the free ride
       const N = 48, per = total / N;
       let landed = 0;
-      const lanes = [{ p0: { x: 20, y: H * 0.8 }, c: { x: 6, y: H * 0.06 } }, { p0: { x: W - 20, y: H * 0.3 }, c: { x: W - 6, y: H * 0.05 } }];
+      const lanes = [{ p0: { x: 16, y: H * 0.1 }, c: { x: 4, y: H * 0.52 } }, { p0: { x: W - 16, y: H * 0.1 }, c: { x: W - 4, y: H * 0.52 } }];
       const ps = Array.from({ length: N }, (_, i) => { const ln = lanes[i % 2]; return { ...ln, t0: Math.random() * 1.3, dur: 0.9 + Math.random() * 0.35, r: 14 + Math.random() * 5, rot: Math.random() * 6, vr: 8 + Math.random() * 8, done: false }; });
       const quad = (p0, c, t2, u) => ({ x: (1 - u) * (1 - u) * p0.x + 2 * (1 - u) * u * c.x + u * u * t2.x, y: (1 - u) * (1 - u) * p0.y + 2 * (1 - u) * u * c.y + u * u * t2.y });
       const drawCoin = (q, pos) => {
@@ -900,7 +900,7 @@ export class UI {
         msg.innerHTML = `<span class="rps-verdict">${say[0]}</span><small>${say[1]}</small>`;
         if (round.result === 'win') { g.standoff.setPose('sheepish'); g.standoff.setExpression('sheepish'); g.standoff.setMood('win'); { const tot = g.reviveCost().coinsNeeded; el.querySelector('.rps-prize .n').textContent = String(Math.round(tot * 0.16)); } g.audio.say('rpsWin'); later(celebrate, 250); }
         else if (round.result === 'lose') { g.standoff.setPose('smug'); g.standoff.setExpression('smug'); g.standoff.setMood('lose'); g.audio.say('rpsLose'); el.classList.add('jail'); }
-        if (round.result === 'draw') { g.standoff.setMood('draw'); later(reset, 900); }
+        if (round.result === 'draw') { g.standoff.setMood('draw'); later(reset, 900 + (g.standoffHold || 0)); }
         else if (round.result === 'win') later(() => { if (g.luckWin()) finish(); }, 1700 + (g.standoffHold || 0));
         else later(() => { g.luckLose(); el.remove(); this.showGameOver(this._goArgs); }, 2300 + (g.standoffHold || 0));   // standoffHold: QA-only screenshot delay
       }, 3 * BEAT + 60 + (g.standoffRevealHold || 0));   // standoffRevealHold / standoffHold: QA-only delays so screenshots can catch a state
