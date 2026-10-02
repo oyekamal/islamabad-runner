@@ -19,7 +19,7 @@ const FLY_ALTITUDE = 4.2;
 // ~2x the on-screen area of a wide close cam, the horizon sits ~1/3 down the screen, and the rangers --
 // who follow 3-11 m behind the rider -- are still in frame when they close in (tools/qa/chase-shot.mjs).
 // Clean-running rangers at farDist (11 m) sit just under/behind the lens and stay out of shot as before.
-const CAM = { h: 5.0, back: 11.5, lookY: 2.3, fov: 38 };
+const CAM = { h: 4.4, back: 11.5, lookY: 2.5, fov: 38 };   // horizon ~36% down the frame
 const DIZZY_TIME = 5;         // seconds of teargas wooziness (does not stack past this)
 const STEP = 1 / 60;          // fixed simulation substep
 const MAX_STEPS = 4;          // per rendered frame; anything beyond is dropped
@@ -972,9 +972,19 @@ export class Game {
     this.ground.position.z = p.z - 200;
     this.skyline.position.z = p.z;
     if (this.skyFaisal) {
+      // an on-axis skyline landmark in every zone: Faisal Mosque behind Faisal Ave, the Chokepoint and
+      // the Red Zone; Centaurus over Blue Area / D-Chowk. A copy hides only while its trackside twin is
+      // actually on screen.
       const d = ((this.distance || 0) % ZONE_LENGTH + ZONE_LENGTH) % ZONE_LENGTH;
-      this.skyFaisal.visible = d < 120;   // its own zone only (Faisal Avenue), and not while the trackside one (~264 m) is in view
-      this.skyCentaurus.visible = (d < 700 || d > 2600) && !(d > 300 && d < 470);   // Blue Area / Jinnah Ave only; trackside one at ~450 m
+      if (!this._frustum) { this._frustum = new THREE.Frustum(); this._pv = new THREE.Matrix4(); }
+      cam.updateMatrixWorld(); this._pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); this._frustum.setFromProjectionMatrix(this._pv);
+      let twinF = false, twinC = false;
+      for (const dd of this.track.decor) {
+        const n = dd.mesh.userData.poolName;
+        if ((n === 'landmark_faisal' || n === 'centaurus') && dd.mesh.visible && this._frustum.intersectsObject(dd.mesh)) { if (n === 'centaurus') twinC = true; else twinF = true; }
+      }
+      this.skyFaisal.visible = d < 2600 && !twinF;
+      this.skyCentaurus.visible = (d < 700 || d > 2600) && !twinC;
     }
     this.clouds.position.z = p.z;
     this.sun.position.set(p.x - 6, 14, p.z + 8);

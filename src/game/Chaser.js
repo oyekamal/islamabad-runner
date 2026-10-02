@@ -16,8 +16,12 @@ export class Chaser {
     this.group = new THREE.Group();
     this.group.add(this.a.root);
     this.group.add(this.b.root);
-    this.b.root.position.set(1.25, 0, 0.9);
-    this.b.root.scale.setScalar(0.96);
+    // visual only (catch logic uses this.dist): flank the bike instead of standing on its rear wheel,
+    // slightly smaller so a face reads under the telephoto chase camera
+    this.a.root.position.set(-0.85, 0, 0.35);
+    this.a.root.scale.setScalar(0.92);
+    this.b.root.position.set(0.95, 0, 0.9);
+    this.b.root.scale.setScalar(0.9);
     scene.add(this.group);
     this.dist = CHASER.startDist;
     this.targetDist = CHASER.farDist;

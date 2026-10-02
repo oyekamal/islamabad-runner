@@ -364,7 +364,7 @@ def cng_side(W=128, H=64):
 
 # ----------------------------------------------------------------------------- walls
 def mural(kind, W=256, H=128):
-    rng = random.Random(hash(kind) % 1000)
+    rng = random.Random(sum(map(ord, kind)))   # stable seed (str hash() is randomised per run)
     if kind == "chalking":       # whitewashed boundary wall with red/green/black Urdu wall-chalking
         im = vgrad(W, H, (244, 240, 230), (226, 220, 206)); d = ImageDraw.Draw(im)
         ur_text(d, (W * 0.5, 40), "اسلام آباد زندہ باد", 34, (16, 120, 60), stroke=1, stroke_fill=(255, 255, 255))

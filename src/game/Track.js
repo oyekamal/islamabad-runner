@@ -26,10 +26,10 @@ export class Track {
   /** inZone block -> [prop, |x|, z offset into the block]; one of each per 3000 m lap. */
   static LANDMARKS = {
     240: ['landmark_faisal', 4.5, 24],   // origin on the kerb: the tent hall itself sits in the (narrow, telephoto) sightline   // |x| small: the portrait view is only ~36 deg wide
-    420: ['centaurus', 12, 30],
+    420: ['centaurus', 3, 30],
     1740: ['landmark_monument', 5.0, 34],
-    2040: ['landmark_supreme_court', 17, 30],
-    2280: ['landmark_parliament', 30, 40, 'diag'],   // turned to face the oncoming rider: colonnade, not a side wall
+    2040: ['landmark_supreme_court', 7, 30],
+    2280: ['landmark_parliament', 22, 40, 'diag'],   // turned to face the oncoming rider: colonnade, not a side wall
   };
 
   constructor(assets, scene, game) {
@@ -531,7 +531,12 @@ export class Track {
       choke: ['fr_choke_0', 'fr_choke_1', 'fr_choke_2', 'fr_market_1', 'fr_market_2'],
       govt: ['fr_govt_0', 'fr_govt_1', 'fr_govt_2', 'fr_govt_3'],
     };
-    this._decor(pick(sets[kind]), s * 7.2, 0, tz - 6, s > 0 ? -Math.PI / 2 : Math.PI / 2);
+    // ~35% of slices carry a BIG parked set piece on the verge (Metro bus, truck-art lorry, container
+    // stack, police picket, rickshaw queue): 1-2 big shapes always in the 10-30 m band. Scenery only.
+    const big = { bluearea: ['fr_bluearea_bus', 'fr_bluearea_lorry', 'fr_bluearea_rk'], market: ['fr_market_lorry', 'fr_market_rk'],
+      choke: ['fr_choke_cont', 'fr_choke_picket', 'fr_choke_lorry'], govt: ['fr_govt_picket', 'fr_govt_bus'] }[kind];
+    const name = chance(0.35) ? pick(big) : pick(sets[kind]);
+    this._decor(name, s * 6.6, 0, tz - 6, s > 0 ? -Math.PI / 2 : Math.PI / 2);   // 0.6 m closer to the kerb than before
   }
 
   /** An open lot instead of a frontage: lawn trees, and sometimes a hoarding (keeps the corridor from
@@ -582,18 +587,15 @@ export class Track {
           this._front(s, tz, chance(0.75) ? 'bluearea' : 'market');
         }
         if (i === 1) this._decor('lamp_bunting', 0, 0, tz - 4);   // one prop = both lamps + Jashn-e-Azadi bunting
-        if (i === 2) this._parkedLorry(tz);
-        if (i === 3 && chance(0.5)) { const s = pick(both); this._decor(pick(['rickshaw', 'rickshaw_cng']), s * 6.5, 0, tz - 4, s > 0 ? Math.PI : 0); }
+
         break;
       case 'chokepoint':   // Srinagar Highway markets sealed off by container stacks
         for (const s of both) this._front(s, tz, 'choke');
-        if (i === 2) this._parkedLorry(tz);
         if (i === 1 && chance(0.5)) { const s = pick(both); this._decor('tyre_stack', s * 5.4, 0, tz - 5); }
         break;
       case 'redzone':   // Constitution Avenue: white government blocks behind lawns, wide and open
         for (const s of both) { if (open(s)) this._clearLot(s, tz); else this._front(s, tz, 'govt'); }
         // no overhead gantries on Constitution Avenue: they boxed in the Parliament / Supreme Court views
-        if (i === 2) { const s = pick(both); this._decor(pick(['rickshaw', 'rickshaw_cng']), s * 5.3, 0, tz - 4, Math.PI); }   // parked at the kerb, close to the camera
         break;
       case 'dchowk':   // the final sprint down Jinnah Avenue: plazas, flags, the metro station
         for (const s of both) {
@@ -602,8 +604,7 @@ export class Track {
         }
         if (i === 0 || i === 3) this._decor('flag_pole', (i === 0 ? 1 : -1) * 6.4, 0, tz - 3);   // fewer poles: keeps D-Chowk inside the draw-call budget with the taller view
         if (i === 1) this._decor('lamp_bunting', 0, 0, tz - 6);
-        if (i === 3) this._parkedLorry(tz);
-        if (i === 4 && chance(0.3)) this._decor('overpass_sign', 0, 0, tz);
+        if (i === 4) this._decor('overpass_sign', 0, 0, tz);   // the Jinnah Ave / D-Chowk gantry is D-Chowk's skyline
         break;
     }
   }
