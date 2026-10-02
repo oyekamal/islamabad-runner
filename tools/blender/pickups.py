@@ -26,11 +26,29 @@ def register(objs, name, tex="grime", uv_scale=2.0, ao=True):
 def coin():
     gold = mat("gold", "#ffcc1e", rough=0.35, metal=0.6, emissive="#ffb400", emissive_strength=0.35)
     gold_d = mat("gold_dark", "#e0a000", rough=0.35, metal=0.6)
-    o = [cyl("disc", 0.42, 0.12, (0, 0, 0), gold, rot=(90, 0, 0), verts=20),
-         cyl("rim", 0.34, 0.14, (0, 0, 0), gold_d, rot=(90, 0, 0), verts=20),
-         box("bar", (0.12, 0.16, 0.44), (0, 0, 0), gold),
-         box("bar2", (0.12, 0.16, 0.16), (0.14, 0, 0.14), gold),
-         box("bar3", (0.12, 0.16, 0.16), (0.14, 0, -0.14), gold)]
+    # 16-sided disc + an embossed five-point star (the star of the Pakistani flag) on both faces.
+    # ~108 tris (was 188): the coin InstancedMesh draws all 600 slots every frame, so this is ~48k tris.
+    import bmesh as _bm
+    o = [cyl("disc", 0.42, 0.12, (0, 0, 0), gold, rot=(90, 0, 0), verts=16)]
+    bm = _bm.new()
+    pts = []
+    for k in range(10):
+        a = math.radians(90 + k * 36)
+        r = 0.26 if k % 2 == 0 else 0.11
+        pts.append((math.cos(a) * r, math.sin(a) * r))
+    for y0, y1 in ((-0.06, -0.10), (0.06, 0.10)):
+        lo = [bm.verts.new((x, y0, z)) for x, z in pts]
+        hi = [bm.verts.new((x, y1, z)) for x, z in pts]
+        c = bm.verts.new((0, y1, 0))
+        for k in range(10):
+            j = (k + 1) % 10
+            bm.faces.new((lo[k], lo[j], hi[j], hi[k]) if y1 > 0 else (lo[k], hi[k], hi[j], lo[j]))
+            bm.faces.new((hi[k], hi[j], c) if y1 > 0 else (hi[j], hi[k], c))
+    _bm.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new("star"); bm.to_mesh(me); bm.free()
+    st = bpy.data.objects.new("star", me); bpy.context.collection.objects.link(st)
+    st.data.materials.append(gold_d)
+    o.append(st)
     register(o, "coin", tex=None, ao=False)
 
 

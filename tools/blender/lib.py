@@ -202,7 +202,8 @@ def export(filename, objects=None, animations=False, bake=False, ao_characters=T
             tex = o.get("tex")
             img = texture_image(tex, os.path.join(tex_dir, tex + ".png")) if tex else None
             finish_prop(o, img, uv_scale=float(o.get("uv_scale", 2.0)), ao=bool(o.get("ao", True)),
-                        ao_samples=int(o.get("ao_samples", 20)), alpha=o.get("alpha"), ground=bool(o.get("ao_ground", True)))
+                        ao_samples=int(o.get("ao_samples", 20)), alpha=o.get("alpha"), ground=bool(o.get("ao_ground", True)),
+                        keep_uv=bool(o.get("keep_uv", tex == "atlas")), vgrad=o.get("vgrad"))
         elif ao_characters:
             # keep the palette materials, add AO in a white colour attribute
             attr = o.data.color_attributes.get("Col") or o.data.color_attributes.new("Col", 'BYTE_COLOR', 'CORNER')
@@ -524,12 +525,23 @@ def vertex_color_material(tex_img=None, key="__vc__", alpha=None):
     return m
 
 
-def finish_prop(obj, tex_img=None, uv_scale=1.0, ao=True, ao_samples=24, alpha=None, ground=True):
-    """Bake colours -> vertex colours, add AO, box UVs and a shared textured material."""
+def finish_prop(obj, tex_img=None, uv_scale=1.0, ao=True, ao_samples=24, alpha=None, ground=True, keep_uv=False, vgrad=None):
+    """Bake colours -> vertex colours, add AO, box UVs and a shared textured material.
+    keep_uv: the mesh already carries atlas UVs (lib.atlas_quad) -> don't box-project.
+    vgrad: (bottom_factor, height) darkens vertex colours towards the ground (painted look)."""
     bake_vertex_colors(obj)
+    if vgrad:
+        k0, hgt = float(vgrad[0]), float(vgrad[1])
+        attr = obj.data.color_attributes.get("Col")
+        for poly in obj.data.polygons:
+            for li in poly.loop_indices:
+                z = obj.data.vertices[obj.data.loops[li].vertex_index].co.z
+                f = k0 + (1 - k0) * max(0.0, min(1.0, z / hgt))
+                c = attr.data[li].color
+                attr.data[li].color = (c[0] * f, c[1] * f, c[2] * f, 1.0)
     if ao:
         bake_ao(obj, samples=ao_samples, ground=ground)
-    if tex_img is not None:
+    if tex_img is not None and not keep_uv:
         box_uv(obj, uv_scale)
     obj.data.materials.clear()
     obj.data.materials.append(vertex_color_material(tex_img, alpha=alpha))
@@ -602,3 +614,98 @@ def text_mesh(body, size, loc, material, rot=(90, 0, 0), extrude=0.02):
     t = bpy.context.active_object
     t.data.materials.append(material)
     return t
+
+
+# ---------------------------------------------------------------------------
+# Decal atlas (tools/blender/atlas.py -> tex/atlas.png + atlas.json)
+# ---------------------------------------------------------------------------
+import json as _json
+_ATLAS = None
+
+
+def atlas():
+    global _ATLAS
+    if _ATLAS is None:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "tex", "atlas.json")) as f:
+            _ATLAS = _json.load(f)
+    return _ATLAS
+
+
+def atlas_uv(region, sub=None):
+    """Blender UV rect (u0, v0, u1, v1) of an atlas region; sub=(fx0, fy0, fx1, fy1) picks a fraction
+    of it (fy measured from the region's TOP edge like the image)."""
+    A = atlas(); S = A["size"]
+    x, y, w, h = A["regions"][region]
+    fx0, fy0, fx1, fy1 = sub or (0, 0, 1, 1)
+    x0 = x + w * fx0 + 0.5; x1 = x + w * fx1 - 0.5
+    y0 = y + h * fy0 + 0.5; y1 = y + h * fy1 - 0.5
+    return (x0 / S, 1 - y1 / S, x1 / S, 1 - y0 / S)
+
+
+_FACING = {'-Y': ((0, -1, 0), (1, 0, 0)), '+Y': ((0, 1, 0), (-1, 0, 0)),
+           '-X': ((-1, 0, 0), (0, -1, 0)), '+X': ((1, 0, 0), (0, 1, 0)), '+Z': ((0, 0, 1), (1, 0, 0))}
+
+
+def atlas_quad(name, w, h, loc, region, facing='-Y', tiles=(1, 1), sub=None, tint="#ffffff", lean=0.0):
+    return tex_quad(name, w, h, loc, atlas_uv(region, sub), facing, tiles, tint, lean)
+
+
+def tex_quad(name, w, h, loc, uvrect, facing='-Y', tiles=(1, 1), tint="#ffffff", lean=0.0):
+    """Flat decal quad (2 tris per tile) facing `facing` with the atlas `region` mapped upright as seen
+    from the front. tiles=(nx, ny) repeats the region nx times across and ny times up (one quad each,
+    so a facade of 5 floors x 2 groups of 4 bays is 10 quads). lean tilts the top towards the normal (deg)."""
+    n, r = _FACING[facing]
+    n = Vector(n); r = Vector(r)
+    up = Vector((0, 0, 1)) if facing != '+Z' else Vector((0, 1, 0))
+    if lean:
+        up = (up * math.cos(math.radians(lean)) + n * math.sin(math.radians(lean))).normalized()
+    c = Vector(loc)
+    u0, v0, u1, v1 = uvrect
+    nx, ny = tiles
+    bm = bmesh.new()
+    uvl = bm.loops.layers.uv.new("UVMap")
+    for ix in range(nx):
+        for iy in range(ny):
+            a0 = -w / 2 + w * ix / nx; a1 = -w / 2 + w * (ix + 1) / nx
+            b0 = -h / 2 + h * iy / ny; b1 = -h / 2 + h * (iy + 1) / ny
+            vs = [bm.verts.new(c + r * a + up * b) for a, b in ((a0, b0), (a1, b0), (a1, b1), (a0, b1))]
+            f = bm.faces.new(vs)
+            for lp, uv in zip(f.loops, ((u0, v0), (u1, v0), (u1, v1), (u0, v1))):
+                lp[uvl].uv = uv
+    mesh = bpy.data.meshes.new(name)
+    bm.to_mesh(mesh); bm.free()
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(obj)
+    obj["atlas"] = True
+    return _finish(obj, name, mat("atlas_tint_" + tint, tint))
+
+
+def atlas_box(name, size, loc, material, region_side=None, region_front=None, tiles_side=(1, 1), tiles_front=(1, 1)):
+    """Plain box plus decal quads on its +-X sides and -Y front (slightly proud of the faces)."""
+    sx, sy, sz = size
+    x, y, z = loc
+    out = [box(name, size, loc, material)]
+    e = 0.012
+    if region_side:
+        out.append(atlas_quad(name + "_sl", sy, sz, (x - sx / 2 - e, y, z), region_side, '-X', tiles_side))
+        out.append(atlas_quad(name + "_sr", sy, sz, (x + sx / 2 + e, y, z), region_side, '+X', tiles_side))
+    if region_front:
+        out.append(atlas_quad(name + "_f", sx, sz, (x, y - sy / 2 - e, z), region_front, '-Y', tiles_front))
+    return out
+
+
+def plain_uv(objs, region="white", at=None):
+    """Point every UV of the non-decal parts at a flat atlas texel so they render as pure vertex colour.
+    at=(u, v) uses an explicit texel instead (e.g. the white patch of road.png)."""
+    if at:
+        cu, cv = at
+    else:
+        u0, v0, u1, v1 = atlas_uv(region)
+        cu, cv = (u0 + u1) / 2, (v0 + v1) / 2
+    for o in objs:
+        if o.type != 'MESH' or o.get("atlas"):
+            continue
+        uv = o.data.uv_layers.get("UVMap") or (o.data.uv_layers[0] if o.data.uv_layers else o.data.uv_layers.new(name="UVMap"))
+        uv.name = "UVMap"
+        for d in uv.data:
+            d.uv = (cu, cv)

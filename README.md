@@ -67,8 +67,24 @@ npm run android   # builds web, then npx cap sync android
 ### Regenerate assets
 
 ```bash
-npm run assets     # runs the Blender scripts in tools/blender/*.py → public/models/*.glb
+npm run assets     # tools/blender/build.sh: paints the decal atlas, then runs the Blender scripts → public/models/*.glb
 ```
+
+**Art pipeline.** `tools/blender/atlas.py` (system python3 + PIL/raqm, Noto Nastaliq Urdu) paints one
+1024 px decal atlas — Blue Area / Jinnah Super facade strips, bilingual shop and green CDA road signs,
+truck-art panels and chamak-patti, wall-chalking murals, Metro bus livery. `lib.atlas_quad()` maps a
+region onto a flat quad, so a facade is a handful of 2-triangle quads instead of modelled windows. Every
+prop is still one mesh with one material (one draw call). `tools/qa/gallery.html` +
+`tools/qa/gallery-shot.mjs` render props through the game's own loader; `tools/qa/zone-shots.mjs`
+screenshots every zone and reports draw calls / triangles.
+
+**Billboard screens.** `billboard_0/1/2` (scenery.glb) each have a child mesh named exactly
+`billboard_screen`: a flat 8.0 m × 3.0 m quad, centre 7.4 m above the billboard origin, facing the
+billboard's local +Z (towards the road once Track rotates it). UVs span the whole face 0..1 —
+u = 0 → 1 left → right and v = 0 → 1 bottom → top as seen from the road — so a `CanvasTexture`
+(default `flipY`) maps upright with no transform; aspect 8:3 (e.g. a 1024×384 canvas). The screen has its
+own material (default artwork `tools/blender/tex/billboard_ad_N.png`, lit with a 0.35 emissive in
+`Assets.js`), so swapping its `map`/`emissiveMap` touches nothing else.
 
 ### Project layout
 

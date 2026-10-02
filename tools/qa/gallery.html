@@ -1,0 +1,39 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Prop gallery</title>
+<style>html,body{margin:0;background:#9dd3ff}canvas{display:block}#info{position:fixed;top:4px;left:4px;font:11px monospace;color:#000;white-space:pre}</style></head>
+<body><div id="info"></div>
+<script type="module">
+// Prop gallery through the game's own loader + Lambert conversion.
+// /tools/qa/gallery.html?p=building_0,building_1&yaw=30&d=30&h=6&gap=16
+import * as THREE from 'three';
+import { Assets } from '/src/game/Assets.js';
+const q = new URLSearchParams(location.search);
+const names = (q.get('p') || 'building_0').split(',');
+const yaw = +(q.get('yaw') || 30), dist = +(q.get('d') || 30), h = +(q.get('h') || 5), gap = +(q.get('gap') || 16), ry = +(q.get('ry') || 0);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(innerWidth, innerHeight); document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x9dd3ff);
+scene.fog = new THREE.Fog(0xc9e6ff, 200, 900);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8fa3b8, 1.25));
+const sun = new THREE.DirectionalLight(0xfff4e0, 1.9); sun.position.set(-6, 14, 8); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xc9e6ff, 0.5); fill.position.set(8, 6, -10); scene.add(fill);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshLambertMaterial({ color: 0x9db06a }));
+ground.rotation.x = -Math.PI / 2; ground.position.y = -0.05; scene.add(ground);
+window.__DRACO_PATH = '/draco/';
+window.__MODEL_URLS = Object.fromEntries(['biker', 'ranger', 'props', 'pickups', 'scenery'].map((f) => [f, '/models/' + f + '.glb']));
+const a = new Assets();
+await a.load();
+let info = '';
+const span = (names.length - 1) * gap;
+names.forEach((n, i) => {
+  const m = a.prop(n); m.position.set(-span / 2 + i * gap, 0, 0); m.rotation.y = ry * Math.PI / 180; scene.add(m);
+  let t = 0, dc = 0; m.traverse((o) => { if (o.isMesh) { dc++; t += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } });
+  info += `${n}: ${t} tris ${dc} meshes\n`;
+});
+const cam = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.5, 3000);
+cam.position.set(Math.sin(yaw * Math.PI / 180) * dist, h + dist * 0.25, Math.cos(yaw * Math.PI / 180) * dist);
+cam.lookAt(0, h, 0);
+renderer.render(scene, cam);
+document.getElementById('info').textContent = info;
+window.__done = true;
+</script></body></html>

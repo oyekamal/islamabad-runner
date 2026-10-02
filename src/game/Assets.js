@@ -61,6 +61,15 @@ export class Assets {
         res();
       }, undefined, rej);
     })));
+    // Billboard ad faces: GLTFLoader de-duplicates node names (billboard_screen, billboard_screen_1, ...),
+    // so restore the exact name on every one. Each is a flat 8 x 3 m quad with 0..1 UVs (see README).
+    this.gltf.scenery.scene.traverse((o) => {
+      if (!o.isMesh || !/^billboard_screen/.test(o.name)) return;
+      o.name = 'billboard_screen';
+      const m = o.material.clone();
+      m.emissive.set(0xffffff); m.emissiveMap = m.map; m.emissiveIntensity = 0.35;   // reads as a lit hoarding
+      o.material = m;
+    });
     for (const f of ['props', 'pickups', 'scenery']) {
       for (const child of this.gltf[f].scene.children) {
         child.position.set(0, 0, 0);
