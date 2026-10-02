@@ -814,3 +814,9 @@ details.go-more.all .btn.compact { width: 100%; box-sizing: border-box; margin-t
 .rps[data-result="win"] .rps-stage::before { background: linear-gradient(rgba(74,46,0,.9), rgba(52,30,0,.94)); border-color: #3a2400; }
 
 @keyframes rps-count { 0% { transform: scale(1.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+/* ------- round 20 ------- */
+.rps-count .nast { font-size: min(56vw, 250px); }
+.rps-countwrap { padding-right: 7%; }
+/* after-lose (non-record): plain truck-art frame, nothing busy behind the score */
+.panel.gameover.busted.full.jail { border: 12px solid; border-image: repeating-linear-gradient(45deg, #e0382b 0 14px, #ffcc33 14px 28px, #1fb2a6 28px 42px, #7b3fe4 42px 56px, #ff7a1a 56px 70px) 12; box-shadow: none; }

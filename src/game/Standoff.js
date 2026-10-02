@@ -139,19 +139,16 @@ function linesTexture() {
 function streakTexture() {
   const W = 512, H = 910; const c = document.createElement('canvas'); c.width = W; c.height = H;
   const ctx = c.getContext('2d');
-  const bars = [[0.06, 34], [0.17, 24], [0.28, 38], [0.39, 26], [0.5, 30], [0.62, 22]];   // [x position along the left half (0..1 of half width), thickness px]
-  const draw = (mirror) => {
-    ctx.save(); if (mirror) { ctx.translate(W, 0); ctx.scale(-1, 1); }
-    bars.forEach(([fx, th], i) => {
-      const x = fx * (W / 2) * 1.9 - 10;
-      ctx.save(); ctx.translate(x, H * 0.5); ctx.rotate(0.36);                  // lean back toward the figure: a chevron pointing up the middle
-      ctx.fillStyle = i % 2 ? 'rgba(255,225,90,.55)' : 'rgba(255,255,255,.5)';
-      ctx.fillRect(-th / 2, -H * 0.9, th, H * 1.8);
-      ctx.restore();
-    });
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const ang = -0.5;                                         // ALL streaks share one direction (parallel), pointing down-left like Subway Surfers' speed lines
+  for (let i = 0; i < 22; i++) {
+    const x = rnd() * (W + 300) - 150, y = rnd() * (H + 200) - 100, len = 260 + rnd() * 380, th = 9 + rnd() * 12;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+    const g = ctx.createLinearGradient(0, 0, len, 0); const col = i % 3 ? '255,255,255' : '255,225,90';
+    g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(0.2, `rgba(${col},.95)`); g.addColorStop(1, `rgba(${col},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -th / 2); ctx.lineTo(len, 0); ctx.lineTo(0, th / 2); ctx.closePath(); ctx.fill();   // thick head, tapered tail
     ctx.restore();
-  };
-  draw(false); draw(true);
+  }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
@@ -383,7 +380,7 @@ export class Standoff {
       const T = [0, 0, -1.57, -0.5, 0, 0];      // arm thrown out toward the edge of the screen, finger-thumb pointing the way
       add('UpperArmR', T[0] * k, T[1] * k, T[2] * k); add('LowerArmR', T[3] * k, T[4] * k, T[5] * k);
     } else if (this.pose === 'march') {                 // striding, leaning into it, turned a little: a triumphant march
-      lean = 0.2; yaw = -0.45; bob = Math.abs(Math.sin(t * 7)) * 0.06; sc = 1.06;
+      lean = 0.2; yaw = -0.45; bob = Math.abs(Math.sin(t * 7)) * 0.06; sc = 0.92;
       add('Head', 0.0, 0.2, -0.05);
     } else if (this.pose === 'beat') {                  // pumping a fist on each count
       const k = 0.6 + 0.4 * Math.max(0, 1 - ((t * 2.2) % 1) * 2);   // fist held up, pumping on each beat
