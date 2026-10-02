@@ -622,6 +622,11 @@ def landmark_parliament():
         x = -16.8 + k * 2.8
         o.append(box("column", (1.3, 1.3, 9.6), (x, -4.9, 5.4), white))
     o.append(box("entab", (38, 2.2, 1.2), (0, -4.6, 10.6), white))
+    for sx, face in ((-1, '-X'), (1, '+X')):   # side elevations (the view you get approaching on the avenue)
+        o.append(atlas_quad("side", 16, 8.5, (sx * 24.02, 4.0, 5.0), "fac_govt", face, (2, 3)))
+        o.append(atlas_quad("side_up", 11, 5, (sx * 17.02, 6.0, 13.0), "fac_govt", face, (1, 2)))
+        for k in range(4):
+            o.append(box("side_col", (1.0, 1.0, 9.6), (sx * 24.6, -2.5 + k * 4.0, 5.4), white))
     o.append(cyl("flagpole", 0.16, 8.0, (0, 7.0, 23.0), trim, verts=6))
     o.append(box("flag", (4.4, 0.06, 2.9), (2.3, 7.0, 25.5), mat("lp_flag", "#0f7a3d")))
     o.append(box("flag_w", (1.1, 0.07, 2.9), (0.65, 7.0, 25.5), mat("lp_flag_w", "#ffffff")))

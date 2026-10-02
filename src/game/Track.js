@@ -595,7 +595,7 @@ export class Track {
           if (i === 2 && s > 0) { this._decor('metro_station', 7.4, 0, tz, 0); continue; }
           this._front(s, tz, chance(0.8) ? 'bluearea' : 'market');
         }
-        if (i % 2 === 0) for (const s of both) this._decor('flag_pole', s * 6.4, 0, tz - 3);
+        if (i === 0 || i === 3) this._decor('flag_pole', (i === 0 ? 1 : -1) * 6.4, 0, tz - 3);   // fewer poles: keeps D-Chowk inside the draw-call budget with the taller view
         if (i === 1) this._decor('lamp_bunting', 0, 0, tz - 6);
         if (i === 4 && chance(0.3)) this._decor('overpass_sign', 0, 0, tz);
         break;
