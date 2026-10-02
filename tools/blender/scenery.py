@@ -90,31 +90,28 @@ def _faisal(o, S, white, shade, glass, gold, base_m):
     ridge = 3.5 * S
     o.append(box("court", (2 * D + 6 * S, 2 * D + 3 * S, 0.5 * S), (0, cy, 0.25 * S), base_m))
     o.append(box("plinth", (2 * R + 3 * S, 2 * R + 3 * S, 1.0 * S), (0, cy, 1.0 * S), shade))
+    o.append(box("court_wall", (2 * D + 6 * S, 0.8 * S, 3.0 * S), (0, cy - D - 1.5 * S, 1.5 * S), white))
+    o.append(atlas_quad("court_arcade", 2 * D + 5 * S, 2.6 * S, (0, cy - D - 1.92 * S, 1.5 * S), "fac_govt", '-Y', (4, 1)))
     zb = 1.5 * S
     o.append(box("glass", (2 * R - 1.5 * S, 2 * R - 1.5 * S, 2.4 * S), (0, cy, zb + 1.2 * S), glass))
     zt = zb + 2.4 * S
     c = [(-R, cy - R, zt), (R, cy - R, zt), (R, cy + R, zt), (-R, cy + R, zt)]
     af = (0, cy - ridge, zt + H); ab = (0, cy + ridge, zt + H)
-    mf = (0, cy - R * 0.72, zt + 1.2 * S)   # middle of the front base edge, pulled in + up: the fold
-    mb = (0, cy + R * 0.72, zt + 1.2 * S)
-    lite = mat("fm_face_lite", "#fbfaf6")
-    faces = [  # (verts, material) -- flat facets, two per end face so the central fold reads
-        ([c[0], mf, af], white), ([mf, c[1], af], lite),
-        ([c[2], mb, ab], white), ([mb, c[3], ab], lite),
-        ([c[1], c[2], ab, af], shade), ([c[3], c[0], af, ab], shade),
-    ]
-    for k, (vs, m) in enumerate(faces):
+    # every face of the tent is folded inwards along its middle: the base edge's midpoint is pulled in
+    # and up, so each side reads as TWO flat triangular facets (light / shaded) meeting in a V crease
+    mf = (0, cy - R * 0.5, zt + 2.6 * S); mb = (0, cy + R * 0.5, zt + 2.6 * S)
+    mr = (R * 0.5, cy, zt + 2.6 * S); ml = (-R * 0.5, cy, zt + 2.6 * S)
+    lite = mat("fm_face_lite", "#fbfaf6"); dim = mat("fm_face_dim", "#d6dbe3")
+    facets = [([c[0], mf, af], lite), ([mf, c[1], af], dim),
+              ([c[2], mb, ab], lite), ([mb, c[3], ab], dim),
+              ([c[1], mr, af], lite), ([mr, c[2], ab], dim), ([mr, ab, af], white),
+              ([c[3], ml, ab], lite), ([ml, c[0], af], dim), ([ml, af, ab], white)]
+    for k, (vs, m) in enumerate(facets):
         o.append(mesh_from(f"hall_{k}", vs, [tuple(range(len(vs)))], m, both=True))
     o.append(beam("ridge", af, ab, 0.35 * S, shade))
-    rib = mat("fm_rib", "#9aa3ad")
-    for (p0, p1, apex) in ((c[0], mf, af), (mf, c[1], af), (c[2], mb, ab), (mb, c[3], ab), (c[1], c[2], None), (c[3], c[0], None)):
-        for k in range(1, 4):           # grey ribs running up each facet to the apex / ridge
-            t = k / 4
-            base = tuple(p0[i] + (p1[i] - p0[i]) * t for i in range(3))
-            top = apex if apex else tuple(af[i] + (ab[i] - af[i]) * t for i in range(3))
-            o.append(beam("rib", base, top, 0.22 * S, rib))
-        if apex:
-            o.append(beam("fold", mf if p1 == mf or p0 == mf else mb, apex, 0.3 * S, rib))
+    edge = mat("fm_edge", "#9aa3ad")
+    for p0, apex in ((c[0], af), (c[1], af), (c[2], ab), (c[3], ab), (mf, af), (mb, ab), (mr, af), (ml, af)):
+        o.append(beam("crease", p0, apex, 0.24 * S, edge))   # grey edge/crease lines make the folds read
     o.append(box("front_slot", (0.5 * S, 0.2 * S, H * 0.6), (0, cy - R + 0.4 * S, zt + H * 0.3), glass))
     o.append(cyl("finial", 0.15 * S, 2.6 * S, (0, cy, zt + H + 1.2 * S), gold, verts=6))
     o.append(torus("crescent", 0.6 * S, 0.12 * S, (0, cy, zt + H + 2.9 * S), gold, rot=(90, 0, 0), seg=12, ring=4))
@@ -128,7 +125,7 @@ def _faisal(o, S, white, shade, glass, gold, base_m):
                 o.append(beam("flute", (x + math.cos(a) * 1.0 * S, y + math.sin(a) * 1.0 * S, 0.2 * S),
                               (x + math.cos(a) * 0.6 * S, y + math.sin(a) * 0.6 * S, MH * 0.97), 0.16 * S, shade))
             o.append(cyl("gallery", 0.95 * S, 0.7 * S, (x, y, MH * 0.7), shade, verts=8))
-            o.append(cone("tip", 0.64 * S, 0.0, 8.0 * S, (x, y, MH + 4.0 * S), white, verts=8, smooth=False))
+            o.append(cone("tip", 0.62 * S, 0.0, 12.0 * S, (x, y, MH + 6.0 * S), white, verts=8, smooth=False))   # long sharp pencil point
 
 
 def faisal_mosque():
@@ -141,10 +138,10 @@ def faisal_mosque():
 
 def landmark_faisal():
     """Trackside Faisal Mosque (one per lap in Faisal Avenue)."""
-    white = mat("lf_white", "#f8f6f0"); shade = mat("lf_shade", "#c6cad4"); glass = mat("lf_glass", "#33506b")
+    white = mat("lf_white", "#fbfaf6"); shade = mat("lf_shade", "#e2e5ea"); glass = mat("lf_glass", "#33506b")
     gold = mat("lf_gold", "#e8b923"); base_m = mat("lf_base", "#d8d0bf")
     o = []
-    _faisal(o, 1.0, white, shade, glass, gold, base_m)
+    _faisal(o, 0.85, white, shade, glass, gold, base_m)
     register(o, "landmark_faisal", ao=False)
 
 
@@ -208,7 +205,7 @@ def pakistan_monument():
 
 def landmark_monument():
     o = []
-    _monument(o, 1.0, mat("lm_granite", "#6e4a3c"), mat("lm_inner", "#f7d2a6"), mat("lm_grey", "#8a8f94"), mat("lm_steel", "#e3e6ea"))
+    _monument(o, 1.4, mat("lm_granite", "#a3613f"), mat("lm_inner", "#f8c890"), mat("lm_grey", "#8a8f94"), mat("lm_steel", "#e3e6ea"))
     register(o, "landmark_monument", ao=False)
 
 
@@ -219,6 +216,21 @@ def centaurus():
     roof = mat("ct_roof", "#c8d2db"); dark = mat("ct_dark", "#36485a")
     o = [box("mall", (54, 26, 8), (0, 13, 4), mall),
          box("mall_glass", (52, 0.2, 4.5), (0, -0.05, 3.2), dark)]
+    o.append(atlas_quad("mall_shops", 50, 3.2, (0, -0.17, 2.0), "fac_shopfront", '-Y', (4, 1)))
+    o.append(atlas_quad("mall_sign", 12, 1.6, (0, -0.18, 6.6), "shop_3", '-Y'))
+    o.append(atlas_quad("mall_upper", 50, 2.4, (0, -0.17, 5.0), "fac_glass_blue", '-Y', (4, 1)))
+    for sx, face in ((-1, '-X'), (1, '+X')):   # the end walls are what you see first, side-on
+        o.append(atlas_quad("mall_end", 26, 3.0, (sx * 27.02, 13, 2.0), "fac_shopfront", face, (2, 1)))
+        o.append(atlas_quad("mall_end_up", 26, 2.6, (sx * 27.02, 13, 5.3), "fac_glass_blue", face, (2, 1)))
+    # the curved podium that ties the three towers together: a crescent of glass + stone
+    arc = []
+    for k in range(13):
+        a_ = math.radians(200 + k * (140 / 12))
+        arc.append((math.cos(a_) * 19.0, 13 + 6.0 + math.sin(a_) * 9.0))
+    for k in range(12):
+        (x0, y0), (x1, y1) = arc[k], arc[k + 1]
+        o.append(beam("podium_glass", (x0, y0, 8.0), (x1, y1, 8.0), 4.0, glass, thick2=1.2))
+        o.append(beam("podium_band", (x0, y0, 10.4), (x1, y1, 10.4), 1.0, band, thick2=1.5))
     N = 30
     verts, faces = [], []
     for i in range(N + 1):
@@ -287,21 +299,22 @@ def landmark_supreme_court():
     """Supreme Court, exaggerated: white marble block with deep fins under a HUGE sloped canopy roof that
     rises steeply towards the road and overhangs the entrance on tall thin columns."""
     white = mat("sc_white", "#f6f3ea"); trim = mat("sc_trim", "#d8d2c2"); lawn = mat("sc_lawn", "#62a548")
-    o = [box("lawn", (44, 8, 0.15), (0, -4, 0.07), lawn),
-         box("steps", (20, 3, 1.0), (0, -1.5, 0.5), trim),
+    o = [box("steps", (20, 3, 1.0), (0, -1.5, 0.5), trim),
          box("block", (38, 15, 11), (0, 7.5, 5.5), white)]
     o.append(atlas_quad("fins_l", 14, 9, (-12, -0.02, 5.0), "fac_court", '-Y', (1, 3)))
     o.append(atlas_quad("fins_r", 14, 9, (12, -0.02, 5.0), "fac_court", '-Y', (1, 3)))
     o.append(box("entrance", (8, 0.2, 8), (0, -0.05, 4.0), mat("sc_dark", "#3f4b58")))
-    cv = [(-24, -8, 23.0), (24, -8, 23.0), (24, 18, 11.5), (-24, 18, 11.5),
-          (-24, -8, 21.8), (24, -8, 21.8), (24, 18, 10.6), (-24, 18, 10.6)]
+    # sloped canopy: rests on the block at the back (z 11) and rises to 16 m over the entrance colonnade
+    cv = [(-21, -6, 16.5), (21, -6, 16.5), (21, 16, 11.6), (-21, 16, 11.6),
+          (-21, -6, 15.3), (21, -6, 15.3), (21, 16, 10.9), (-21, 16, 10.9)]
     cf = [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)]
     o.append(mesh_from("canopy", cv, cf, white, both=True))
-    o.append(box("canopy_edge", (48.4, 0.6, 1.6), (0, -8.2, 22.4), mat("sc_edge", "#bdb6a6")))
-    for x in (-18, -9, 0, 9, 18):
-        o.append(box("canopy_col", (0.8, 0.8, 21.6), (x, -7.0, 10.8), white))
-    o.append(cyl("flagpole", 0.12, 6, (20, 2, 26), trim, verts=6))
-    o.append(box("flag", (2.4, 0.05, 1.6), (21.25, 2, 28.3), mat("sc_flag", "#0f7a3d")))
+    o.append(box("canopy_edge", (42.4, 0.6, 1.4), (0, -6.2, 15.9), mat("sc_edge", "#bdb6a6")))
+    o.append(box("canopy_soffit", (40, 5.6, 0.1), (0, -3.2, 14.6), mat("sc_dark", "#3f4b58")))
+    for x in (-18, -12, -6, 0, 6, 12, 18):
+        o.append(box("canopy_col", (0.9, 0.9, 15.2), (x, -5.0, 7.6), white))
+    o.append(cyl("flagpole", 0.12, 6, (18, 2, 17.7), trim, verts=6))      # stands on the canopy
+    o.append(box("flag", (2.4, 0.05, 1.6), (19.25, 2, 20.0), mat("sc_flag", "#0f7a3d")))
     register(o, "landmark_supreme_court", ao=False)
 
 
@@ -917,6 +930,88 @@ def add_clutter(o, kinds, seed):
             CLUTTER[kind](o, half + rng.uniform(-0.8, 0.4), -1.3, rng)
 
 
+# ============================================================================ near-verge set pieces
+# BIG non-colliding shapes for the 10-30 m band (the bar's "side trains"): merged into special frontage
+# variants (fr_*_bus / _lorry / _rk / _cont / _picket) in place of their usual verge clutter, so they
+# cost nothing extra. Local frame as frontages: X along the road, -Y towards the carriageway; they sit
+# on the green belt at y ~ -1.8 (world |x| ~ 4.8 with the frontage at 6.6).
+
+def _sp_metro_bus(o):
+    red = mat("sp_bus_red", "#e3262e"); white = mat("metro_white", "#f7f7f7"); dark = mat("cl_dark", "#1f1f22")
+    y = -1.75
+    o.append(box("bus_body", (11.0, 2.5, 2.4), (0, y, 1.55), red))
+    o.append(box("bus_roof", (10.6, 2.3, 0.35), (0, y, 2.9), white))
+    o.append(box("bus_skirt", (10.8, 2.4, 0.3), (0, y, 0.45), dark))
+    o.append(atlas_quad("bus_livery", 10.4, 1.3, (0, y - 1.262, 1.85), "metro_side", '-Y', (3, 1)))
+    for xx, face in ((5.52, '+X'), (-5.52, '-X')):
+        o.append(atlas_quad("bus_end", 2.3, 1.2, (xx, y, 1.9), "metro_side", face, sub=(0, 0, 0.3, 1)))
+    for xx in (-3.8, 3.8):
+        o.append(cyl("bus_wheel", 0.48, 0.3, (xx, y - 1.1, 0.48), dark, rot=(90, 0, 0), verts=10))
+
+
+def _sp_lorry(o):
+    body = mat("ta_wood_hot", "#ffc400"); cab = mat("truck_cab", "#1f6fd1"); dark = mat("cl_dark", "#1f1f22")
+    black = mat("outline_black", "#141414")
+    y = -1.8
+    o.append(box("lr_chassis", (10.0, 2.0, 0.35), (0, y, 0.8), dark))
+    o.append(box("lr_cargo", (7.2, 2.3, 2.3), (-1.2, y, 2.15), body))
+    o.append(atlas_quad("lr_side", 7.0, 2.0, (-1.2, y - 1.162, 2.15), "truck_a", '-Y', (2, 1)))
+    o.append(atlas_quad("lr_rear", 2.2, 2.0, (-4.82, y, 2.15), "truck_front", '-X'))
+    o.append(atlas_quad("lr_chamak", 7.2, 0.35, (-1.2, y - 1.163, 0.85), "chamak", '-Y', (3, 1)))
+    for xx in (-4.8, 2.4):
+        for zz in (1.0, 3.3):
+            o.append(box("lr_edge", (0.1, 2.36, 0.1), (xx, y, zz), black))
+    o.append(box("lr_cab", (2.4, 2.3, 2.0), (3.7, y, 1.9), cab))
+    o.append(box("lr_taj", (2.8, 2.3, 0.7), (3.8, y, 3.25), mat("ta_crown", "#e0382b")))
+    o.append(atlas_quad("lr_taj_art", 2.3, 0.62, (5.21, y, 3.25), "chamak", '+X'))
+    o.append(atlas_quad("lr_door", 1.8, 1.0, (3.7, y - 1.162, 1.9), "qingqi", '-Y'))
+    o.append(box("lr_glass", (0.06, 1.9, 0.8), (4.92, y, 2.3), mat("glass", "#8fd3ff", rough=0.2)))
+    for xx in (-3.6, -1.6, 3.7):
+        o.append(cyl("lr_wheel", 0.52, 0.34, (xx, y - 1.0, 0.52), dark, rot=(90, 0, 0), verts=10))
+
+
+def _sp_containers(o):
+    cols = [mat("cw_blue", "#1f4fa3"), mat("cw_red", "#c8322b"), mat("cw_orange", "#e2771b"), mat("cw_green", "#2a8c4a")]
+    y = -1.7
+    for k, (x, z, c, reg) in enumerate(((-3.0, 1.3, 0, "banner_0"), (3.0, 1.3, 2, "mural_chalking"), (-0.5, 3.9, 3, "banner_1"))):
+        o.append(box("sp_cont", (5.9, 2.4, 2.6), (x, y, z), cols[c]))
+        o.append(atlas_quad("sp_cont_decal", 5.0, 1.3 if reg.startswith("banner") else 2.2, (x, y - 1.215, z), reg, '-Y'))
+        for xx in (x - 2.95, x + 2.95):
+            o.append(box("sp_cont_edge", (0.12, 2.44, 2.64), (xx, y, z), mat("outline_black", "#141414")))
+    o.append(box("sp_flag_pole", (0.08, 0.08, 3.0), (2.2, y, 6.6), mat("gantry", "#6b7280")))
+    o.append(box("sp_flag", (1.8, 0.04, 1.2), (3.1, y, 7.5), mat("flag_green", "#0f7a3d")))
+    o.append(box("sp_flag_w", (0.45, 0.05, 1.2), (2.42, y, 7.5), mat("flag_white", "#ffffff")))
+
+
+def _sp_picket(o):
+    """Police picket: sandbag breastwork + a tall watch post with the bilingual police board and a flag."""
+    sand = mat("sandbag", "#b39a6a"); sand2 = mat("sandbag2", "#9c8558"); steel = mat("gantry", "#6b7280")
+    blue = mat("police_blue", "#1f4fd6"); white = mat("bar_white", "#ffffff")
+    y = -1.7
+    for row in range(3):
+        for k in range(8):
+            o.append(box("sb", (0.75, 0.5, 0.32), (-4.6 + k * 0.78 + (0.39 if row % 2 else 0), y - 0.6, 0.17 + row * 0.32), sand if (k + row) % 2 else sand2))
+    for xx in (1.6, 3.4):
+        for yy in (y - 0.6, y + 0.6):
+            o.append(box("wt_leg", (0.14, 0.14, 4.4), (xx, yy, 2.2), steel))
+    o.append(box("wt_cabin", (2.2, 1.6, 1.6), (2.5, y, 5.2), blue))
+    o.append(box("wt_window", (1.8, 0.05, 0.6), (2.5, y - 0.82, 5.5), mat("glass", "#8fd3ff", rough=0.2)))
+    o.append(atlas_quad("wt_sign", 2.1, 0.5, (2.5, y - 0.83, 4.75), "police_sign", '-Y'))
+    o.append(box("wt_roof", (2.6, 2.0, 0.2), (2.5, y, 6.1), white))
+    o.append(box("wt_light", (0.5, 0.3, 0.25), (2.5, y, 6.32), mat("siren_red", "#ff2a2a", emissive="#ff2a2a", emissive_strength=2)))
+    o.append(box("wt_flagpole", (0.07, 0.07, 2.2), (3.5, y, 7.3), steel))
+    o.append(box("wt_flag", (1.3, 0.04, 0.85), (2.83, y, 7.95), mat("flag_green", "#0f7a3d")))
+    o.append(box("wt_flag_w", (0.33, 0.05, 0.85), (3.33, y, 7.95), white))
+
+
+def _sp_rickshaw_queue(o):
+    for k, x in enumerate((-4.4, -1.5, 1.4, 4.3)):
+        _parked_rickshaw(o, x, -1.8, blue=(k % 2 == 1))
+
+
+SETPIECES = {"bus": _sp_metro_bus, "lorry": _sp_lorry, "cont": _sp_containers, "picket": _sp_picket, "rk": _sp_rickshaw_queue}
+
+
 # Frontages: one 12 m slice of street (building + its kerbside clutter) per tile per side, so the
 # corridor is continuous and costs ONE draw call per side per tile. Local frame: X along the road
 # (-6..6), front faces -Y, origin on the outer edge of the footpath (Track: x = +-7.2). Local y < 0 is
@@ -938,7 +1033,7 @@ def _blade_sign(o, x, z, idx, y0):
     o.append(atlas_quad("blade_b", 1.2, 0.68, (x - 0.07, yc, z), f"shop_{(idx + 3) % 8}", '-X'))
 
 
-def frontage_bluearea(idx, floors, region, wall_hex, trim_hex, tree_kind=None):
+def frontage_bluearea(idx, floors, region, wall_hex, trim_hex, tree_kind=None, setpiece=None, name=None):
     """Blue Area plaza: arcaded ground floor (piers + dark corridor + shop signs), office floors above,
     a rooftop signboard, a projecting blade sign, and optionally a street tree on the green belt."""
     rng = random.Random(300 + idx)
@@ -966,17 +1061,20 @@ def frontage_bluearea(idx, floors, region, wall_hex, trim_hex, tree_kind=None):
     for x in (-2.4, 2.4):
         o.append(box("roof_sign_leg", (0.15, 0.15, 1.2), (x, y0 + 0.5, h + 0.4), mat("sign_frame", "#2b2b2b")))
     _blade_sign(o, 5.4 if idx % 2 else -5.4, fh + 2.2, idx + 1, y0)
-    if tree_kind == "pine":
-        _pine_parts(o, (rng.uniform(-3, 3), -2.0))
-    elif tree_kind:
-        _canopy_tree(o, (rng.uniform(-3, 3), -2.0), tree_kind, 400 + idx)
-    add_clutter(o, [("motorbikes", "news"), ("rickshaw", "motorbikes"), ("news", "thela"), ("thela", "rickshaw")][idx % 4], 900 + idx)
-    _kerb_lamp(o, 4.0 if idx % 2 else -4.0)
+    if setpiece:
+        SETPIECES[setpiece](o)
+    else:
+        if tree_kind == "pine":
+            _pine_parts(o, (rng.uniform(-3, 3), -2.0))
+        elif tree_kind:
+            _canopy_tree(o, (rng.uniform(-3, 3), -2.0), tree_kind, 400 + idx)
+        add_clutter(o, [("motorbikes", "news"), ("rickshaw", "motorbikes"), ("news", "thela"), ("thela", "rickshaw")][idx % 4], 900 + idx)
+    _kerb_lamp(o, 5.6 if idx % 2 else -5.6)
     _frontage_common(o, rng, h)
-    register(o, f"fr_bluearea_{idx}", vgrad=(0.75, h))
+    register(o, name or f"fr_bluearea_{idx}", vgrad=(0.75, h))
 
 
-def frontage_market(idx, floors, region, wall_hex, trim_hex, awn_hex, tree_kind=None, containers=False):
+def frontage_market(idx, floors, region, wall_hex, trim_hex, awn_hex, tree_kind=None, containers=False, setpiece=None, name=None):
     """Jinnah Super / G-9 / Karachi Company market strip: rolling-shutter shops, striped awnings, stacked
     signboards, balconies with laundry, blade signs. containers=True puts the lockdown container stack
     in front of it (Srinagar Chokepoint), replacing the old separate wall + container props."""
@@ -1009,7 +1107,9 @@ def frontage_market(idx, floors, region, wall_hex, trim_hex, awn_hex, tree_kind=
                 c = mat(f"laundry_{k}", ["#d6202b", "#f5c400", "#1f6fd1", "#ffffff", "#2f9e44"][k % 5])
                 o.append(box("cloth", (0.5, 0.03, 0.6), (rng.uniform(-4.5, 4.5), y0 - 0.8, fh * f + 0.75), c))
     _blade_sign(o, -5.5 if idx % 2 else 5.5, fh * 1.8, idx + 4, y0)
-    if containers:
+    if setpiece:
+        SETPIECES[setpiece](o)
+    elif containers:
         cols = [mat("cw_blue", "#1f4fa3"), mat("cw_red", "#c8322b"), mat("cw_orange", "#e2771b"), mat("cw_green", "#2a8c4a")]
         for k in range(2):
             x = -3.0 + k * 6.0
@@ -1026,13 +1126,13 @@ def frontage_market(idx, floors, region, wall_hex, trim_hex, awn_hex, tree_kind=
         _pine_parts(o, (rng.uniform(-3, 3), -2.0))
     elif tree_kind:
         _canopy_tree(o, (rng.uniform(-3, 3), -2.0), tree_kind, 600 + idx)
-    if not containers:
+    if not containers and not setpiece:
         add_clutter(o, [("chai", "motorbikes"), ("donkey", None), ("thela", "motorbikes"), ("rickshaw", "chai")][idx % 4], 950 + idx)
     _frontage_common(o, rng, h)
-    register(o, f"fr_choke_{idx % 10}" if containers else f"fr_market_{idx}", vgrad=(0.75, h))
+    register(o, name or (f"fr_choke_{idx % 10}" if containers else f"fr_market_{idx}"), vgrad=(0.75, h))
 
 
-def frontage_govt(idx, wide_lawn=True):
+def frontage_govt(idx, wide_lawn=True, setpiece=None, name=None):
     """Constitution Avenue: a low white government block (Secretariat style) set back behind a lawn,
     clipped hedge, white colonnade, flag pole. Open and bright -- no high-rises."""
     rng = random.Random(700 + idx)
@@ -1062,9 +1162,11 @@ def frontage_govt(idx, wide_lawn=True):
     o.append(sphere("orn_globe", 0.28, (-4.5, 1.4, 3.75), lamp, seg=8, rings=5))
     if rng.random() < 0.6:
         _canopy_tree(o, (rng.uniform(-2.5, 2.5), 3.4), rng.choice(["amaltas", "green", "kachnar"]), 800 + idx)
-    if idx % 2:
+    if setpiece:
+        SETPIECES[setpiece](o)
+    elif idx % 2:
         add_clutter(o, ("rickshaw", None), 990 + idx)
-    register(o, f"fr_govt_{idx}", vgrad=(0.85, h))
+    register(o, name or f"fr_govt_{idx}", vgrad=(0.85, h))
 
 
 def frontages():
@@ -1080,6 +1182,17 @@ def frontages():
         frontage_market(10 + k, 3 + k % 2, ["fac_market", "fac_pastel", "fac_brick"][k], ["#efe3c8", "#e9c9a8", "#b4583e"][k], ["#2f7d4a", "#a85a3c", "#f2eee4"][k], ["#d6202b", "#1f4fa3", "#0f7a3d"][k], containers=True)
     for k in range(4):
         frontage_govt(k)
+    # near-verge set-piece variants (same buildings, a big parked shape on the verge instead of clutter)
+    frontage_bluearea(10, 7, "fac_office", "#e8dcc2", "#b99f78", setpiece="bus", name="fr_bluearea_bus")
+    frontage_bluearea(11, 12, "fac_glass_blue", "#dfe3e6", "#9aa6b2", setpiece="lorry", name="fr_bluearea_lorry")
+    frontage_bluearea(13, 11, "fac_glass_teal", "#e9eceb", "#6f8f86", setpiece="rk", name="fr_bluearea_rk")
+    frontage_market(20, 4, "fac_pastel", "#efbfa4", "#a85a3c", "#d6202b", setpiece="lorry", name="fr_market_lorry")
+    frontage_market(21, 5, "fac_market", "#f1e6c8", "#2f7d4a", "#0f7a3d", setpiece="rk", name="fr_market_rk")
+    frontage_market(22, 4, "fac_brick", "#b4583e", "#f2eee4", "#1f4fa3", containers=True, setpiece="cont", name="fr_choke_cont")
+    frontage_market(23, 3, "fac_market", "#efe3c8", "#2f7d4a", "#d6202b", containers=True, setpiece="picket", name="fr_choke_picket")
+    frontage_market(24, 4, "fac_pastel", "#e9c9a8", "#a85a3c", "#1f4fa3", containers=True, setpiece="lorry", name="fr_choke_lorry")
+    frontage_govt(4, setpiece="picket", name="fr_govt_picket")
+    frontage_govt(5, setpiece="bus", name="fr_govt_bus")
 
 
 if __name__ == "__main__":

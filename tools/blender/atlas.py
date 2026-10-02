@@ -364,7 +364,7 @@ def cng_side(W=128, H=64):
 
 # ----------------------------------------------------------------------------- walls
 def mural(kind, W=256, H=128):
-    rng = random.Random(hash(kind) % 1000)
+    rng = random.Random(sum(map(ord, kind)))   # stable seed (str hash() is randomised per run)
     if kind == "chalking":       # whitewashed boundary wall with red/green/black Urdu wall-chalking
         im = vgrad(W, H, (244, 240, 230), (226, 220, 206)); d = ImageDraw.Draw(im)
         ur_text(d, (W * 0.5, 40), "اسلام آباد زندہ باد", 34, (16, 120, 60), stroke=1, stroke_fill=(255, 255, 255))
@@ -564,7 +564,7 @@ def road_texture():
     W, H = 512, 1024                      # carriageway: 71 px/m across, 85 px/m along
     n = tile_noise(W, H, [(16, 0.5), (48, 0.3), (160, 0.2)], 1)
     base = 104 + n * 28
-    rgb = np.stack([base * 1.12, base * 1.07, base * 0.99], -1)   # warm-neutral asphalt (~112,106,98 on screen)   # warm, sun-baked asphalt
+    rgb = np.stack([base * 1.15, base * 1.07, base * 0.95], -1)   # warm-neutral asphalt, a touch more saturated   # warm, sun-baked asphalt
     xs = (np.arange(W) + 0.5) / W * 7.2 - 3.6               # metres across
     # tyre-polished lighter bands and oil drip down the middle of each lane
     for lc in (-2.2, 0.0, 2.2):
@@ -624,7 +624,18 @@ def road_texture():
             y0 = 0.7 + i * 3.0
             paint_rect(x - 0.07, y0, x + 0.07, y0 + 1.6, (236, 234, 222, 235))
     for sx in (-1, 1):
-        paint_rect(sx * 3.45 - 0.06, 0.0, sx * 3.45 + 0.06, 12.0, (236, 190, 48, 230))
+        paint_rect(sx * 3.45 - 0.06, 0.0, sx * 3.45 + 0.06, 12.0, (240, 192, 40, 240))
+        paint_rect(sx * 3.25 - 0.03, 0.0, sx * 3.25 + 0.03, 12.0, (236, 234, 222, 170))   # thin white inner edge line
+    # extra surface story: worn paint ghosts, a square drain, a concrete patch, a red-ochre bus-stop box
+    for _ in range(3):
+        x, y = rng.choice((-2.2, 0.0, 2.2)) + rng.uniform(-0.5, 0.5), rng.uniform(1, 11)
+        d.rectangle([X(x - 0.5), Y(y + 0.5), X(x + 0.5), Y(y - 0.5)], fill=(150, 146, 136, 60))
+    cx, cy = 2.6, 9.2
+    d.rectangle([X(cx - 0.3), Y(cy + 0.3), X(cx + 0.3), Y(cy - 0.3)], fill=(60, 60, 62, 255), outline=(36, 36, 38, 255), width=3)
+    for k in range(-2, 3):
+        d.line([(X(cx - 0.25), Y(cy + k * 0.1)), (X(cx + 0.25), Y(cy + k * 0.1))], fill=(36, 36, 38, 255), width=3)
+    d.rectangle([X(-0.9), Y(3.6), X(0.5), Y(2.4)], fill=(176, 170, 158, 140), outline=(120, 116, 108, 160), width=2)
+    d.rectangle([X(-3.35), Y(11.6), X(-2.7), Y(7.0)], fill=(168, 70, 52, 80))
     # tyre skid marks
     for _ in range(2):
         x = rng.uniform(-2.5, 2.5); y = rng.uniform(1, 8)

@@ -16,8 +16,14 @@ export class Chaser {
     this.group = new THREE.Group();
     this.group.add(this.a.root);
     this.group.add(this.b.root);
-    this.b.root.position.set(1.25, 0, 0.9);
-    this.b.root.scale.setScalar(0.96);
+    // visual only (catch logic uses this.dist): flank the bike instead of standing on its rear wheel,
+    // slightly smaller so a face reads under the telephoto chase camera
+    // pulled 1.2 m towards the rider and in towards the lanes: when close they sit higher + smaller in
+    // the telephoto frame (whole figures, clear of the x2 button) instead of cropped hats at the corners
+    this.a.root.position.set(-0.7, 0, -1.2);
+    this.a.root.scale.setScalar(0.82);
+    this.b.root.position.set(0.6, 0, -0.7);   // keeps clear of the x2 button
+    this.b.root.scale.setScalar(0.8);
     scene.add(this.group);
     this.dist = CHASER.startDist;
     this.targetDist = CHASER.farDist;
@@ -80,6 +86,8 @@ export class Chaser {
     const ts = running ? 0.9 + speed / 22 : 1;
     if (this.a.current) this.a.current.timeScale = ts;
     if (this.b.current) this.b.current.timeScale = ts * 1.05;
-    this.group.visible = this.dist < 14.5 && !player.flying;   // no floor-level blob under a jetpacking rider
+    // only drawn once they are close enough to read (clean-running rangers at farDist sat as half-heads
+    // at the bottom corners); no floor-level blob under a jetpacking rider
+    this.group.visible = this.dist < 7.5 && !player.flying;
   }
 }
