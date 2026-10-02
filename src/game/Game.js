@@ -28,6 +28,7 @@ const POWERUP_COLORS = { jetpack: 0xff4d2b, sneakers: 0xff3333, magnet: 0xff5a5a
 const IR_NOGRADE = typeof location !== 'undefined' && /[?&]nograde=1/.test(location.search);   // A/B switch for tools/qa/grade-gate.mjs
 if (!THREE.ShaderChunk.__irGrade && !IR_NOGRADE) {
   THREE.ShaderChunk.__irGrade = true;
+  THREE.ShaderChunk.__origFog = THREE.ShaderChunk.fog_fragment; THREE.ShaderChunk.__origDither = THREE.ShaderChunk.dithering_fragment;   // the Standoff stage renders un-graded
   THREE.ShaderChunk.fog_fragment = THREE.ShaderChunk.fog_fragment.replace(
     'gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );',
     'gl_FragColor.rgb = mix( gl_FragColor.rgb, mix( fogColor, fogColor * vec3( 1.07, 1.0, 0.9 ), smoothstep( 0.55, 1.0, fogFactor ) ), fogFactor );');

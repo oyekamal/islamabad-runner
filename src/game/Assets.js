@@ -73,6 +73,16 @@ export class Assets {
     // vista landmark drawn without fog (it is meant to be read from 300+ m down Jinnah Avenue)
     const ct = this.gltf.scenery.scene.getObjectByName('landmark_centaurus');
     if (ct) ct.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.fog = false; } });
+    // The news boards are scaled 2.4x (Track.BILLBOARD), so the dark steel backing, frame and mast fill 2% of the frame and read
+    // near-black (tools/qa/dark-probe.mjs, limit 1.5%). Lift them with a cloned material (the cache above shares materials).
+    this.gltf.scenery.scene.traverse((b) => {
+      if (!/^billboard_[0-9]$/.test(b.name)) return;
+      b.traverse((o) => {
+        if (!o.isMesh || o.name === 'billboard_screen') return;
+        o.material = o.material.clone();
+        if (o.material.emissive) o.material.emissive.setRGB(0.20, 0.21, 0.24);
+      });
+    });
     for (const f of ['props', 'pickups', 'scenery']) {
       for (const child of this.gltf[f].scene.children) {
         child.position.set(0, 0, 0);

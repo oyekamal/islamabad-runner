@@ -9,6 +9,30 @@ import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const TAU = Math.PI * 2;
 
+/** The world's colour grade (Game.js) is compiled into every built-in material through the shared shader chunks. The standoff is
+ *  its own staged scene whose contrast numbers (rps-probe) were tuned without it, so its materials get the original chunks back.
+ *  Clones the material first: the ranger's materials are shared with the in-game rangers. */
+function ungrade(m) {
+  if (!m || m.userData.ungraded) return m;
+  const c = m.clone(); c.userData.ungraded = true;
+  const prev = m.onBeforeCompile;
+  c.onBeforeCompile = (sh, r) => {
+    if (prev) prev(sh, r);
+    const C = THREE.ShaderChunk;
+    if (C.__origDither) sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', C.__origDither);
+    if (C.__origFog) sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>', C.__origFog);
+  };
+  c.customProgramCacheKey = () => 'ungraded' + (prev ? prev.toString().length : 0);
+  c.needsUpdate = true;
+  return c;
+}
+function ungradeScene(root) {
+  root.traverse((o) => {
+    if (!o.material) return;
+    o.material = Array.isArray(o.material) ? o.material.map(ungrade) : ungrade(o.material);
+  });
+}
+
 /** One truck-art flower: layered petals, a dot ring and a bright centre. */
 function phool(ctx, x, y, r, hues) {
   const [a, b, c] = hues;
@@ -456,7 +480,7 @@ export class Standoff {
     this.camera.position.y += (Math.random() - 0.5) * this.shake * 0.5;
   }
 
-  render(renderer) { renderer.render(this.scene, this.camera); }
+  render(renderer) { ungradeScene(this.scene); renderer.render(this.scene, this.camera); }
 
   dispose() {
     if (this.goldTex) this.goldTex.dispose();
