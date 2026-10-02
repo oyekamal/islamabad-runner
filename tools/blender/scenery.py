@@ -258,14 +258,15 @@ def centaurus(name="centaurus", sp=22):
     roof rolls in a long wave. Front (-Y) faces the road."""
     glass = mat("ct_glass", "#5f8fb0"); band = mat("ct_band", "#eef0ee"); mall = mat("ct_mall", "#dfe3e7")
     roof = mat("ct_roof", "#c8d2db"); dark = mat("ct_dark", "#36485a")
-    o = [box("mall", (2 * sp + 20, 26, 8), (0, 13, 4), mall),
+    pad = 10 if sp >= 20 else 6
+    o = [box("mall", (2 * sp + 2 * pad, 26, 8), (0, 13, 4), mall),
          box("mall_glass", (2 * sp + 8, 0.2, 4.5), (0, -0.05, 3.2), dark)]
     o.append(atlas_quad("mall_shops", 2 * sp + 6, 3.2, (0, -0.17, 2.0), "fac_shopfront", '-Y', (4, 1)))
     o.append(atlas_quad("mall_sign", 12, 1.6, (0, -0.18, 6.6), "shop_3", '-Y'))
     o.append(atlas_quad("mall_upper", 2 * sp + 6, 2.4, (0, -0.17, 5.0), "fac_glass_blue", '-Y', (4, 1)))
     for sx, face in ((-1, '-X'), (1, '+X')):   # the end walls are what you see first, side-on
-        o.append(atlas_quad("mall_end", 26, 3.0, (sx * (sp + 10.02), 13, 2.0), "fac_shopfront", face, (2, 1)))
-        o.append(atlas_quad("mall_end_up", 26, 2.6, (sx * (sp + 10.02), 13, 5.3), "fac_glass_blue", face, (2, 1)))
+        o.append(atlas_quad("mall_end", 26, 3.0, (sx * (sp + pad + 0.02), 13, 2.0), "fac_shopfront", face, (2, 1)))
+        o.append(atlas_quad("mall_end_up", 26, 2.6, (sx * (sp + pad + 0.02), 13, 5.3), "fac_glass_blue", face, (2, 1)))
     # the curved podium that ties the three towers together: a crescent of glass + stone
     arc = []
     for k in range(13):
@@ -278,14 +279,14 @@ def centaurus(name="centaurus", sp=22):
     N = 30
     verts, faces = [], []
     for i in range(N + 1):
-        x = -(sp + 6) + 2 * (sp + 6) * i / N
+        x = -(sp + pad - 4) + 2 * (sp + pad - 4) * i / N
         z = 8.0 + 4.0 * (0.5 + 0.5 * math.sin(i / N * math.pi * 3 - 0.6))
         verts += [(x, -1.5, z), (x, 27.5, z)]
     for i in range(N):
         a = i * 2
         faces.append((a, a + 2, a + 3, a + 1))
     o.append(mesh_from("wave_roof", verts, faces, roof, both=True))
-    fv = [(-(sp + 6) + 2 * (sp + 6) * i / N, -1.5, 8.0) for i in range(N + 1)] + [v for i, v in enumerate(verts) if i % 2 == 0]
+    fv = [(-(sp + pad - 4) + 2 * (sp + pad - 4) * i / N, -1.5, 8.0) for i in range(N + 1)] + [v for i, v in enumerate(verts) if i % 2 == 0]
     ff = [(i, i + 1, N + 2 + i, N + 1 + i) for i in range(N)]
     o.append(mesh_from("wave_front", fv, ff, mat("ct_roof_front", "#f2f4f6"), both=True))
     # big contrasting arch over the podium entrance (the Centaurus' landmark front)
@@ -294,7 +295,8 @@ def centaurus(name="centaurus", sp=22):
         o.append(beam("arch", (math.cos(a0) * 10, -1.9, 8 + math.sin(a0) * 9), (math.cos(a1) * 10, -1.9, 8 + math.sin(a1) * 9), 1.4, mat("ct_arch", "#1f3e66"), thick2=0.9))
     for i, x in enumerate((-sp, 0, sp)):
         floors = 17 if i == 1 else 15
-        o.append(_rounded_tower("tower", x, 13, 11.0, 8.5, 10.0, floors, 3.2, glass, band))   # rounded-rectangle glass
+        tw = 11.0 if sp >= 20 else 8.0
+        o.append(_rounded_tower("tower", x, 13, tw, tw * 0.78, 10.0, floors, 3.2, glass, band))   # rounded-rectangle glass
         o.append(cyl("crown", 5.3, 1.6, (x, 13, 10.0 + floors * 3.2 + 0.8), band, verts=16))
     register(o, name, ao=False)
 
@@ -1251,7 +1253,7 @@ def frontages():
 
 if __name__ == "__main__":
     reset()
-    faisal_mosque(); centaurus(); centaurus("landmark_centaurus", 14); pakistan_monument(); margalla_hills(); buildings(); tree(); palm(); pine()
+    faisal_mosque(); centaurus(); centaurus("landmark_centaurus", 10.0); pakistan_monument(); margalla_hills(); buildings(); tree(); palm(); pine()
     tree_amaltas(); tree_jacaranda(); frontages(); landmark_supreme_court()
     for i in range(3):
         billboard(i, i)

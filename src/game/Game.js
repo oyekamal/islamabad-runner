@@ -21,7 +21,8 @@ const POWERUP_COLORS = { jetpack: 0xff4d2b, sneakers: 0xff3333, magnet: 0xff5a5a
 //  * distant fog leans warm (the haze near the horizon), near fog stays the cool blue
 // The sky (ShaderMaterial) is graded separately in its own shader. Weather/day-night only change
 // light + fog colours, so the grade follows them automatically.
-if (!THREE.ShaderChunk.__irGrade) {
+const IR_NOGRADE = typeof location !== 'undefined' && /[?&]nograde=1/.test(location.search);   // A/B switch for tools/qa/grade-gate.mjs
+if (!THREE.ShaderChunk.__irGrade && !IR_NOGRADE) {
   THREE.ShaderChunk.__irGrade = true;
   THREE.ShaderChunk.fog_fragment = THREE.ShaderChunk.fog_fragment.replace(
     'gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );',
@@ -87,7 +88,7 @@ export class Game {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: this.quality === 'high', powerPreference: 'high-performance' });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.NoToneMapping;
-    if (typeof document !== 'undefined' && !document.getElementById('ir-vignette')) {
+    if (typeof document !== 'undefined' && !IR_NOGRADE && !document.getElementById('ir-vignette')) {
       const v = document.createElement('div'); v.id = 'ir-vignette';
       v.style.cssText = 'position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 58%, rgba(40,20,10,0.22) 100%)';
       canvas.insertAdjacentElement('afterend', v);   // after the canvas, before #ui: under the HUD
@@ -1017,7 +1018,7 @@ export class Game {
       for (const dd of this.track.decor) {
         const n = dd.mesh.userData.poolName;
         // only counts when it is close enough to actually read (fog hides it beyond ~200 m)
-        if ((n === 'landmark_faisal' || n === 'landmark_centaurus' || n === 'landmark_monument') && dd.mesh.visible && p.z - dd.z < 220 && this._frustum.intersectsObject(dd.mesh)) { if (n === 'landmark_centaurus') twinC = true; else if (n === 'landmark_monument') twinM = true; else twinF = true; }
+        if ((n === 'landmark_faisal' || n === 'landmark_centaurus' || n === 'landmark_monument') && dd.mesh.visible && p.z - dd.z < (n === 'landmark_centaurus' ? 320 : 220) && this._frustum.intersectsObject(dd.mesh)) { if (n === 'landmark_centaurus') twinC = true; else if (n === 'landmark_monument') twinM = true; else twinF = true; }
       }
       const monZone = d > 1550 && d < 1950;
       this.skyFaisal.visible = d < 2600 && !twinF && !twinM && !monZone;

@@ -70,6 +70,9 @@ export class Assets {
       m.emissive.set(0xffffff); m.emissiveMap = m.map; m.emissiveIntensity = 0.35;   // reads as a lit hoarding
       o.material = m;
     });
+    // vista landmark drawn without fog (it is meant to be read from 300+ m down Jinnah Avenue)
+    const ct = this.gltf.scenery.scene.getObjectByName('landmark_centaurus');
+    if (ct) ct.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.fog = false; } });
     for (const f of ['props', 'pickups', 'scenery']) {
       for (const child of this.gltf[f].scene.children) {
         child.position.set(0, 0, 0);
