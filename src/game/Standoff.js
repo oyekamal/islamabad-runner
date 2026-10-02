@@ -157,6 +157,8 @@ export class Standoff {
     this.hemi = new THREE.HemisphereLight(0xfff2d0, 0x6a4a8a, 1.55); this.scene.add(this.hemi);
     this.sun = new THREE.DirectionalLight(0xffffff, 1.4); this.sun.position.set(2, 4, 5); this.scene.add(this.sun);
     this.dimTarget = 0; this.dimK = 0;
+    this.rim = new THREE.DirectionalLight(0xffb27a, 0); this.rim.position.set(-3, 3, -2.5); this.scene.add(this.rim);
+    this.key2 = new THREE.DirectionalLight(0xfff0d8, 0); this.key2.position.set(1, 2.5, 5); this.scene.add(this.key2);
 
     // the real chaser model, by name
     this.ranger = game.assets.character('ranger');
@@ -268,7 +270,8 @@ export class Standoff {
     this.f += (this.focus - this.f) * Math.min(1, dt * 7);
     this.lw += (this.lower - this.lw) * Math.min(1, dt * 6);
     this.dimK += (this.dimTarget - this.dimK) * Math.min(1, dt * 4);
-    this.hemi.intensity = 1.55 * (1 - 0.6 * this.dimK); this.sun.intensity = 1.4 * (1 - 0.65 * this.dimK);
+    this.hemi.intensity = 1.55 * (1 - 0.45 * this.dimK); this.sun.intensity = 1.4 * (1 - 0.4 * this.dimK);
+    this.rim.intensity = 2.6 * this.dimK * (this.dimTarget >= 1 ? 1 : 0.6); this.key2.intensity = 1.4 * this.dimK;
     this._place();
     this.moodT += dt;
     const bgm = this.bg.material.color, rm = this.rays.material.color;
@@ -285,7 +288,7 @@ export class Standoff {
       this.rays.rotation.z -= dt * 0.9;
     } else if (this.mood === 'lose') {
       const a = this.strobeFreeze ? this.strobeFreeze === 'red' : (this.moodT % 0.34) < (this.redHeavy ? 0.31 : 0.22);   // police strobe, starts on RED and stays red-heavy so a thumbnail reads red
-      if (a) { const k = this.redHeavy ? 4.4 : 3.2; bgm.setRGB(k, 0.25, 0.25); rm.setRGB(2.2, 0.4, 0.4); } else { bgm.setRGB(0.5, 0.9, 3.4); rm.setRGB(0.5, 0.7, 2); }
+      if (a) { const k = this.redHeavy ? 4.4 : 3.2; bgm.setRGB(k, 0.25, 0.25); rm.setRGB(2.2, 0.4, 0.4); } else { bgm.setRGB(1.5, 0.2, 0.2); rm.setRGB(1.4, 0.3, 0.3); }   // red <-> dark red, never blue
       this.rays.rotation.z -= dt * 1.2;
     } else if (this.mood === 'draw') {
       bgm.setRGB(1, 1, 1); rm.setRGB(0.8, 0.95, 1.2); this.rays.material.opacity = 0.2; this.rays.rotation.z -= dt * 0.2;
@@ -298,7 +301,7 @@ export class Standoff {
     if (this.bikerHolder.visible) {                       // the biker: a proud little hop
       this.biker.mixer.update(dt);
       const pitch = 0.3 + Math.sin(this.t * 2.2) * 0.05;     // wheelie: front wheel up, pivoting about the rear wheel
-      this.biker.root.rotation.set(pitch, Math.PI + 0.62 + Math.sin(this.t * 1.4) * 0.1, -0.1);
+      this.biker.root.rotation.set(pitch, Math.PI + 1.0 + Math.sin(this.t * 1.4) * 0.1, -0.1);
       this.biker.root.position.set(0, 1.05 * Math.sin(pitch), 0);
       this.bikerHolder.position.y = 0;
       const bb = this.bikerBones;                             // raised fist

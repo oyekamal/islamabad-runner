@@ -746,7 +746,7 @@ export class UI {
     const HOME_ICON = '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z" fill="#fff" stroke="#0d0f1c" stroke-width="1.6" stroke-linejoin="round"/></svg>';
     const bustedHtml = `<div class="overlay ui-block fade-in"><div class="panel gameover busted full ${isBest ? 'record' : 'jail'}">
       ${isBest ? '' : `<div class="rps-bars">${'<i></i>'.repeat(9)}</div>
-      <div class="busted-head"><div class="stamp"><b class="nast">پکڑا گیا!</b><small>Pakra gaya</small></div></div>`}
+`}
       <div class="bz-card">
         <div class="bz-label ${isBest ? 'record' : ''}">${isBest ? '★ NAYA RECORD ★' : 'SCORE'}</div>
         <div class="bz-score"><div class="bz-col"><b data-count="score">0</b></div><div class="bz-col best"><small>BEST</small><b>${fmt(bestScore)}</b><span class="bz-dist">· ${fmt(dist)} m</span></div></div>
@@ -847,7 +847,7 @@ export class UI {
       const total = g.reviveCost().coinsNeeded;               // what a coin revive would have cost: the real value of the free ride
       const N = 48, per = total / N;
       let landed = 0;
-      const lanes = [{ p0: { x: 16, y: H * 0.1 }, c: { x: 4, y: H * 0.52 } }, { p0: { x: W - 16, y: H * 0.1 }, c: { x: W - 4, y: H * 0.52 } }];
+      const lanes = [{ p0: { x: 20, y: H * 0.8 }, c: { x: 6, y: H * 0.06 } }, { p0: { x: W - 20, y: H * 0.3 }, c: { x: W - 6, y: H * 0.05 } }];
       const ps = Array.from({ length: N }, (_, i) => { const ln = lanes[i % 2]; return { ...ln, t0: Math.random() * 1.3, dur: 0.9 + Math.random() * 0.35, r: 14 + Math.random() * 5, rot: Math.random() * 6, vr: 8 + Math.random() * 8, done: false }; });
       const quad = (p0, c, t2, u) => ({ x: (1 - u) * (1 - u) * p0.x + 2 * (1 - u) * u * c.x + u * u * t2.x, y: (1 - u) * (1 - u) * p0.y + 2 * (1 - u) * u * c.y + u * u * t2.y });
       const drawCoin = (q, pos) => {
@@ -867,10 +867,10 @@ export class UI {
           if (q.done || t < q.t0) continue;
           const u = Math.min(1, (t - q.t0) / q.dur), e = u * u * (3 - 2 * u * 0.6);   // eases in, accelerates into the counter
           q.rot += q.vr * 0.016;
-          if (u >= 1) { q.done = true; landed++; nEl.textContent = String(Math.round(Math.min(total, total * 0.16 + landed * per * 0.84))); prize.classList.remove('bump'); void prize.offsetWidth; prize.classList.add('bump'); continue; }
+          if (u >= 1) { q.done = true; landed++; nEl.textContent = String(Math.max(1, Math.round(Math.min(total, landed * per)))); prize.classList.add('live'); prize.classList.remove('bump'); void prize.offsetWidth; prize.classList.add('bump'); continue; }
           drawCoin(q, quad(q.p0, q.c, T, e));
         }
-        if (landed < N && t < 4) requestAnimationFrame(step); else nEl.textContent = String(total);
+        if (landed < N && t < 4) requestAnimationFrame(step); else { nEl.textContent = String(total); prize.classList.add('live'); }
       };
       requestAnimationFrame(step);
     };
@@ -894,11 +894,12 @@ export class UI {
         el.dataset.phase = 'reveal'; el.dataset.result = round.result;
         me.classList.remove('swing'); cop.classList.remove('swing');
         setHands(pick, NAMES[round.cop]);
+        if (round.result === 'win') { me.classList.add('winner'); cop.classList.add('loser'); } else if (round.result === 'lose') { cop.classList.add('winner'); me.classList.add('loser'); }
         me.classList.add('land'); cop.classList.add('land');
         g.standoff.kick(1); g.standoff.setFocus(true); g.standoff.setLower(false); g.standoff.setDim(0); g.standoff.setSide(false);   // every reveal uses the same close camera
         const say = { win: ['MAAN GAYA!', 'Ranger sahab gives in. You ride on!'], lose: ['CHALO THANE!', 'Ranger sahab wins. Off to the thana.'], draw: ['BARABAR!', 'Same hand. Phir se!'] }[round.result];
         msg.innerHTML = `<span class="rps-verdict">${say[0]}</span><small>${say[1]}</small>`;
-        if (round.result === 'win') { g.standoff.setPose('sheepish'); g.standoff.setExpression('sheepish'); g.standoff.setMood('win'); { const tot = g.reviveCost().coinsNeeded; el.querySelector('.rps-prize .n').textContent = String(Math.round(tot * 0.16)); } g.audio.say('rpsWin'); later(celebrate, 250); }
+        if (round.result === 'win') { g.standoff.setPose('sheepish'); g.standoff.setExpression('sheepish'); g.standoff.setMood('win'); g.audio.say('rpsWin'); later(celebrate, 250); }
         else if (round.result === 'lose') { g.standoff.setPose('smug'); g.standoff.setExpression('smug'); g.standoff.setMood('lose'); g.audio.say('rpsLose'); el.classList.add('jail'); }
         if (round.result === 'draw') { g.standoff.setMood('draw'); later(reset, 900 + (g.standoffHold || 0)); }
         else if (round.result === 'win') later(() => { if (g.luckWin()) finish(); }, 1700 + (g.standoffHold || 0));

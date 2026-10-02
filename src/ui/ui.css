@@ -770,20 +770,21 @@ details.go-more.all .btn.compact { width: 100%; box-sizing: border-box; margin-t
 .panel.gameover.busted.full.record { background: transparent; }
 .rps-count span { margin-top: 96px; }
 
-/* ------- round 12 ------- */
-/* one nameplate only: the hand chips carry the labels */
-.rps-plate { display: none; }
-/* reveal: the hands drop below the belt and out to the sides; the prize plaque owns the centre */
-.rps[data-phase="reveal"] .rps-stage { top: 66%; padding: 0 2%; }
-.rps[data-phase="reveal"] .rps-side { flex: 0 0 33%; }
-.rps[data-phase="reveal"] .rps-hand { width: clamp(68px, 20vw, 90px); }
-.rps[data-phase="reveal"] .rps-hand::before { background: radial-gradient(circle, rgba(10,12,28,.7) 55%, rgba(10,12,28,0) 74%); }
-.rps[data-phase="reveal"] .rps-vs { margin-top: 36px; }
-.rps[data-result="win"] .rps-vs { display: none; }
-.rps[data-phase="reveal"] .rps-msg { top: 79%; }
-.rps-prize { top: 54%; min-width: 218px; padding: 4px 18px 8px; border-width: 4px; border-radius: 20px; }
-.rps-prize small { font-size: 12px; letter-spacing: 2px; }
-.rps-prize b { font-size: 44px; white-space: nowrap; }
-.rps-prize { min-width: 232px; }
-.rps[data-phase="reveal"] .rps-stage { top: 62.5%; }
-.rps[data-phase="reveal"] .rps-hand { width: clamp(56px, 16vw, 70px); }
+/* ------- round 13 (consolidated) ------- */
+.rps-plate { display: none; }                       /* one nameplate only: the chips carry the labels */
+/* hands on their own dark band, never floating on the khaki */
+.rps-stage::before { content: ''; position: absolute; left: 0; right: 0; top: 24px; bottom: -10px; z-index: -1; background: linear-gradient(rgba(8,8,22,.9), rgba(8,8,22,.94)); border-block: 3px solid #0d0f1c; }
+.rps-hand::before { display: none; }
+/* winning hand big, losing hand greyed and cracked: the result reads by shape alone */
+.rps-hand .hand-svg { transition: transform .25s; }
+.rps-hand.winner .hand-svg { transform: translateY(8px) scale(1.18); filter: drop-shadow(0 0 12px rgba(255,225,74,.95)); }
+.rps-hand.loser .hand-svg { transform: scale(.8); filter: grayscale(1) brightness(.62); }
+.rps-hand.loser::after { content: ''; position: absolute; inset: 0; z-index: 2; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 150'%3E%3Cpath d='M64 8 L52 44 L72 62 L50 92 L68 112 L56 146' fill='none' stroke='%230d0f1c' stroke-width='9' stroke-linejoin='round'/%3E%3Cpath d='M64 8 L52 44 L72 62 L50 92 L68 112 L56 146' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* the prize counter stays hidden until its first non-zero tick (never "+Rs 0") */
+.rps-prize:not(.live) { visibility: hidden; }
+/* lose: red only, no blue edge light */
+.rps-flash::after { display: none !important; }
+.rps-flash::before { width: 100% !important; background: radial-gradient(ellipse at center, rgba(255,40,40,0) 45%, rgba(255,40,40,.7)) !important; }
+/* record: BEST is hidden (it equals the score); distance is the one small line */
+.bz-col.best small { display: none; }
+.bz-col.best .bz-dist { font-size: 17px; }
