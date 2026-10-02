@@ -32,6 +32,12 @@ export class Track {
     2280: ['landmark_parliament', 18, 30],
   };
 
+  /** News hoardings (billboard_0/1/2 + NewsBoards plate). Tuned against tools/qa/board-read-probe.mjs: at 450x800 a
+   *  plate can only be read near the middle of the frame, so the mast stands at the kerb, the board is scaled up,
+   *  lifted just clear of the camera's eye line and toed in toward the rider. `yc` = world height of the plate centre
+   *  (the origin is sunk to match), `yaw` = rad toward the road centre. Debug override: `?bb=x,yc,yaw,scale`. */
+  static BILLBOARD = { x: 4.8, yc: 9.1, yaw: 0.40, scale: 2.4 };
+
   constructor(assets, scene, game) {
     this.assets = assets;
     this.scene = scene;
@@ -210,7 +216,9 @@ export class Track {
     for (let i = 0; i < BLOCK_TILES; i++) {
       const tz = zNear - i * TILE_L;
       // same single draw call per tile either way: zebra crossing, or the overhead cable tangle + bunting of a bazaar road
-      const wires = (zone.id === 'chokepoint' || zone.id === 'avenue' || zone.id === 'dchowk') && i % 2 === 0 && chance(0.45);
+      // overhead cable tangles hang between the rider and the news boards (they strike through the headline), so they only
+      // appear in the one block of every four that has no board in its 55 m readable window (block%4 == 2)
+      const wires = (zone.id === 'chokepoint' || zone.id === 'avenue' || zone.id === 'dchowk') && this.blockIndex % 4 === 2 && i % 2 === 0 && chance(0.45);
       this._decor(wires ? 'road_tile_wires' : i === 3 && !warm && !safe && chance(0.25) ? 'road_tile_zebra' : 'road_tile', 0, 0, tz);
       if (tunnel) this._decor('tunnel', 0, 0, tz, 0, [1, 1.6, 1]);
       else this._sideScenery(zone.id, tz, i);
@@ -535,11 +543,24 @@ export class Track {
     this._decor(pick(sets[kind]), s * 7.2, 0, tz - 6, s > 0 ? -Math.PI / 2 : Math.PI / 2);
   }
 
-  /** An open lot instead of a frontage: lawn trees, and sometimes a hoarding (keeps the corridor from
-   *  feeling like a tube and gives the billboards somewhere to stand off the carriageway). */
-  _openLot(s, tz, billboard = false) {
-    if (billboard) this._decor(pick(['billboard_0', 'billboard_1', 'billboard_2']), s * 11.5, 0, tz - 6, s > 0 ? -0.35 : 0.35);
-    this._decor(pick(['pine', 'tree_amaltas', 'tree_jacaranda', 'tree']), s * rnd(5.0, 5.6), 0, tz - rnd(1, 11));
+  /** A news hoarding on a kerbside mast. Scaled about its mast, with the origin sunk so the plate centre lands at
+   *  BILLBOARD.yc. It stands at the far end of a 4-tile open lot (see _sideScenery): a plate this wide would otherwise be
+   *  hidden behind the next frontage building along the street. */
+  _billboard(s, tz) {
+    const B = Track.BILLBOARD;
+    const y = B.yc - 7.4 * B.scale;
+    this._decor(pick(['billboard_0', 'billboard_1', 'billboard_2']), s * B.x, y, tz - 6, s > 0 ? -B.yaw : B.yaw, [B.scale, B.scale, B.scale]);
+  }
+
+  /** Side (or 0) that gets a hoarding lot in the block being generated. Pattern: two blocks with a board (opposite sides,
+   *  ~60 m apart, same headline: NewsBoards.attach pairs them), then two without, repeating, in EVERY zone. Never on the
+   *  landmark's open side; `sides` = what the zone allows (D-Chowk's metro station owns +x). */
+  _pickBillboardSide(sides) {
+    const k = this.blockIndex % 4;
+    if (k > 1) return 0;
+    const want = ((k + Math.floor(this.blockIndex / 4)) % 2) ? 1 : -1;
+    for (const s of [want, -want]) if (sides.includes(s) && s !== this.lmSide) return s;
+    return 0;
   }
 
   /** Landmark side of the road: keep it low so nothing stands between the rider and the landmark. */
@@ -571,32 +592,37 @@ export class Track {
     const both = [-1, 1];
     this._landmark(zoneId, tz, i);
     const open = (s) => s === this.lmSide;
+    if (i === 0) this.bbSide = this._pickBillboardSide(zoneId === 'dchowk' ? [-1] : [-1, 1]);
+    // hoarding lot: tiles 1..4 on bbSide stay open (no frontage), the board stands on tile 4
+    const lot = (s) => s === this.bbSide && i >= 1;
+    const board = (s, tz2) => { if (i === 4) this._billboard(s, tz2); };
     switch (zoneId) {
       case 'avenue':   // Jinnah Avenue / Blue Area: arcaded plazas, the odd market strip, open lots
         for (const s of both) {
           if (open(s)) { this._clearLot(s, tz); continue; }
-          if (i === 4 && chance(0.35)) { this._openLot(s, tz, true); continue; }
+          if (lot(s)) { board(s, tz); continue; }
           this._front(s, tz, chance(0.75) ? 'bluearea' : 'market');
         }
         if (i === 1) this._decor('lamp_bunting', 0, 0, tz - 4);   // one prop = both lamps + Jashn-e-Azadi bunting
         if (i === 3 && chance(0.5)) { const s = pick(both); this._decor(pick(['rickshaw', 'rickshaw_cng']), s * 6.5, 0, tz - 4, s > 0 ? Math.PI : 0); }
         break;
       case 'chokepoint':   // Srinagar Highway markets sealed off by container stacks
-        for (const s of both) this._front(s, tz, 'choke');
+        for (const s of both) { if (lot(s)) board(s, tz); else this._front(s, tz, 'choke'); }
         if (i === 2 && chance(0.6)) { const s = pick(both); this._decor('police_van', s * 6.0, 0, tz - 2, s > 0 ? Math.PI : 0); }
         if (i === 1 && chance(0.5)) { const s = pick(both); this._decor('tyre_stack', s * 5.4, 0, tz - 5); }
         break;
       case 'redzone':   // Constitution Avenue: white government blocks behind lawns, wide and open
-        for (const s of both) { if (open(s)) this._clearLot(s, tz); else this._front(s, tz, 'govt'); }
+        for (const s of both) { if (open(s)) this._clearLot(s, tz); else if (lot(s)) board(s, tz); else this._front(s, tz, 'govt'); }
         // no overhead gantries on Constitution Avenue: they boxed in the Parliament / Supreme Court views
         if (i === 2 && chance(0.5)) { const s = pick(both); this._decor('police_van', s * 6.0, 0, tz - 2, s > 0 ? Math.PI : 0); }
         break;
       case 'dchowk':   // the final sprint down Jinnah Avenue: plazas, flags, the metro station
         for (const s of both) {
           if (i === 2 && s > 0) { this._decor('metro_station', 7.4, 0, tz, 0); continue; }
+          if (lot(s)) { board(s, tz); continue; }
           this._front(s, tz, chance(0.8) ? 'bluearea' : 'market');
         }
-        if (i % 2 === 0) for (const s of both) this._decor('flag_pole', s * 6.4, 0, tz - 3);
+        if (i % 2 === 0) for (const s of both) if (!lot(s)) this._decor('flag_pole', s * 6.4, 0, tz - 3);
         if (i === 1) this._decor('lamp_bunting', 0, 0, tz - 6);
         if (i === 4 && chance(0.3)) this._decor('overpass_sign', 0, 0, tz);
         break;
