@@ -26,7 +26,7 @@ export class Track {
   /** inZone block -> [prop, |x|, z offset into the block]; one of each per 3000 m lap. */
   static LANDMARKS = {
     240: ['landmark_faisal', 4.5, 24],   // origin on the kerb: the tent hall itself sits in the (narrow, telephoto) sightline   // |x| small: the portrait view is only ~36 deg wide
-    420: ['centaurus', 3, 30],
+    // (Centaurus is a skyline-only landmark: trackside, its three towers line up end-on in the narrow view)
     1740: ['landmark_monument', 3.5, 34],
     2040: ['landmark_supreme_court', 7, 30],
     2280: ['landmark_parliament', 22, 40, 'diag'],   // turned to face the oncoming rider: colonnade, not a side wall
@@ -601,11 +601,11 @@ export class Track {
       case 'dchowk':   // the final sprint down Jinnah Avenue: plazas, flags, the metro station
         for (const s of both) {
           if (i === 2 && s > 0) { this._decor('metro_station', 7.4, 0, tz, 0); continue; }
-          this._front(s, tz, chance(0.9) ? 'govt' : 'market');   // D-Chowk opens out in front of Parliament: low white blocks so the backdrop shows
+          this._front(s, tz, chance(0.8) ? 'bluearea' : 'market');   // R6's Jinnah Ave canyon (won d2700)
         }
         if (i === 0 || i === 3) this._decor('flag_pole', (i === 0 ? 1 : -1) * 6.4, 0, tz - 3);   // fewer poles: keeps D-Chowk inside the draw-call budget with the taller view
         if (i === 1) this._decor('lamp_bunting', 0, 0, tz - 6);
-        if (i === 4 && chance(0.4)) this._decor('overpass_sign', 0, 0, tz);   // the Jinnah Ave / D-Chowk gantry, now and then, framing Parliament
+        if (i === 4) this._decor('overpass_sign', 0, 0, tz);   // the Jinnah Ave / D-Chowk gantry on every block (R6)
         break;
     }
   }

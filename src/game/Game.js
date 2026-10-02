@@ -29,10 +29,10 @@ const MAX_STEPS = 4;          // per rendered frame; anything beyond is dropped
 // read as dark or hard to see. MIN_HEMI/MIN_SUN are hard floors so no weather x night combination
 // can push the scene below a playable brightness; weather-probe.mjs enforces this with a real
 // pixel-luminance sample against day.
-const SKY_DAY = { top: 0x2b7fe8, mid: 0xaed9f4, bottom: 0xfbe6c8 };   // clear Islamabad blue (R2 sky)
-const SKY_NIGHT = { top: 0x1c3663, mid: 0x3f6aa8, bottom: 0x8fb0d6 };
+const SKY_DAY = { top: 0x2b7fe8, mid: 0xaed9f4, bottom: 0xfbe6c8, warm: 0xf4d3a6 };   // clear Islamabad blue + warm horizon band
+const SKY_NIGHT = { top: 0x1c3663, mid: 0x3f6aa8, bottom: 0x8fb0d6, warm: 0x3f6aa8 };
 const WEATHER_BASE = {
-  day: { sky: SKY_DAY, fog: 0xbcd3e4, fogNear: 70, fogFar: 240, hemi: 1.25, sunColor: 0xffe2bc, sunI: 2.05 },   // slightly warm key, soft blue haze (darker than the old near-white fog: no blob at the vanishing point)
+  day: { sky: SKY_DAY, fog: 0xbcd3e4, fogNear: 70, fogFar: 240, hemi: 1.25, sunColor: 0xffd9a8, sunI: 2.05 },   // slightly warm key, soft blue haze (darker than the old near-white fog: no blob at the vanishing point)
   night: { sky: SKY_NIGHT, fog: 0x3c6190, fogNear: 55, fogFar: 210, hemi: 1.05, sunColor: 0xbcd4ff, sunI: 1.55 },
 };
 const WEATHER_TWEAK = {
@@ -121,9 +121,10 @@ export class Game {
     const geo = new THREE.SphereGeometry(500, 24, 12);
     const mat = new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false,
-      uniforms: { top: { value: new THREE.Color(0x4aa3ff) }, mid: { value: new THREE.Color(0x9dd3ff) }, bottom: { value: new THREE.Color(0xf2f6ff) } },
+      uniforms: { top: { value: new THREE.Color(0x4aa3ff) }, mid: { value: new THREE.Color(0x9dd3ff) }, bottom: { value: new THREE.Color(0xf2f6ff) }, warm: { value: new THREE.Color(0x9dd3ff) } },
       vertexShader: `varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-      fragmentShader: `uniform vec3 top; uniform vec3 mid; uniform vec3 bottom; varying vec3 vP; void main(){ float h = normalize(vP).y; vec3 c = h > 0.0 ? mix(mid, top, pow(h, 0.6)) : mix(mid, bottom, clamp(-h*4.0,0.0,1.0)); gl_FragColor = vec4(c,1.0); }`,
+      // sky-only grade: a thin warm band at the horizon only: a taller one washed out the white skyline mosque
+      fragmentShader: `uniform vec3 top; uniform vec3 mid; uniform vec3 bottom; uniform vec3 warm; varying vec3 vP; void main(){ float h = normalize(vP).y; vec3 c = h > 0.0 ? mix(mid, top, pow(h, 0.6)) : mix(mid, bottom, clamp(-h*4.0,0.0,1.0)); float b = exp(-max(h, 0.0) * 16.0); c = mix(c, warm, 0.7 * b); gl_FragColor = vec4(c,1.0); }`,
     });
     this.sky = new THREE.Mesh(geo, mat);
     this.scene.add(this.sky);
@@ -188,8 +189,9 @@ export class Game {
     // Faisal Mosque and the Centaurus on the horizon, scaled up so they clear the overhead gantries;
     // hidden while their trackside twin is in view (see _updateSkyline), Centaurus only near Blue Area.
     this.skyFaisal = add('faisal_mosque', -14, -300, 0.3, 1.8, 0.18);
-    this.skyCentaurus = add('centaurus', 30, -330, -0.2, 1.5, 0.2);
+    this.skyCentaurus = add('centaurus', 28, -330, -0.15, 1.3, 0.2);   // faces the rider: three towers spread across the view
     this.skyParliament = add('landmark_parliament', 0, -320, 0, 1.7, 0.2);   // D-Chowk faces Parliament
+    this.skyMonument = add('landmark_monument', -16, -250, 0, 1.6, 0.12);   // Shakarparian: on axis in the Red Zone run-in, mosque steps aside
     for (let i = 0; i < 10; i++) {
       const s = i % 2 ? 1 : -1;
       add('building_' + [0, 2, 3, 5][i % 4], s * (45 + Math.random() * 40), -160 - i * 18, s * Math.PI / 2 + (Math.random() - 0.5), 1.0 + Math.random() * 0.5);   // low blocks only: towers are near-field now
@@ -207,12 +209,14 @@ export class Game {
     skyU.top.value.set(base.sky.top);
     skyU.mid.value.set(base.sky.mid);
     skyU.bottom.value.set(base.sky.bottom);
+    skyU.warm.value.set(base.sky.warm != null ? base.sky.warm : base.sky.mid);
     const fogColor = new THREE.Color(base.fog);
     if (tweak.tint != null) {
       const tint = new THREE.Color(tweak.tint);
       skyU.top.value.lerp(tint, 0.25);
       skyU.mid.value.lerp(tint, 0.2);
       skyU.bottom.value.lerp(tint, 0.12);
+      skyU.warm.value.lerp(tint, 0.3);
       fogColor.lerp(tint, 0.4);
     }
     this.scene.fog.color.copy(fogColor);
@@ -983,10 +987,12 @@ export class Game {
       for (const dd of this.track.decor) {
         const n = dd.mesh.userData.poolName;
         // only counts when it is close enough to actually read (fog hides it beyond ~200 m)
-        if ((n === 'landmark_faisal' || n === 'centaurus') && dd.mesh.visible && p.z - dd.z < 200 && this._frustum.intersectsObject(dd.mesh)) { if (n === 'centaurus') twinC = true; else twinF = true; }
+        if ((n === 'landmark_faisal' || n === 'centaurus' || n === 'landmark_monument') && dd.mesh.visible && p.z - dd.z < 220 && this._frustum.intersectsObject(dd.mesh)) { if (n === 'centaurus') twinC = true; else twinF = true; }
       }
-      this.skyFaisal.visible = d < 2600 && !twinF;
-      this.skyCentaurus.visible = d < 700 && !twinC;
+      const monZone = d > 1550 && d < 1950;
+      this.skyFaisal.visible = d < 2600 && !twinF && !monZone;
+      this.skyMonument.visible = monZone;
+      this.skyCentaurus.visible = d < 700 || d > 2600;   // Blue Area + Jinnah Ave / D-Chowk (R6); no trackside twin any more
       this.skyParliament.visible = d > 2600;
     }
     this.clouds.position.z = p.z;

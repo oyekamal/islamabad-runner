@@ -20,9 +20,9 @@ export class Chaser {
     // slightly smaller so a face reads under the telephoto chase camera
     // pulled 1.2 m towards the rider and in towards the lanes: when close they sit higher + smaller in
     // the telephoto frame (whole figures, clear of the x2 button) instead of cropped hats at the corners
-    this.a.root.position.set(-0.7, 0, -1.2);
+    this.a.root.position.set(-1.3, 0, -1.3);
     this.a.root.scale.setScalar(0.82);
-    this.b.root.position.set(0.6, 0, -0.7);   // keeps clear of the x2 button
+    this.b.root.position.set(1.12, 0, -3.5);   // further up the frame on the right: clear of the x2 button
     this.b.root.scale.setScalar(0.8);
     scene.add(this.group);
     this.dist = CHASER.startDist;
@@ -81,6 +81,11 @@ export class Chaser {
     const targetY = player.flying ? 0 : player.groundY;
     this.y += (targetY - this.y) * Math.min(1, dt * 8);
     this.group.position.set(this.x, this.y, player.z + this.dist);
+    // visual only: while they are still closing in (dist 3-7.5 m) draw them a bit further up the road so
+    // they arrive in the same tidy flanking spot instead of filling the bottom corners / the x2 button
+    const pull = Math.max(0, Math.min(2.5, this.dist - 3)) * 0.75;
+    this.a.root.position.z = -1.3 - pull;
+    this.b.root.position.z = -3.5 - pull;
     this.a.mixer.update(dt);
     this.b.mixer.update(dt);
     const ts = running ? 0.9 + speed / 22 : 1;
@@ -88,6 +93,6 @@ export class Chaser {
     if (this.b.current) this.b.current.timeScale = ts * 1.05;
     // only drawn once they are close enough to read (clean-running rangers at farDist sat as half-heads
     // at the bottom corners); no floor-level blob under a jetpacking rider
-    this.group.visible = this.dist < 7.5 && !player.flying;
+    this.group.visible = this.dist < 5.5 && !player.flying;   // only when genuinely closing in
   }
 }
