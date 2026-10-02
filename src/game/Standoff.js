@@ -1,0 +1,295 @@
+/**
+ * The "Try your luck?" stage: a small dedicated Three.js scene drawn on the game's own renderer.
+ * Backdrop = Pakistani truck art (chamak-patti bands, phool-patti flowers, a rotating sunburst), and the
+ * opponent is the real in-game ranger model, loaded by name from Assets so a model upgrade shows up here too.
+ * Game._render() draws this instead of the world while `game.standoff` is set.
+ */
+import * as THREE from 'three';
+
+const TAU = Math.PI * 2;
+
+/** One truck-art flower: layered petals, a dot ring and a bright centre. */
+function phool(ctx, x, y, r, hues) {
+  const [a, b, c] = hues;
+  ctx.save(); ctx.translate(x, y);
+  for (let i = 0; i < 8; i++) {
+    ctx.save(); ctx.rotate(i * TAU / 8);
+    ctx.fillStyle = a; ctx.strokeStyle = '#1a2238'; ctx.lineWidth = Math.max(2, r * 0.07);
+    ctx.beginPath(); ctx.ellipse(0, -r * 0.62, r * 0.27, r * 0.42, 0, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = b; ctx.beginPath(); ctx.ellipse(0, -r * 0.62, r * 0.12, r * 0.24, 0, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  ctx.fillStyle = c; ctx.strokeStyle = '#1a2238'; ctx.lineWidth = Math.max(2, r * 0.07);
+  ctx.beginPath(); ctx.arc(0, 0, r * 0.34, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff';
+  for (let i = 0; i < 8; i++) { ctx.beginPath(); ctx.arc(Math.cos(i * TAU / 8) * r * 0.2, Math.sin(i * TAU / 8) * r * 0.2, r * 0.045, 0, TAU); ctx.fill(); }
+  ctx.restore();
+}
+
+/** Diagonal chamak-patti reflective tape: red/yellow/green/blue stripes with white sparkle dots. */
+function chamakPatti(ctx, x, y, w, h) {
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  const cols = ['#e0382b', '#ffcc33', '#1fb2a6', '#2c3e8f', '#ff7a1a'];
+  const s = h * 0.7;
+  for (let i = -4, k = 0; i < w / s + 4; i++, k++) {
+    ctx.fillStyle = cols[k % cols.length];
+    ctx.beginPath(); ctx.moveTo(x + i * s, y + h); ctx.lineTo(x + i * s + s, y + h); ctx.lineTo(x + i * s + s + h * 0.6, y); ctx.lineTo(x + i * s + h * 0.6, y); ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(255,255,255,.85)';
+  for (let i = 0; i < w / (s * 0.5); i++) { ctx.beginPath(); ctx.arc(x + i * s * 0.5 + s * 0.3, y + h * (0.3 + 0.4 * ((i * 7) % 3) / 2), h * 0.05, 0, TAU); ctx.fill(); }
+  ctx.fillStyle = '#1a2238'; ctx.fillRect(x, y, w, h * 0.06); ctx.fillRect(x, y + h * 0.94, w, h * 0.06);
+  ctx.restore();
+}
+
+function backdropTexture(stops = [['0', '#7b3fe4'], ['0.45', '#e0382b'], ['1', '#ff7a1a']], mode = '') {
+  const dim = mode === 'dim', cool = mode === 'cool';
+  const W = 512, H = 910;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  for (const [at, col] of stops) g.addColorStop(+at, col);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // small scattered flowers + dots in the field (drained of colour for the jail and the draw)
+  const nFlowers = cool ? 0 : dim ? 26 : 12;                 // half the density behind the group
+  ctx.save(); ctx.globalAlpha = dim ? 1 : 0.55;
+  for (let i = 0; i < nFlowers; i++) {
+    const x = ((i * 197) % W), y = ((i * 331) % H), r = 18 + (i % 4) * 7;
+    phool(ctx, x, y, r, [['#ffcc33', '#e0382b', '#1fb2a6'], ['#1fb2a6', '#ffcc33', '#e0382b'], ['#fff', '#e0382b', '#2c3e8f']][i % 3]);
+  }
+  ctx.restore();
+  if (true) { ctx.save(); ctx.globalAlpha = dim ? 0.92 : cool ? 0.85 : 0.45; ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, W, H); ctx.restore(); }   // drain the colour (one fill, not a per-draw filter: ctx.filter stalls software canvases for seconds)
+  ctx.fillStyle = dim ? 'rgba(8,8,20,.72)' : stops[0][1] === '#7b3fe4' ? 'rgba(26,34,56,.25)' : 'rgba(255,255,255,.12)'; ctx.fillRect(0, 0, W, H);
+  // chamak-patti bands top and bottom, big phool-patti flowers on the corners
+  if (cool) { for (const [y, h] of [[0, 70], [H - 90, 90]]) { ctx.fillStyle = '#44556e'; ctx.fillRect(0, y, W, h); ctx.fillStyle = '#566a87'; for (let x = -h; x < W; x += 46) { ctx.beginPath(); ctx.moveTo(x, y + h); ctx.lineTo(x + 22, y + h); ctx.lineTo(x + 22 + h * 0.6, y); ctx.lineTo(x + h * 0.6, y); ctx.fill(); } ctx.fillStyle = '#2b3850'; ctx.fillRect(0, y, W, 5); ctx.fillRect(0, y + h - 5, W, 5); } } else { chamakPatti(ctx, 0, 0, W, 70); chamakPatti(ctx, 0, H - 90, W, 90); }
+  const hues = [['#ffcc33', '#e0382b', '#1fb2a6'], ['#fff', '#7b3fe4', '#ffcc33']];
+  if (!cool) { ctx.save(); ctx.globalAlpha = dim ? 1 : 0.6; phool(ctx, 62, 118, 58, hues[0]); phool(ctx, W - 62, 118, 58, hues[1]); ctx.restore(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+function raysTexture() {
+  const S = 512; const c = document.createElement('canvas'); c.width = c.height = S;
+  const ctx = c.getContext('2d'); ctx.translate(S / 2, S / 2);
+  const N = 18;
+  for (let i = 0; i < N; i++) {
+    ctx.fillStyle = i % 2 ? 'rgba(255,230,120,.55)' : 'rgba(255,255,255,.0)';
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, S, i * TAU / N, (i + 1) * TAU / N); ctx.closePath(); ctx.fill();
+  }
+  const rg = ctx.createRadialGradient(0, 0, 0, 0, 0, S / 2);
+  rg.addColorStop(0, 'rgba(255,255,200,.9)'); rg.addColorStop(0.5, 'rgba(255,200,60,.25)'); rg.addColorStop(1, 'rgba(255,200,60,0)');
+  ctx.globalCompositeOperation = 'destination-in'; ctx.fillStyle = rg; ctx.fillRect(-S / 2, -S / 2, S, S);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+/** Face decal: the low-poly face cannot carry an expression, so sheepish/smug get brows, eyes, moustache, mouth and extras painted on. 256x232 px = 0.44 x 0.40 m of the head front. */
+function drawFace(ctx, mode) {
+  const W = 256, H = 232, ink = '#1a1209', skin = '#c98b62';
+  ctx.clearRect(0, 0, W, H);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const eye = (cx, cy, w, h, px, py, lid) => {      // px,py: pupil offset (-1..1); lid: 0 open .. 1 shut
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = ink; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 9); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(cx + px * w * 0.26, cy + py * h * 0.26, h * 0.27, 0, TAU); ctx.fill();
+    if (lid > 0) { ctx.fillStyle = skin; ctx.fillRect(cx - w / 2 - 2, cy - h / 2 - 3, w + 4, h * lid + 3); ctx.beginPath(); ctx.moveTo(cx - w / 2 - 3, cy - h / 2 + h * lid); ctx.lineTo(cx + w / 2 + 3, cy - h / 2 + h * lid); ctx.lineWidth = 7; ctx.stroke(); }
+  };
+  const brow = (x1, y1, x2, y2) => { ctx.strokeStyle = ink; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
+  const mous = () => {
+    ctx.fillStyle = '#2b1d12'; ctx.strokeStyle = ink; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(128, 152); ctx.bezierCurveTo(100, 140, 48, 144, 18, 172); ctx.bezierCurveTo(46, 190, 100, 192, 128, 176);
+    ctx.bezierCurveTo(156, 192, 210, 190, 238, 172); ctx.bezierCurveTo(208, 144, 156, 140, 128, 152); ctx.fill(); ctx.stroke();
+  };
+  if (mode === 'sheepish') {
+    eye(82, 108, 50, 50, 0.1, 1.0, 0.38); eye(174, 108, 50, 50, 0.1, 1.0, 0.38);   // eyes cast down, lids drooping
+    brow(54, 78, 100, 56); brow(202, 78, 156, 56);                                    // worried brows, inner ends high
+    ctx.fillStyle = 'rgba(255,90,110,.55)'; ctx.beginPath(); ctx.ellipse(56, 148, 22, 13, 0, 0, TAU); ctx.ellipse(200, 148, 22, 13, 0, 0, TAU); ctx.fill();
+    mous();
+    ctx.fillStyle = '#7a3324'; ctx.strokeStyle = ink; ctx.lineWidth = 5;                // small wobbly "hehe" grimace
+    ctx.beginPath(); ctx.moveTo(92, 204); ctx.quadraticCurveTo(110, 192, 128, 204); ctx.quadraticCurveTo(146, 216, 164, 204); ctx.quadraticCurveTo(146, 224, 128, 222); ctx.quadraticCurveTo(110, 224, 92, 204); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.fillRect(112, 203, 32, 8);
+    ctx.fillStyle = '#6ec8ff'; ctx.strokeStyle = ink; ctx.lineWidth = 4;                 // sweat drop
+    ctx.beginPath(); ctx.moveTo(228, 40); ctx.quadraticCurveTo(250, 76, 228, 86); ctx.quadraticCurveTo(206, 76, 228, 40); ctx.fill(); ctx.stroke();
+  } else {                                                                               // smug
+    eye(82, 110, 50, 46, 0.9, 0.1, 0.42); eye(174, 110, 50, 46, 0.9, 0.1, 0.42);        // half-lidded, glancing toward the thana
+    brow(52, 78, 106, 82);                                                               // one flat brow...
+    brow(150, 70, 204, 46);                                                              // ...one arched
+    ctx.strokeStyle = 'rgba(26,18,9,.55)'; ctx.lineWidth = 4;                            // cheek creases from the grin
+    ctx.beginPath(); ctx.moveTo(30, 150); ctx.quadraticCurveTo(22, 186, 36, 214); ctx.moveTo(226, 150); ctx.quadraticCurveTo(234, 186, 220, 214); ctx.stroke();
+    mous();
+    ctx.fillStyle = '#7a3324'; ctx.strokeStyle = ink; ctx.lineWidth = 5;                // huge grin
+    ctx.beginPath(); ctx.moveTo(60, 196); ctx.quadraticCurveTo(128, 186, 196, 196); ctx.quadraticCurveTo(190, 232, 128, 230); ctx.quadraticCurveTo(66, 232, 60, 196); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(70, 198); ctx.quadraticCurveTo(128, 190, 186, 198); ctx.lineTo(184, 212); ctx.quadraticCurveTo(128, 218, 72, 212); ctx.fill();
+    ctx.strokeStyle = 'rgba(26,18,9,.5)'; ctx.lineWidth = 2; for (let x = 90; x < 180; x += 20) { ctx.beginPath(); ctx.moveTo(x, 196); ctx.lineTo(x, 214); ctx.stroke(); }
+  }
+}
+
+export class Standoff {
+  constructor(game) {
+    this.game = game;
+    this.t = 0;
+    this.pose = 'idle'; this.poseT = 0;
+    this.shake = 0;
+    this.mood = 'neutral'; this.moodT = 0;
+    this.focus = 0; this.f = 0; this.lower = 0; this.lw = 0;                   // 0 = wide shot, 1 = close-up on the face
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(36, 1, 0.1, 50);
+
+    // backdrop fills the view regardless of aspect (cover-fit, parented to the camera)
+    this.bg = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: backdropTexture(), depthTest: true, depthWrite: false }));
+    this.neutralTex = this.bg.material.map;
+    this.bg.renderOrder = -3; this.camera.add(this.bg);
+    this.rays = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: raysTexture(), transparent: true, depthTest: true, depthWrite: false }));
+    this.rays.renderOrder = -2; this.camera.add(this.rays);
+    this.scene.add(this.camera);
+
+    this.hemi = new THREE.HemisphereLight(0xfff2d0, 0x6a4a8a, 1.55); this.scene.add(this.hemi);
+    this.sun = new THREE.DirectionalLight(0xffffff, 1.4); this.sun.position.set(2, 4, 5); this.scene.add(this.sun);
+    this.dimTarget = 0; this.dimK = 0;
+
+    // the real chaser model, by name
+    this.ranger = game.assets.character('ranger');
+    this.holder = new THREE.Group();
+    this.holder.add(this.ranger.root);
+    this.ranger.root.rotation.y = Math.PI;      // chasers face -Z in the world; turn him to face the camera
+    this.scene.add(this.holder);
+    const idle = this.ranger.actions.Idle || this.ranger.actions.Run;
+    if (idle) idle.reset().play();
+    this.bones = {};
+    this.ranger.root.traverse((o) => { if (o.isBone) this.bones[o.name] = o; });
+    this._buildFace();
+    this._place();
+  }
+
+  _buildFace() {
+    // original face parts we swap out when an expression decal is on
+    this.faceParts = [];
+    this.ranger.root.traverse((o) => { if (o.isMesh && ['eye_white', 'eye_black', 'moustache', 'face_mouth'].includes((Array.isArray(o.material) ? o.material[0] : o.material).name)) this.faceParts.push(o); });
+    this.faceCanvas = document.createElement('canvas'); this.faceCanvas.width = 256; this.faceCanvas.height = 232;
+    this.faceTex = new THREE.CanvasTexture(this.faceCanvas); this.faceTex.colorSpace = THREE.SRGBColorSpace;
+    this.face = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.40), new THREE.MeshBasicMaterial({ map: this.faceTex, transparent: true, polygonOffset: true, polygonOffsetFactor: -2 }));
+    this.face.rotation.y = Math.PI;               // model front is -Z
+    this.face.position.set(0, 0.26, -0.312);      // head bone local: face plate spans y 1.52..1.92 (bone sits at 1.46)
+    this.face.visible = false;
+    if (this.bones.Head) this.bones.Head.add(this.face);
+    // a thumb for the "to the thana" jerk, on the right forearm hand
+    this.thumb = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.17, 0.07), new THREE.MeshLambertMaterial({ color: 0xc98b62 }));
+    this.thumb.visible = false;
+    if (this.bones.LowerArmR) this.bones.LowerArmR.add(this.thumb);
+    this.thumb.position.set(0, 0.52, 0);
+    this.expression = 'neutral';
+  }
+
+  setExpression(mode) {
+    if (mode === this.expression) return;
+    this.expression = mode;
+    const decal = mode !== 'neutral';
+    this.face.visible = decal;
+    for (const m of this.faceParts) m.visible = !decal;
+    if (decal) { drawFace(this.faceCanvas.getContext('2d'), mode); this.faceTex.needsUpdate = true; }
+    this.thumb.visible = mode === 'smug';
+  }
+
+  _place() {
+    const W = this.game.renderer.domElement.clientWidth || 450, H = this.game.renderer.domElement.clientHeight || 800;
+    const aspect = W / H;
+    const cam = this.camera; cam.aspect = aspect; cam.fov = 40; cam.updateProjectionMatrix();
+    // wide: ranger fills the upper-middle. close: the camera pushes in on his head and shoulders for the reaction.
+    const e = this.f * this.f * (3 - 2 * this.f);
+    cam.position.set(0, 1.4 + 0.15 * e, 6.2 - 2.9 * e);
+    cam.lookAt(0, 0.85 + 0.44 * e + 0.75 * this.lw * (1 - e), 0);
+    const d = 20, hgt = 2 * d * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+    const ta = 512 / 910, vw = hgt * aspect;       // cover-fit the backdrop art
+    this.bg.position.set(0, 0, -d);
+    if (aspect > ta) this.bg.scale.set(vw, vw / ta, 1); else this.bg.scale.set(hgt * ta, hgt, 1);
+    this.rays.position.set(0, hgt * 0.12, -d + 1); this.raysBase = hgt * 1.7; if (this.mood !== 'win') this.rays.scale.setScalar(this.raysBase);
+  }
+
+  setPose(p) { this.pose = p; this.poseT = 0; }
+  setFocus(on) { this.focus = on ? 1 : 0; }
+  /** Sit a little lower in frame (countdown), leaving a clear band above his cap for the numeral. */
+  setLower(on) { this.lower = on === true ? 1 : (+on || 0); }
+  /** Dim the ranger into a backdrop (post-loss game-over). */
+  setDim(on) { this.dimTarget = on ? 1 : 0; }
+  /** Whole-frame colour flip behind him: 'win' gold sunburst + flash, 'lose' red/blue police strobe, anything else neutral. */
+  setMood(m) {
+    this.mood = m; this.moodT = 0;
+    if (m === 'win') {                                  // swap to the gold backdrop (built once)
+      if (!this.goldTex) this.goldTex = backdropTexture([['0', '#fff4a8'], ['0.5', '#ffcf2e'], ['1', '#ff9a1a']]);
+      this.bg.material.map = this.goldTex; this.bg.material.needsUpdate = true;
+    } else if (m === 'draw') {                          // neutral blue-grey, nothing that reads as win or lose
+      if (!this.drawTex) this.drawTex = backdropTexture([['0', '#6f84a3'], ['0.5', '#5d7290'], ['1', '#4a5d7a']], 'cool');
+      this.bg.material.map = this.drawTex; this.bg.material.needsUpdate = true;
+    } else if (m === 'lose') {                          // dim, dull backdrop: a jail, not a party
+      if (!this.loseTex) this.loseTex = backdropTexture([['0', '#4a4560'], ['0.5', '#4a2c38'], ['1', '#5a3328']], 'dim');
+      this.bg.material.map = this.loseTex; this.bg.material.needsUpdate = true;
+    } else if (this.bg.material.map !== this.neutralTex) { this.bg.material.map = this.neutralTex; this.bg.material.needsUpdate = true; }
+  }
+  kick(amount = 0.6) { this.shake = amount; }
+
+  update(dt) {
+    this.t += dt; this.poseT += dt;
+    this.f += (this.focus - this.f) * Math.min(1, dt * 7);
+    this.lw += (this.lower - this.lw) * Math.min(1, dt * 6);
+    this.dimK += (this.dimTarget - this.dimK) * Math.min(1, dt * 4);
+    this.hemi.intensity = 1.55 * (1 - 0.6 * this.dimK); this.sun.intensity = 1.4 * (1 - 0.65 * this.dimK);
+    this._place();
+    this.moodT += dt;
+    const bgm = this.bg.material.color, rm = this.rays.material.color;
+    if (this.mood === 'win') {
+      const flash = 1 + 1.4 * Math.max(0, 1 - this.moodT * 3);           // a quick gold flash that settles
+      bgm.setRGB(1 + 0.8 * (flash - 1), 1 + 0.8 * (flash - 1), 1 + 0.5 * (flash - 1)); rm.setRGB(1.6, 1.3, 0.4);
+      this.rays.scale.setScalar(this.raysBase * 1.9); this.rays.material.opacity = 1;
+      this.rays.rotation.z -= dt * 0.9;
+    } else if (this.mood === 'lose') {
+      const a = this.strobeFreeze ? this.strobeFreeze === 'red' : (this.moodT % 0.34) < 0.22;   // police strobe, starts on RED and stays red-heavy so a thumbnail reads red
+      if (a) { bgm.setRGB(3.2, 0.3, 0.3); rm.setRGB(2, 0.5, 0.5); } else { bgm.setRGB(0.5, 0.9, 3.4); rm.setRGB(0.5, 0.7, 2); }
+      this.rays.rotation.z -= dt * 1.2;
+    } else if (this.mood === 'draw') {
+      bgm.setRGB(1, 1, 1); rm.setRGB(0.8, 0.95, 1.2); this.rays.rotation.z -= dt * 0.2;
+    } else {
+      bgm.setRGB(1, 1, 1); rm.setRGB(1, 1, 1); this.rays.rotation.z -= dt * 0.35;
+    }
+    this.ranger.mixer.update(dt);
+    const t = this.t, pt = this.poseT, b = this.bones;
+    const add = (name, x = 0, y = 0, z = 0) => { const o = b[name]; if (o) { o.rotation.x += x; o.rotation.y += y; o.rotation.z += z; } };
+    const h = this.holder;
+    let sc = 1.0, bob = 0, lean = 0, yaw = 0;
+    if (this.pose === 'idle') {                         // ready, rolling his shoulders
+      bob = Math.sin(t * 5) * 0.03;
+    } else if (this.pose === 'sheepish') {              // eyes down, hand on the back of his neck, shrinking a little
+      const k = Math.min(1, pt * 5);
+      sc = 1 - 0.04 * k; lean = 0.04 * k; yaw = Math.sin(t * 4) * 0.06 * k;
+      add('Head', 0.28 * k, 0, Math.sin(t * 5) * 0.05 * k);
+      const T = [-2.8, 0, 0.5, -2.4, 0, 0];     // elbow up and out, fist folded back to the nape
+      add('UpperArmR', T[0] * k, T[1] * k, T[2] * k);
+      add('LowerArmR', T[3] * k + Math.sin(t * 12) * 0.12 * k, T[4] * k, T[5] * k);
+    } else if (this.pose === 'smug') {                  // chest out, laughing, thumb jerked toward the thana
+      const k = Math.min(1, pt * 5);
+      sc = 1 + 0.04 * k; bob = Math.abs(Math.sin(t * 9)) * 0.03 * k;
+      add('Head', -0.05 * k, Math.sin(t * 9) * 0.05 * k, 0.12 * k);
+      add('UpperArmL', 0, 0, 0.5 * k);
+      const T = [0, 0, -1.57, -0.5, 0, 0];      // arm thrown out toward the edge of the screen, finger-thumb pointing the way
+      add('UpperArmR', T[0] * k, T[1] * k, T[2] * k); add('LowerArmR', T[3] * k, T[4] * k, T[5] * k);
+    } else if (this.pose === 'beat') {                  // pumping a fist on each count
+      const k = Math.max(0, 1 - ((t * 2.2) % 1) * 2);
+      bob = k * 0.08; lean = k * 0.08;
+      add('UpperArmR', -1.4 * k, 0, 0);
+    }
+    h.scale.setScalar(sc);
+    h.position.y = bob;
+    h.rotation.x = lean; h.rotation.y = yaw;
+
+    // screen shake on the count
+    this.shake = Math.max(0, this.shake - dt * 2.6);
+    this.camera.position.x += (Math.random() - 0.5) * this.shake * 0.5;
+    this.camera.position.y += (Math.random() - 0.5) * this.shake * 0.5;
+  }
+
+  render(renderer) { renderer.render(this.scene, this.camera); }
+
+  dispose() {
+    if (this.goldTex) this.goldTex.dispose();
+    if (this.drawTex) this.drawTex.dispose();
+    if (this.loseTex) this.loseTex.dispose();
+    this.faceTex.dispose(); this.face.material.dispose(); this.face.geometry.dispose(); this.thumb.geometry.dispose(); this.thumb.material.dispose();
+    this.scene.traverse((o) => { if (o.material && o.material.map && (o === this.bg || o === this.rays)) { o.material.map.dispose(); o.material.dispose(); o.geometry.dispose(); } });
+  }
+}

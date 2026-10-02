@@ -32,10 +32,14 @@ CAST = {
  'hs_zabardast':'rahul','hs_record':'raju','hs_ustaad':'fareed',
  'dd_hayehaye':'fareed','dd_gaya':'rahul','dd_afsos':'rian','dd_phirse':'fareed',
  'rv_wapas':'rahul','rv_chalo':'rian','rv_shukriya':'fareed',
+ 'rw_ustaad':'rahul','rw_chalja':'rian','rw_haar':'fareed','rl_thane':'rahul','rl_baitho':'rian',
  'dz_ankhen':'rahul','dz_kuch':'rian','dz_ghoom':'fareed',
 }
 VOICE_ID = os.environ.get('VOICE_ID')   # set to override the cast and force one voice everywhere
 MODEL = 'eleven_v3'
+# Lines ending in a soft consonant (e.g. 'baith') lose their tail to the default -45 dB end trim: use a lower
+# threshold and a short tail pad so the last syllable survives.
+TAIL_DB = {'rl_baitho': -55}
 
 # Arabic-script Urdu + a v3 delivery tag. The tag shapes the performance, which is the whole point:
 # a meme line lives on timing, and flat narration is worse than the procedural fallback.
@@ -68,6 +72,11 @@ LINES = {
  'rv_wapas':     ('[shouting, triumphant] واپس آ گیا!', ),
  'rv_chalo':     ('[energetic, rallying] چلو پھر سے!', ),
  'rv_shukriya':  ('[grateful, warm] شکریہ!', ),
+ 'rw_ustaad':    ('[grudgingly impressed, sighing then laughing, loud] مان گیا استاد!', ),
+ 'rw_chalja':    ('[gruff policeman waving him off, reluctant, loud] چل جا، مان گیا!', ),
+ 'rw_haar':      ('[comically defeated, theatrical groan] ہار گیا میں!', ),
+ 'rl_thane':     ('[gloating policeman, stern shout, triumphant] چلو تھانے!', ),
+ 'rl_baitho':    ('[bossy policeman barking an order] چل، بیٹھ گاڑی میں!', ),
  'dz_ankhen':    ('[coughing hard, choking, dazed] آنکھیں بند ہو گئیں!', ),
  'dz_kuch':      ('[dazed, disoriented, coughing] کچھ نظر نہیں آ رہا!', ),
  'dz_ghoom':     ('[slurred, woozy, stumbling] سب گھوم رہا ہے!', ),
@@ -112,8 +121,8 @@ def main():
         # mono Opus, trimmed of leading/trailing silence, loudness-normalised so no line is buried
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(mp3),
                         '-af', 'silenceremove=start_periods=1:start_silence=0.05:start_threshold=-45dB,'
-                               'areverse,silenceremove=start_periods=1:start_silence=0.05:start_threshold=-45dB,areverse,'
-                               'loudnorm=I=-16:TP=-1.5:LRA=11',
+                               f'areverse,silenceremove=start_periods=1:start_silence=0.05:start_threshold={TAIL_DB.get(vid, -45)}dB,areverse,'
+                               'loudnorm=I=-16:TP=-1.5:LRA=11,apad=pad_dur=0.1',
                         '-ac', '1', '-c:a', 'libopus', '-b:a', '28k', str(dest)], check=True)
         made.append((vid, dest.stat().st_size))
         print(f'  {vid:16s} {CAST.get(vid, "rahul"):7s} {dest.stat().st_size/1024:5.1f} KB')

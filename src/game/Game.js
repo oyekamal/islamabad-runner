@@ -13,6 +13,8 @@ import { NewsBoards } from './NewsBoards.js';
 import { CHARACTERS, BIKES } from '../data/characters.js';
 import { MISSION_SETS, MAX_MULTIPLIER, DAILY_WORDS, DAILY_REWARDS } from '../data/missions.js';
 
+const RPS_HANDS = ['rock', 'paper', 'scissors'];
+
 const POWERUP_COLORS = { jetpack: 0xff4d2b, sneakers: 0xff3333, magnet: 0xff5a5a, multiplier: 0x3d8bff, biryani: 0xffb347, key: 0xffd53d, token: 0x7b3fe4, letter: 0xffffff, msg_bubble: 0x25a244 };
 // Flight height. Must stay under the Metro bridge deck (slab 6.70-7.30 m; rider is +2.0 m
 // above this value) and over the tallest barrier (road_closed_gantry yTop 3.0).
@@ -314,7 +316,7 @@ export class Game {
     this.slowmo = 1;
     this.bubbleCharge = s.bubbleCharge || 0;   // signal charge survives death
     this.run = {
-      score: 0, coins: 0, jumps: 0, rolls: 0, powerups: 0, sneakers: 0, magnets: 0, jetpacks: 0, multipliers: 0, boxes: 0, keys: 0,
+      luckOffers: 0, luckLost: false, score: 0, coins: 0, jumps: 0, rolls: 0, powerups: 0, sneakers: 0, magnets: 0, jetpacks: 0, multipliers: 0, boxes: 0, keys: 0,
       barriersDodged: 0, stumbles: 0, hoverboards: 0, hoverNoCrash: 0, trainBumps: 0, trainJumps: 0, trainStreak: 0, letters: 0,
       signals: 0, bushes: 0, centerRolls: 0, sameLane: 0, sameLaneCur: 0, magnetCoins: 0, boosterBonus: 0, headstarts: 0,
       noCoinScore: 0, noJumpScore: 0, noRollScore: 0, noPowerupScore: 0, allPowerups: 0, kinds: new Set(), earlyCaught: 0,
@@ -388,7 +390,7 @@ export class Game {
 
   /** Spend keys to continue the run. */
   revive() {
-    if (this.state !== 'dead') return false;
+    if (this.state !== 'dead' || (this.run && this.run.luckLost)) return false;
     const { keysNeeded } = this.reviveCost();
     if (this.save.data.keys < keysNeeded) return false;
     this.save.data.keys -= keysNeeded;
@@ -398,7 +400,7 @@ export class Game {
 
   /** Spend banked coins (keysNeeded * 400) to continue the run. */
   reviveWithCoins() {
-    if (this.state !== 'dead') return false;
+    if (this.state !== 'dead' || (this.run && this.run.luckLost)) return false;
     const { coinsNeeded } = this.reviveCost();
     if (this.save.data.coins < coinsNeeded) return false;
     this.save.data.coins -= coinsNeeded;
@@ -406,9 +408,47 @@ export class Game {
     return true;
   }
 
-  _doRevive() {
+  // ---- "Try your luck?" police standoff (rock-paper-scissors). One offer per run, free, no cost escalation.
+  /** Open the standoff. False if already used this run or not at the game-over screen. */
+  beginLuck() {
+    if (this.state !== 'dead' || !this.run || this.run.luckOffers > 0) return false;
+    this.run.luckOffers = 1;
+    return true;
+  }
+
+  /** The cop's hand: 0 rock, 1 paper, 2 scissors. Uniformly random; `rpsForce` only exists via ?rps= debug querystring. */
+  rpsCopPick(playerPick) {
+    const idx = (p) => (typeof p === 'number' ? p : RPS_HANDS.indexOf(p));
+    const me = idx(playerPick);
+    if (this.rpsForce === 'win') return (me + 2) % 3;    // player's pick beats cop's
+    if (this.rpsForce === 'lose') return (me + 1) % 3;
+    if (this.rpsForce === 'draw') return me;
+    const buf = new Uint32Array(1);
+    (globalThis.crypto || { getRandomValues: (a) => { a[0] = Math.floor(Math.random() * 4294967296); } }).getRandomValues(buf);
+    return buf[0] % 3;
+  }
+
+  /** Resolve one round: returns { cop, result: 'win'|'lose'|'draw' }. Pure, no state change. */
+  rpsRound(playerPick) {
+    const me = typeof playerPick === 'number' ? playerPick : RPS_HANDS.indexOf(playerPick);
+    const cop = this.rpsCopPick(me);
+    const d = (me - cop + 3) % 3;     // rock(0) beats scissors(2), paper(1) beats rock, scissors(2) beats paper
+    return { cop, result: d === 0 ? 'draw' : d === 1 ? 'win' : 'lose' };
+  }
+
+  luckWin() {
+    if (this.state !== 'dead' || !this.run || !this.run.luckOffers) return false;
+    this._doRevive({ free: true, quiet: true });   // the cop's line already played at the reveal
+    return true;
+  }
+
+  luckLose() {
+    if (this.run) this.run.luckLost = true;
+  }
+
+  _doRevive(opts = {}) {
     this.dizzy = 0;
-    this.reviveCount++;
+    if (!opts.free) this.reviveCount++;
     this.save.write();
     // clear the immediate neighbourhood and lift the player
     this.player.dead = false;
@@ -421,7 +461,7 @@ export class Game {
     this.slowmo = 1;
     this.state = 'running';
     this.audio.init(); this.audio.startMusic();
-    this.audio.say('revive');
+    if (!opts.quiet) this.audio.say('revive');
     this.emit('revived');
   }
 
@@ -669,6 +709,7 @@ export class Game {
     const dt = Math.min(0.25, wall) * this.slowmo;   // camera / particles: clamp so a hidden tab can't fling them
     this.fx.update(dt);
     this._updateCamera(dt);
+    if (this.standoff) this.standoff.update(Math.min(0.1, wall));
     this._render();
   }
 
@@ -974,5 +1015,5 @@ export class Game {
     this.sun.target.updateMatrixWorld();
   }
 
-  _render() { this.renderer.render(this.scene, this.camera); }
+  _render() { if (this.standoff) this.standoff.render(this.renderer); else this.renderer.render(this.scene, this.camera); }
 }

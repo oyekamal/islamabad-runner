@@ -11,7 +11,7 @@ import { VOICE_LINES } from '../data/voicelines.js';
 const MIN_GAP = 1.8;        // seconds between ANY two voice lines, so they punctuate instead of chatter
 // Per-trigger cooldowns. Pickups and near-misses cluster (a magnet can sweep three pickups in a
 // few seconds), so the frequent ones need their own, longer gap or they turn into chatter.
-const TRIGGER_GAP = { powerup: 6, closeCall: 5, dizzy: 6, turbo: 4, milestone: 0, highScore: 0, death: 0, revive: 0 };
+const TRIGGER_GAP = { powerup: 6, closeCall: 5, dizzy: 6, turbo: 4, milestone: 0, highScore: 0, death: 0, revive: 0, rpsWin: 0, rpsLose: 0 };
 const BASE = 'voice/';
 
 export class Voice {
@@ -131,6 +131,10 @@ export class Voice {
         a._osc('sawtooth', 300, t, 0.55, 0.22, 90); a._osc('triangle', 150, t, 0.6, 0.14, 45); break;
       case 'revive':
         syl(t, 260, 520, 0.2); break;
+      case 'rpsWin':                                       // cop's grudging "oh... fine!" : two-step down then a shrug up
+        syl(t, 420, 300, 0.16, 0.22); syl(t + 0.2, 300, 260, 0.14, 0.2); syl(t + 0.4, 340, 520, 0.2, 0.2); break;
+      case 'rpsLose':                                      // whistle blast + "chalo!" thump
+        a._osc('square', 1900, t, 0.22, 0.1, 1700); syl(t + 0.28, 260, 200, 0.2, 0.26); break;
       case 'dizzy':                                        // woozy wobble
         a._osc('sine', 420, t, 0.5, 0.16, 300); a._osc('sine', 300, t + 0.1, 0.5, 0.14, 440); break;
       default: syl(t, 360, 480);

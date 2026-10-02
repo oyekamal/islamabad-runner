@@ -62,6 +62,16 @@ export const VOICE_LINES = {
     L('rv_chalo', 'Chalo phir se!', 'Off we go again!'),
     L('rv_shukriya', 'Shukriya!', 'Thank you!'),
   ],
+  // "Try your luck?" standoff: the cop concedes / marches the biker off
+  rpsWin: [
+    L('rw_ustaad', 'Maan gaya ustaad!', 'I admit it, you got me, master!'),
+    L('rw_chalja', 'Chal ja, maan gaya!', 'Go on, off you go, I give in!'),
+    L('rw_haar', 'Haar gaya main!', 'I lost!'),
+  ],
+  rpsLose: [
+    L('rl_thane', 'Chalo thane!', 'Off to the station!'),
+    L('rl_baitho', 'Chal, baith gaadi mein!', 'Get in the van!'),
+  ],
   // teargas
   dizzy: [
     L('dz_ankhen', 'Ankhen band ho gayin!', 'My eyes have shut!'),

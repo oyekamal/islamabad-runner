@@ -24,7 +24,7 @@ check('game runs normally regardless of voice clips', moved && run.state === 'ru
 // every trigger must be safe to fire, recorded or not
 const fired = await page.evaluate(() => {
   const g = window.__game, out = {};
-  for (const t of ['powerup', 'closeCall', 'turbo', 'milestone', 'highScore', 'death', 'revive', 'dizzy']) {
+  for (const t of ['powerup', 'closeCall', 'turbo', 'milestone', 'highScore', 'death', 'revive', 'dizzy', 'rpsWin', 'rpsLose']) {
     g.audio.voice._lastAt = -Infinity;
     try { out[t] = g.audio.say(t); } catch (e) { out[t] = 'THREW: ' + e.message; }
   }
