@@ -19,6 +19,11 @@ const POWERUP_COLORS = { jetpack: 0xff4d2b, sneakers: 0xff3333, magnet: 0xff5a5a
 // Flight height. Must stay under the Metro bridge deck (slab 6.70-7.30 m; rider is +2.0 m
 // above this value) and over the tallest barrier (road_closed_gantry yTop 3.0).
 const FLY_ALTITUDE = 4.2;
+// Running camera: further back with a tight lens (a telephoto chase cam). Obstacles 30 m ahead come out
+// ~2x the on-screen area of a wide close cam, the horizon sits ~1/3 down the screen, and the rangers --
+// who follow 3-11 m behind the rider -- are still in frame when they close in (tools/qa/chase-shot.mjs).
+// Clean-running rangers at farDist (11 m) sit just under/behind the lens and stay out of shot as before.
+const CAM = { h: 5.0, back: 11.5, lookY: 2.3, fov: 38 };
 const DIZZY_TIME = 5;         // seconds of teargas wooziness (does not stack past this)
 const STEP = 1 / 60;          // fixed simulation substep
 const MAX_STEPS = 4;          // per rendered frame; anything beyond is dropped
@@ -251,7 +256,7 @@ export class Game {
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     // wider screens see less vertical => keep the runner nicely framed
-    this.baseFov = w > h ? 48 : 56;   // a touch tighter: obstacles read bigger at 30 m
+    this.baseFov = w > h ? CAM.fov - 6 : CAM.fov;
     this.camera.fov = this.baseFov;
     this.camera.updateProjectionMatrix();
   }
@@ -990,9 +995,9 @@ export class Game {
       const yFollow = p.flying ? p.y - 0.6 : Math.min(p.y, p.groundY + 0.6) * 0.9;
       this._camY = this._camY === undefined ? yFollow : this._camY + (yFollow - this._camY) * Math.min(1, dt * 5);
       // speed reads as speed: camera drops, pulls back and widens as the run accelerates
-      const target = new THREE.Vector3(p.x * 0.5, this._camY + 4.4 - speedPull * 0.4, p.z + 9.2 + speedPull * 1.2);   // far enough back that the rangers stay in frame
+      const target = new THREE.Vector3(p.x * 0.5, this._camY + CAM.h - speedPull * 0.4, p.z + CAM.back + speedPull * 1.2);   // see CAM
       cam.position.lerp(target, Math.min(1, dt * 10));
-      cam.lookAt(p.x * 0.5, this._camY + 3.4, p.z - 8);   // flatter pitch: road <= ~30% of the frame, more street + skyline (tools/qa/chase-shot.mjs: rangers still in frame)
+      cam.lookAt(p.x * 0.5, this._camY + CAM.lookY, p.z - 8);
     }
     // teargas: the world tips and swims until it wears off
     if (this.dizzy > 0) {
@@ -1015,7 +1020,7 @@ export class Game {
     this.skyline.position.z = p.z;
     if (this.skyFaisal) {
       const d = ((this.distance || 0) % ZONE_LENGTH + ZONE_LENGTH) % ZONE_LENGTH;
-      this.skyFaisal.visible = !(d > 120 && d < 300);                 // trackside Faisal Mosque at ~264 m
+      this.skyFaisal.visible = d < 120;   // its own zone only (Faisal Avenue), and not while the trackside one (~264 m) is in view
       this.skyCentaurus.visible = (d < 700 || d > 2600) && !(d > 300 && d < 470);   // Blue Area / Jinnah Ave only; trackside one at ~450 m
     }
     this.clouds.position.z = p.z;

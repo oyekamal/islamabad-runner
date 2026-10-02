@@ -676,7 +676,7 @@ def container(idx):
 def container_truck():
     """Pakistani Bedford truck (12 m, roof ridable at 2.6 m like a container): truck-art cargo body
     painted on every side, chamak-patti strips and chains, a decorated cab at the far end."""
-    body_m = mat("ta_wood", "#f5b400"); dark = mat("truck_dark", "#2b2b2b")
+    body_m = mat("ta_wood_hot", "#ffc400"); dark = mat("truck_dark", "#2b2b2b")
     cab = mat("truck_cab", "#1f6fd1"); steel = mat("steel", "#5b6770")
     glass = mat("glass", "#8fd3ff", rough=0.2)
     o = []
@@ -685,6 +685,11 @@ def container_truck():
     o.append(box("chassis", (TRAIN_W - 0.2, L - 0.4, 0.3), (0, L / 2, 0.75), steel))
     o.append(box("cargo", (TRAIN_W, bl, TRAIN_H - 0.95), (0, bl / 2 + 0.05, 0.95 + (TRAIN_H - 0.95) / 2), body_m))
     o.append(box("cargo_rim", (TRAIN_W + 0.06, bl, 0.12), (0, bl / 2 + 0.05, TRAIN_H - 0.06), mat("ta_red", "#d6202b")))
+    black = mat("outline_black", "#141414")
+    for sx in (-1, 1):       # dark corner posts + sill: a crisp outline round the painted body
+        for yy in (0.05, bl + 0.05):
+            o.append(box("edge_post", (0.1, 0.1, TRAIN_H - 0.9), (sx * (TRAIN_W / 2 + 0.02), yy, 0.95 + (TRAIN_H - 0.9) / 2), black))
+        o.append(box("edge_sill", (0.1, bl, 0.1), (sx * (TRAIN_W / 2 + 0.02), bl / 2 + 0.05, 0.95), black))
     zc = 0.95 + (TRAIN_H - 0.95) / 2
     hh = TRAIN_H - 1.15
     for sx, face in ((-1, '-X'), (1, '+X')):
@@ -712,7 +717,7 @@ def container_truck():
 
 def army_jeep():
     """Olive army jeep, 5 m long, deadly. Origin at the front bumper (the side facing the runner)."""
-    olive = mat("olive", "#5c6b3a")
+    olive = mat("olive_dark_body", "#4a5a26")
     olive_dark = mat("olive_dark", "#3e4a27")
     dark = mat("pr_dark", "#2b2b2b")
     glass = mat("jeep_glass", "#9fc8e0", rough=0.2)
@@ -738,7 +743,7 @@ def army_jeep():
     o.append(box("bumper", (2.1, 0.2, 0.25), (0, 0.15, 0.6), dark))
     for sx in (-1, 1):
         o.append(box("hook", (0.12, 0.2, 0.1), (sx * 0.7, 0.05, 0.62), steel))
-        o.append(cyl("headlight", 0.15, 0.06, (sx * 0.7, 0.22, 1.15), mat("headlamp", "#fff2b0", emissive="#fff2b0", emissive_strength=2), rot=(90, 0, 0), verts=12))
+        o.append(cyl("headlight", 0.2, 0.06, (sx * 0.7, 0.2, 1.15), mat("headlamp_hot", "#ffffff", emissive="#fff6c8", emissive_strength=4), rot=(90, 0, 0), verts=12))
         o.append(cyl("hl_rim", 0.18, 0.04, (sx * 0.7, 0.24, 1.15), dark, rot=(90, 0, 0), verts=12))
         o.append(box("win_side", (0.06, 1.6, 0.6), (sx * 0.96, 3.2, 1.9), glass))
         o.append(box("door_line", (0.02, 0.03, 0.9), (sx * 1.0, 3.2, 1.0), olive_dark))
@@ -837,12 +842,17 @@ def _striped_bar(prefix, width, height, depth, zc, red, white, n=8, shear=0.7):
 def police_barricade():
     """Red/white striped A-frame barricade with the blue bilingual ISLAMABAD POLICE panel - jump over.
     Same footprint as before (TRAIN_W wide, ~1 m tall); collider lives in Track.js."""
-    red = mat("bar_red", "#e0382b")
-    white = mat("bar_white", "#f7f7f7")
-    blue = mat("police_blue", "#1f3a93")
+    red = mat("bar_red_hot", "#ff1f1f")
+    white = mat("bar_white", "#ffffff")
+    blue = mat("police_blue", "#1f4fd6")
+    black = mat("outline_black", "#141414")
     o = []
-    o += _striped_bar("bar_top", TRAIN_W, 0.24, 0.12, 0.84, red, white)
-    o += _striped_bar("bar_low", TRAIN_W, 0.20, 0.12, 0.44, red, white)
+    # black backing board + frame: a dark silhouette outline behind the red/white chevrons
+    o.append(box("backing", (TRAIN_W + 0.08, 0.06, 0.74), (0, 0.07, 0.64), black))
+    o.append(box("frame_top", (TRAIN_W + 0.12, 0.16, 0.06), (0, 0, 0.99), black))
+    o.append(box("frame_bot", (TRAIN_W + 0.12, 0.16, 0.06), (0, 0, 0.30), black))
+    o += _striped_bar("bar_top", TRAIN_W, 0.28, 0.12, 0.84, red, white)
+    o += _striped_bar("bar_low", TRAIN_W, 0.24, 0.12, 0.44, red, white)
     for sx in (-1, 1):
         o.append(box("bar_cap", (0.05, 0.13, 0.26), (sx * (TRAIN_W / 2 - 0.02), 0, 0.84), white))
         o.append(box("bar_cap2", (0.05, 0.13, 0.22), (sx * (TRAIN_W / 2 - 0.02), 0, 0.44), white))
@@ -864,10 +874,12 @@ def road_closed_gantry():
     red = mat("bar_red", "#e0382b")
     o = []
     for sx in (-1, 1):
-        o.append(box("post", (0.12, 0.12, 2.8), (sx * 1.0, 0, 1.4), grey))
-        o.append(box("post_band", (0.14, 0.14, 0.3), (sx * 1.0, 0, 0.6), mat("pr_yellow", "#f5c400")))
+        o.append(box("post", (0.14, 0.14, 2.8), (sx * 1.0, 0, 1.4), mat("outline_black", "#141414")))
+        for k in range(4):
+            o.append(box("post_band", (0.16, 0.16, 0.3), (sx * 1.0, 0, 0.35 + k * 0.6), mat("plank_yellow", "#ffd400")))
     o.append(box("beam", (TRAIN_W + 0.3, 0.14, 0.14), (0, 0, 2.75), grey))
-    o.append(box("board", (TRAIN_W, 0.10, 0.9), (0, 0, 2.15), red))
+    o.append(box("board_outline", (TRAIN_W + 0.12, 0.08, 1.02), (0, 0.03, 2.15), mat("outline_black", "#141414")))
+    o.append(box("board", (TRAIN_W, 0.10, 0.9), (0, 0, 2.15), mat("bar_red_hot", "#ff1f1f")))
     o.append(atlas_quad("board_face", TRAIN_W - 0.04, 0.5, (0, -0.055, 2.15), "closed_sign", '-Y'))
     for k in range(3):   # strip lights hanging off the beam: the board reads at speed
         o.append(box("flasher", (0.18, 0.08, 0.1), (-0.7 + k * 0.7, -0.06, 2.62), mat("flasher", "#ffb000", emissive="#ffb000", emissive_strength=2)))
@@ -875,16 +887,20 @@ def road_closed_gantry():
 
 
 def cones():
-    """Row of three traffic cones across a lane - stumble."""
-    orange = mat("cone_orange", "#ff6a1a")
-    white = mat("bar_white", "#f7f7f7")
-    dark = mat("pr_dark", "#2b2b2b")
+    """Three fat traffic cones joined by a black/yellow plank across the lane - stumble.
+    Same 0.8 m-deep, ~0.9 m-tall lane footprint as before; chunkier + higher contrast so it reads at 30 m."""
+    orange = mat("cone_hot", "#ff5200")
+    white = mat("bar_white", "#ffffff")
+    black = mat("outline_black", "#141414")
+    yellow = mat("plank_yellow", "#ffd400")
     o = []
-    for x in (-0.6, 0.0, 0.6):
-        o.append(box("base", (0.4, 0.4, 0.06), (x, 0, 0.03), dark))
-        o.append(cone("cone", 0.18, 0.05, 0.75, (x, 0, 0.42), orange, verts=12))
-        o.append(cyl("band", 0.14, 0.08, (x, 0, 0.45), white, verts=12))
-        o.append(cyl("band2", 0.10, 0.06, (x, 0, 0.62), white, verts=12))
+    for x in (-0.65, 0.0, 0.65):
+        o.append(box("base", (0.5, 0.5, 0.08), (x, 0, 0.04), black))
+        o.append(cone("cone", 0.24, 0.05, 0.8, (x, 0, 0.46), orange, verts=10))
+        o.append(cyl("band", 0.18, 0.1, (x, 0, 0.48), white, verts=10))
+        o.append(cyl("band2", 0.12, 0.07, (x, 0, 0.67), white, verts=10))
+    for k in range(6):   # striped plank resting on the cones
+        o.append(box("plank", (TRAIN_W * 0.9 / 6, 0.08, 0.16), (-TRAIN_W * 0.45 + (k + 0.5) * TRAIN_W * 0.9 / 6, -0.2, 0.58), yellow if k % 2 else black))
     register(o, "cones", tex="grime", uv_scale=1.0)
 
 
@@ -910,13 +926,14 @@ def tyre_stack():
     same ~1.9 x 1.0 x 0.7 m footprint so collisions, spawns and the tip-over hit animation are unchanged:
     painted truck-art sides, a pyramid of oranges and mangoes, bananas hung from the canopy pole."""
     wood = mat("thela_wood", "#8b5a2b"); dark = mat("pr_dark", "#2b2b2b")
-    orange = mat("orange", "#ff8a1a"); mango = mat("mango", "#f2c230"); banana = mat("banana", "#ffe14a")
+    orange = mat("orange_hot", "#ff7300"); mango = mat("mango_hot", "#ffd21a"); banana = mat("banana", "#ffe14a")
     o = [box("bed", (1.8, 0.9, 0.12), (0, 0, 0.5), wood),
-         box("crate", (1.7, 0.8, 0.14), (0, 0, 0.63), mat("crate", "#c79a5a"))]
+         box("crate", (1.7, 0.8, 0.14), (0, 0, 0.63), mat("crate", "#c79a5a")),
+         box("skirt", (1.86, 0.96, 0.08), (0, 0, 0.24), mat("outline_black", "#141414"))]
     for sx, face in ((-1, '-X'), (1, '+X')):
         o.append(box("side", (0.04, 0.9, 0.24), (sx * 0.9, 0, 0.38), wood))
     for sy, face in ((-1, '-Y'), (1, '+Y')):
-        o.append(box("panel", (1.8, 0.04, 0.24), (0, sy * 0.45, 0.38), mat("thela_green", "#2a9a52")))
+        o.append(box("panel", (1.8, 0.04, 0.24), (0, sy * 0.45, 0.38), mat("thela_green_hot", "#13c457")))
         o.append(atlas_quad("panel_art", 1.7, 0.24, (0, sy * 0.475, 0.38), "thela", face))
     for k in range(9):   # fruit pyramid (low-poly spheres)
         x = -0.6 + (k % 3) * 0.6 + (0.3 if k >= 6 else 0); y = -0.2 + (k // 3 % 2) * 0.4
