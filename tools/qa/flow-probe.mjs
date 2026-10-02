@@ -6,6 +6,7 @@ import { chromium } from 'playwright';
 const BASE = process.env.BASE || 'http://localhost:5199/';
 const CHROME = process.env.CHROME;
 let failures = 0;
+const SLOW = +(process.env.SLOW || 1);   // multiplies the UI-wait timeouts when the machine is loaded (software GL)
 
 function check(name, cond, evidence = '') {
   console.log(`${cond ? 'PASS' : 'FAIL'} — ${name}${evidence ? ' — ' + evidence : ''}`);
@@ -20,12 +21,13 @@ const browser = await chromium.launch({
 async function freshPage(auto = false) {
   const ctx = await browser.newContext({ viewport: { width: 450, height: 800 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
   const page = await ctx.newPage();
+  page.setDefaultTimeout(30000 * SLOW);
   await ctx.addInitScript(() => { try { localStorage.clear(); } catch (e) { /* ignore */ } });
   const errs = [];
   page.on('pageerror', (e) => errs.push(e.message));
   // the news billboards fetch Google News (no CORS header in a plain browser: by design they fall back to evergreen plates), so
   // that blocked request is expected noise here, not a game error
-  page.on('console', (m) => { if (m.type() === 'error' && !/news\.google\.com|blocked by CORS policy/.test(m.text())) errs.push('console.error: ' + m.text()); });
+  page.on('console', (m) => { if (m.type() === 'error' && !/news\.google\.com|blocked by CORS policy/.test(m.text() + ' ' + (m.location().url || '')) && !/^Failed to load resource: net::ERR_FAILED$/.test(m.text())) errs.push('console.error: ' + m.text()); });
   await page.goto(BASE + (auto ? '?auto=1' : ''), { waitUntil: 'load' });
   await page.waitForFunction(() => window.__ready === true, null, { timeout: 60000 });
   if (!auto) {
@@ -40,7 +42,7 @@ async function freshPage(auto = false) {
 {
   const { ctx, page, errs } = await freshPage(false);
   await page.click('[data-act="play"]');
-  await page.waitForSelector('.tutorial', { timeout: 5000 });
+  await page.waitForSelector('.tutorial', { timeout: 5000 * SLOW });
   const step0 = await page.textContent('.tutorial');
   check('GAP1: fresh run shows tutorial step 1 (lanes)', /CHANGE LANES/.test(step0), step0);
 
@@ -52,27 +54,27 @@ async function freshPage(auto = false) {
 
   // Die during step 1 (before any swipe) — tutorialDone must NOT flip true.
   await page.evaluate(() => window.__game._die('container'));
-  await page.waitForSelector('.panel.gameover', { timeout: 5000 });
+  await page.waitForSelector('.panel.gameover', { timeout: 5000 * SLOW });
   const tutorialDoneAtDeath = await page.evaluate(() => window.__game.save.data.tutorialDone);
   check('GAP1: tutorialDone still false after dying mid-tutorial (step 4-5 never shown)', tutorialDoneAtDeath === false, String(tutorialDoneAtDeath));
 
   await page.evaluate(() => document.querySelector('.panel.gameover')?.classList.add('expired'));   // Play again / Home appear once the Try-your-luck window ends
   await page.click('[data-act="home"]');
-  await page.waitForSelector('[data-act="play"]', { timeout: 5000 });
+  await page.waitForSelector('[data-act="play"]', { timeout: 5000 * SLOW });
   await page.click('[data-act="play"]');
-  await page.waitForSelector('.tutorial', { timeout: 5000 });
+  await page.waitForSelector('.tutorial', { timeout: 5000 * SLOW });
   const step1 = await page.textContent('.tutorial');
   check('GAP1: next startRun resumes at step 2 (jump), not step 1 again', /JUMP/.test(step1), step1);
 
   // Fast-forward to the final step and confirm tutorialDone only flips once it is actually shown+completed.
   await page.evaluate(() => { const s = window.__game.save.data; s.tutorialStep = 4; s.tutorialDone = false; s.write ? s.write() : window.__game.save.write(); });
   await page.evaluate(() => window.__game._die('container'));
-  await page.waitForSelector('.panel.gameover', { timeout: 5000 });
+  await page.waitForSelector('.panel.gameover', { timeout: 5000 * SLOW });
   await page.evaluate(() => document.querySelector('.panel.gameover')?.classList.add('expired'));   // Play again / Home appear once the Try-your-luck window ends
   await page.click('[data-act="home"]');
-  await page.waitForSelector('[data-act="play"]', { timeout: 5000 });
+  await page.waitForSelector('[data-act="play"]', { timeout: 5000 * SLOW });
   await page.click('[data-act="play"]');
-  await page.waitForSelector('.tutorial', { timeout: 5000 });
+  await page.waitForSelector('.tutorial', { timeout: 5000 * SLOW });
   const step4 = await page.textContent('.tutorial');
   check('GAP1: resumed run shows final step 5 (turbo)', /TURBO/.test(step4), step4);
   const doneBeforeComplete = await page.evaluate(() => window.__game.save.data.tutorialDone);
@@ -90,12 +92,12 @@ async function freshPage(auto = false) {
 {
   const { ctx, page, errs } = await freshPage(false);
   await page.click('[data-act="play"]');
-  await page.waitForSelector('#hud', { timeout: 5000 });
+  await page.waitForSelector('#hud', { timeout: 5000 * SLOW });
   const hudVisibleWhileRunning = await page.evaluate(() => getComputedStyle(document.querySelector('#hud')).display !== 'none');
   check('BUG-pre: HUD visible while running (sanity)', hudVisibleWhileRunning);
 
   await page.evaluate(() => window.__game._die('container'));
-  await page.waitForSelector('.panel.gameover', { timeout: 5000 });
+  await page.waitForSelector('.panel.gameover', { timeout: 5000 * SLOW });
 
   const hudHiddenAtGameOver = await page.evaluate(() => { const h = document.querySelector('#hud'); return h ? getComputedStyle(h).display === 'none' : true; });
   check('BUG: HUD (pause/turbo) is hidden while game-over overlay is up', hudHiddenAtGameOver);
@@ -115,9 +117,9 @@ async function freshPage(auto = false) {
 
   await page.evaluate(() => document.querySelector('.panel.gameover')?.classList.add('expired'));   // Play again / Home appear once the Try-your-luck window ends
   await page.click('[data-act="home"]');
-  await page.waitForSelector('[data-act="play"]', { timeout: 5000 });
+  await page.waitForSelector('[data-act="play"]', { timeout: 5000 * SLOW });
   await page.click('[data-act="play"]');
-  await page.waitForSelector('#hud', { timeout: 5000 });
+  await page.waitForSelector('#hud', { timeout: 5000 * SLOW });
   const hudVisibleAfterReplay = await page.evaluate(() => getComputedStyle(document.querySelector('#hud')).display !== 'none');
   check('BUG: HUD restored (visible again) on the next run', hudVisibleAfterReplay);
 
@@ -129,7 +131,7 @@ async function freshPage(auto = false) {
 {
   const { ctx, page, errs } = await freshPage(false);
   await page.click('[data-act="play"]');
-  await page.waitForSelector('#hud', { timeout: 5000 });
+  await page.waitForSelector('#hud', { timeout: 5000 * SLOW });
   await page.evaluate(() => {
     const g = window.__game;
     g.save.data.highScore = 99999;   // guarantee this run is NOT a record
@@ -138,7 +140,7 @@ async function freshPage(auto = false) {
     g.run.coins = 7;
   });
   await page.evaluate(() => window.__game._afterDeath());   // skip the dying/hitstop timers, go straight to the gameOver payload
-  await page.waitForSelector('.panel.gameover', { timeout: 5000 });
+  await page.waitForSelector('.panel.gameover', { timeout: 5000 * SLOW });
   const panelText = (await page.locator('.panel.gameover').textContent()).replace(/\s+/g, ' ');
   check('GAP3: game-over panel shows a Bank line', /Bank\s+[\d,]+/.test(panelText), panelText.match(/Bank[^·]*(·[^<]*)?/)?.[0] || '(no Bank line)');
   check('GAP3: game-over panel shows a "short of your best" score line', /short of your best/i.test(panelText), panelText.match(/[\d,]+ pts short of your best/)?.[0] || '(no score-short line)');
@@ -151,7 +153,7 @@ async function freshPage(auto = false) {
 // ------------------------------------------------------------------ GAP 2b: guaranteed key pickup within the first 500 m
 {
   const { ctx, page, errs } = await freshPage(true);   // ?auto=1 starts the run immediately, no menu/tutorial in the way
-  await page.waitForFunction(() => window.__game && window.__game.state === 'running', null, { timeout: 10000 });
+  await page.waitForFunction(() => window.__game && window.__game.state === 'running', null, { timeout: 10000 * SLOW });
   await page.evaluate(() => {
     const g = window.__game, t = g.track;
     window.__pickupLog = [];
@@ -176,7 +178,7 @@ async function freshPage(auto = false) {
       else g._onInput(lane < 0 ? 'right' : 'left');
     }, 120);
   });
-  const deadline = Date.now() + 90000;
+  const deadline = Date.now() + 90000 * SLOW;   // wall-clock bound: game time only tracks wall time when the renderer keeps ~30 fps
   let reached600 = false, finalDist = 0, finalState = '';
   while (Date.now() < deadline) {
     await page.waitForTimeout(500);
@@ -212,7 +214,7 @@ async function freshPage(auto = false) {
 // (Save.js) + Track.reset() primes sincePickup so the first pickup spawns inside the first block.
 {
   const { ctx, page, errs } = await freshPage(true);   // ?auto=1, fresh localStorage → fresh save (keys should default to 1)
-  await page.waitForFunction(() => window.__game && window.__game.state === 'running', null, { timeout: 10000 });
+  await page.waitForFunction(() => window.__game && window.__game.state === 'running', null, { timeout: 10000 * SLOW });
   const keysOnFreshSave = await page.evaluate(() => window.__game.save.data.keys);
   check('GAP A: a brand-new save starts with 1 key (one revive in hand)', keysOnFreshSave === 1, `keys=${keysOnFreshSave}`);
 
