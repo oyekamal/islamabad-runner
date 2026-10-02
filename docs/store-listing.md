@@ -23,7 +23,7 @@ FEATURES
 • 50 mission sets that raise your score multiplier up to 30x
 • Daily Word Hunt with streak rewards, keys to revive, local leaderboard
 • Islamabad landmarks: Faisal Mosque, Centaurus, Pakistan Monument, the Metro Bus, chai dhabas, rickshaws and the container stacks of D-Chowk
-• No ads, no in-app purchases, no account, works fully offline
+• No ads, no in-app purchases, no account; playable fully offline (weather and news are optional extras that need a connection)
 
 "You reached D-Chowk! Mobile internet still blocked. But you made it."
 
@@ -37,5 +37,13 @@ FEATURES
 - `feature-graphic-1024x500.png` – feature graphic
 - `screenshots/` – phone screenshots (generate with `node tools/play.js`)
 
-## Data safety form
-No data collected, no data shared. Data stored on device only.
+## What's new in 1.5.0 (versionCode 8)
+- NEW: Try your luck! Caught by the police? Play rock-paper-scissors against Ranger sahab. Win and you ride on for free.
+- NEW: Live Islamabad news on the roadside billboards (headlines in English and Urdu), with friendly evergreen signs when you are offline.
+- NEW: Islamabad rebuilt. New painted roads, Blue Area and Jinnah Avenue buildings, truck art, Margalla hills, Faisal Mosque, Centaurus, Monument and Parliament skylines.
+- Telephoto chase camera, clearer obstacles and rangers, a billboard in every zone.
+
+(Play "What's new" text, max 500 chars: "Try your luck! Caught by the police? Beat Ranger sahab at rock-paper-scissors to ride on free. Live Islamabad news on the billboards. Islamabad rebuilt: new roads, buildings, truck art, Margalla hills and landmarks. Sharper chase camera and a billboard in every zone.")
+
+## Data safety form (UPDATE REQUIRED for 1.5.0)
+Since 1.5.0 the app declares the INTERNET permission and makes two optional network requests, only to show the real weather and news headlines: Open-Meteo (Islamabad weather; no user location, no identifiers) and Google News RSS (headlines; no identifiers). Nothing is sent about the user and nothing is stored off-device. In the Play data-safety form: still "no data collected" and "no data shared" (no personal or device identifiers leave the device), but the answers must be re-submitted for this release, and `public/privacy.html` should mention the two requests. The game is fully playable offline; both features fall back silently.
