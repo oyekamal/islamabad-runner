@@ -153,13 +153,7 @@ function streakTexture() {
 }
 
 /** Explicit bone offsets stacked on the widest-stride Run frame. 'F' = front side limb, 'B' = back side limb (resolved at runtime). */
-// (values found by a hill-climb against the numeric targets checked in tools/qa/rps-probe.mjs; see Standoff.measurePose)
-const SPRINT = { lean: 0.482, yaw: 0.897, bones: [
-  ['UpperLegF', -2.143, 0, -0.319], ['LowerLegF', 0.776, 0, 0.046],
-  ['UpperLegB', 1.697, 0, 0.384], ['LowerLegB', -0.6, 0, -0.306],
-  ['UpperArmF', -0.234, 0, 0.182], ['LowerArmF', -1.218, 0, 0.017],
-  ['UpperArmB', -0.1, 0, -0.189], ['LowerArmB', -1.752, 0, -0.159],
-  ['Head', -0.245, -0.375, 0] ] };
+const SPRINT = { lean: 0.35, yaw: -1.0, head: [-0.3, 1.0, 0] };
 
 export class Standoff {
   constructor(game) {
@@ -176,7 +170,7 @@ export class Standoff {
     this.bg = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: backdropTexture(), depthTest: true, depthWrite: false }));
     this.neutralTex = this.bg.material.map;
     this.bg.renderOrder = -3; this.camera.add(this.bg);
-    this.streaks = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: streakTexture(), transparent: true, depthTest: true, depthWrite: false }));
+    this.streaks = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: streakTexture(), transparent: true, depthTest: true, depthWrite: false, side: THREE.DoubleSide }));
     this.streaks.renderOrder = -1; this.streaks.visible = false; this.camera.add(this.streaks);
     this.rays = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: raysTexture(), transparent: true, depthTest: true, depthWrite: false }));
     this.rays.renderOrder = -2; this.camera.add(this.rays);
@@ -262,7 +256,7 @@ export class Standoff {
     cam.lookAt(0, 0.85 + 0.32 * e + 0.75 * this.lw * (1 - e), 0);
     const d = 20, hgt = 2 * d * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
     const ta = 512 / 910, vw = hgt * aspect;       // cover-fit the backdrop art
-    this.streaks.position.set(0, 0, -d + 2); { const k = (d - 2) / d; this.streaks.scale.copy(this.bg.scale).multiplyScalar(k); }
+    this.streaks.position.set(0, 0, -d + 2); { const k = (d - 2) / d; this.streaks.scale.copy(this.bg.scale).multiplyScalar(k); this.streaks.scale.x *= -1; }   // mirrored: he runs toward screen-left, the trail streams off to the right
     this.bg.position.set(0, 0, -d);
     if (aspect > ta) this.bg.scale.set(vw, vw / ta, 1); else this.bg.scale.set(hgt * ta, hgt, 1);
     this.rays.position.set(0, hgt * 0.12, -d + 1); this.raysBase = hgt * 1.7; if (this.mood !== 'win') this.rays.scale.setScalar(this.raysBase);
@@ -319,12 +313,14 @@ export class Standoff {
     const bodyH = Math.max(footF.y, footB.y) - head.y;
     const arm = (sd) => { const s0 = sc(w('UpperArm' + sd)), e = sc(w('LowerArm' + sd)), wr = sc(tip('LowerArm' + sd, 'UpperArm' + sd, 'LowerArm' + sd)); const a = Math.atan2(s0.y - e.y, s0.x - e.x), b = Math.atan2(wr.y - e.y, wr.x - e.x); let d = Math.abs(a - b) * 180 / Math.PI; if (d > 180) d = 360 - d; return { s: s0, e, wr, elbow: d }; };
     const aF = arm(f), aB = arm(bk);
+    const shL = sc(w('UpperArmL')), shR = sc(w('UpperArmR')), shMid = { x: (shL.x + shR.x) / 2, y: (shL.y + shR.y) / 2 };
     const dirX = 1;                                                        // he runs toward screen-right (streaks trail off to the left)
     const mid = { y: (hip.y + footF.y) / 2 };
     const thighDeg = Math.abs(Math.atan2(kneeF.x - hipF.x, kneeF.y - hipF.y)) * 180 / Math.PI;
     return { bodyH, kneeLift: (mid.y - kneeF.y) / bodyH, backFootBehind: (hip.x - footB.x) * dirX / bodyH, thighDeg,
-      lean: Math.atan2((neck.x - hip.x) * dirX, hip.y - neck.y) * 180 / Math.PI, elbowF: aF.elbow, elbowB: aB.elbow,
+      lean: Math.atan2(Math.abs(shMid.x - hip.x), hip.y - shMid.y) * 180 / Math.PI, elbowF: aF.elbow, elbowB: aB.elbow,
       fistF: { dx: (aF.wr.x - hip.x) * dirX / bodyH, dy: (hip.y - aF.wr.y) / bodyH }, fistB: { dx: (aB.wr.x - hip.x) * dirX / bodyH, dy: (hip.y - aB.wr.y) / bodyH },
+      headBox: (() => { const c = sc(w('Head').add(new V(0, 0.2, 0))), e = sc(w('Head').add(new V(0.3, 0.2, 0))); const r = Math.abs(e.x - c.x); return { x: c.x - r, y: c.y - r, w: 2 * r, h: 2 * r }; })(),
       torso: (hip.y - neck.y) / bodyH, sepFeet: Math.abs(footF.x - footB.x) / bodyH, sepFists: Math.abs(aF.wr.x - aB.wr.x) / bodyH };
   }
   setStreaks(on) { this.streaks.visible = !!on; }
@@ -401,14 +397,7 @@ export class Standoff {
     }
     for (const [bn, r0] of this.baseRot) bn.rotation.copy(r0);   // reset to bind pose, then let the clips animate what they own
     if (this.plainBg) this.rays.material.opacity = 0.1;
-    if (this.pose === 'sprint') {
-      if (this.sprintT === undefined) {                // find the frame with the most leg separation, once
-        const run = this.ranger.actions.Run; for (const o of Object.values(this.ranger.actions)) { o.stop(); } run.reset(); run.setEffectiveWeight(1); run.fadeIn(0); run.play(); const dur = run.getClip().duration; let best = 0, bt = 0; const L = this.bones.UpperLegL, R = this.bones.UpperLegR;
-        for (let i = 0; i < 40; i++) { for (const [bn, r0] of this.baseRot) bn.rotation.copy(r0); this.ranger.mixer.setTime(dur * i / 40); this.ranger.root.updateMatrixWorld(true); const pl = new THREE.Vector3(), pr = new THREE.Vector3(); this.bones.LowerLegL.getWorldPosition(pl); this.bones.LowerLegR.getWorldPosition(pr); const sep = Math.abs(pl.z - pr.z) + 0.3 * Math.abs(pl.y - pr.y); if (sep > best) { best = sep; bt = dur * i / 40; } }
-        this.sprintT = bt; this.ranger.mixer.setTime(bt); this.ranger.root.updateMatrixWorld(true); const q1 = new THREE.Vector3(), q2 = new THREE.Vector3(); this.bones.LowerLegL.getWorldPosition(q1); this.bones.LowerLegR.getWorldPosition(q2); this.fwdIsL = q1.z < q2.z;
-      }
-      this.ranger.mixer.setTime(this.sprintT);
-    } else this.ranger.mixer.update(dt);
+    if (this.pose !== 'sprint') this.ranger.mixer.update(dt);   // sprint is a pure bone pose (bind pose + offsets), no clip
     this.sideK += (this.sideT - this.sideK) * Math.min(1, dt * 6);
     if (this.bikerHolder.visible) {                       // the biker: a proud little hop
       this.biker.mixer.update(dt);
@@ -440,10 +429,14 @@ export class Standoff {
       add('UpperArmL', 0, 0, 0.5 * k);
       const T = [0, 0, -1.57, -0.5, 0, 0];      // arm thrown out toward the edge of the screen, finger-thumb pointing the way
       add('UpperArmR', T[0] * k, T[1] * k, T[2] * k); add('LowerArmR', T[3] * k, T[4] * k, T[5] * k);
-    } else if (this.pose === 'sprint') {                // the Run clip frozen at its strongest stride (most leg separation), leaning forward ~15 degrees
+    } else if (this.pose === 'sprint') {                // bind pose + explicit offsets (the round-22 runner): upright-ish torso, leg split, opposite arm pump
       const P = (typeof window !== 'undefined' && window.__sp) || SPRINT;
-      lean = P.lean; yaw = P.yaw; bob = 0.3; sc = 0.82;
-      if (this.sprintT !== undefined) { const f = this.fwdIsL ? 'L' : 'R', bk = this.fwdIsL ? 'R' : 'L'; for (const [nm, x, y, z] of P.bones) add(nm.replace('F', f).replace('B', bk), x, y, z); }
+      lean = P.lean; yaw = P.yaw; bob = 0.3; sc = 0.95;
+      add('UpperLegL', -1.3, 0, 0.5); add('LowerLegL', 1.6, 0, 0);
+      add('UpperLegR', 0.65, 0, 0); add('LowerLegR', 0.4, 0, 0);
+      add('UpperArmR', -1.1, 0, -0.2); add('LowerArmR', -1.4, 0, 0);
+      add('UpperArmL', 0.9, 0, 0.2); add('LowerArmL', -0.5, 0, 0);
+      add('Head', P.head[0], P.head[1], P.head[2]);        // head yaw is independent of the body yaw: it turns back toward the camera
     } else if (this.pose === 'march') {                 // striding, leaning into it, turned a little: a triumphant march
       lean = 0.2; yaw = -0.45; bob = Math.abs(Math.sin(t * 7)) * 0.06; sc = 0.92;
       add('Head', 0.0, 0.2, -0.05);
@@ -453,8 +446,8 @@ export class Standoff {
       add('UpperArmR', -2.6 * k, 0, 0.35 * k); add('LowerArmR', -0.7 * k, 0, 0);
     }
     h.scale.setScalar(sc);
-    h.position.y = bob; h.position.x = -0.4 * this.sideK - (this.pose === 'sprint' ? 0.45 : 0); h.position.z = -0.5 * this.sideK;
-    h.rotation.order = this.pose === 'sprint' ? 'YXZ' : 'XYZ';   // sprint: yaw first, then lean about his own facing axis (so the lean is along his direction of travel)
+    h.position.y = bob; h.position.x = -0.4 * this.sideK; h.position.z = -0.5 * this.sideK;
+    h.rotation.order = this.pose === 'sprint' ? 'YXZ' : 'XYZ';   // sprint: yaw first, then lean about his own facing axis, so the lean shows on screen   // sprint: yaw first, then lean about his own facing axis (so the lean is along his direction of travel)
     h.rotation.x = lean; h.rotation.y = yaw;
 
     // screen shake on the count
