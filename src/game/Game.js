@@ -14,6 +14,31 @@ import { MISSION_SETS, MAX_MULTIPLIER, DAILY_WORDS, DAILY_REWARDS } from '../dat
 const POWERUP_COLORS = { jetpack: 0xff4d2b, sneakers: 0xff3333, magnet: 0xff5a5a, multiplier: 0x3d8bff, biryani: 0xffb347, key: 0xffd53d, token: 0x7b3fe4, letter: 0xffffff, msg_bubble: 0x25a244 };
 // Flight height. Must stay under the Metro bridge deck (slab 6.70-7.30 m; rider is +2.0 m
 // above this value) and over the tallest barrier (road_closed_gantry yTop 3.0).
+// ---- colour grade, compiled into every built-in material (Lambert/Basic) -- no extra render pass.
+// Runs after tone/colour-space conversion, so it works in display space:
+//  * warm highlights / cool shadows, faded out above luma ~0.9 so whites (the Faisal Mosque) stay white
+//  * a touch of saturation
+//  * distant fog leans warm (the haze near the horizon), near fog stays the cool blue
+// The sky (ShaderMaterial) is graded separately in its own shader. Weather/day-night only change
+// light + fog colours, so the grade follows them automatically.
+if (!THREE.ShaderChunk.__irGrade) {
+  THREE.ShaderChunk.__irGrade = true;
+  THREE.ShaderChunk.fog_fragment = THREE.ShaderChunk.fog_fragment.replace(
+    'gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );',
+    'gl_FragColor.rgb = mix( gl_FragColor.rgb, mix( fogColor, fogColor * vec3( 1.07, 1.0, 0.9 ), smoothstep( 0.55, 1.0, fogFactor ) ), fogFactor );');
+  THREE.ShaderChunk.dithering_fragment = `
+  {
+    vec3 gc = gl_FragColor.rgb;
+    float gL = dot( gc, vec3( 0.299, 0.587, 0.114 ) );
+    gc = mix( vec3( gL ), gc, 1.1 );
+    float hi = smoothstep( 0.42, 0.72, gL ) * ( 1.0 - smoothstep( 0.86, 0.98, gL ) );
+    float lo = 1.0 - smoothstep( 0.06, 0.42, gL );
+    gc += vec3( 0.045, 0.018, -0.035 ) * hi + vec3( -0.015, 0.0, 0.035 ) * lo;
+    gl_FragColor.rgb = clamp( gc, 0.0, 1.0 );
+  }
+` + THREE.ShaderChunk.dithering_fragment;
+}
+
 const FLY_ALTITUDE = 4.2;
 // Running camera: further back with a tight lens (a telephoto chase cam). Obstacles 30 m ahead come out
 // ~2x the on-screen area of a wide close cam, the horizon sits ~1/3 down the screen, and the rangers --
@@ -62,6 +87,11 @@ export class Game {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: this.quality === 'high', powerPreference: 'high-performance' });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.NoToneMapping;
+    if (typeof document !== 'undefined' && !document.getElementById('ir-vignette')) {
+      const v = document.createElement('div'); v.id = 'ir-vignette';
+      v.style.cssText = 'position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 58%, rgba(40,20,10,0.22) 100%)';
+      canvas.insertAdjacentElement('afterend', v);   // after the canvas, before #ui: under the HUD
+    }
     this._applyQuality(this.quality);
 
     this.scene = new THREE.Scene();
@@ -154,7 +184,7 @@ export class Game {
   }
 
   _buildLights() {
-    this.hemi = new THREE.HemisphereLight(0xc4ddff, 0xa89f86, 1.25);   // cool sky fill = cool shadows, neutral warm bounce
+    this.hemi = new THREE.HemisphereLight(0xc4ddff, 0xbab2a0, 1.25);   // cool sky fill = cool shadows, neutral warm bounce
     this.scene.add(this.hemi);
     const sun = new THREE.DirectionalLight(0xfff4e0, 1.9);
     sun.position.set(-6, 14, 8);
@@ -983,20 +1013,20 @@ export class Game {
       const d = ((this.distance || 0) % ZONE_LENGTH + ZONE_LENGTH) % ZONE_LENGTH;
       if (!this._frustum) { this._frustum = new THREE.Frustum(); this._pv = new THREE.Matrix4(); }
       cam.updateMatrixWorld(); this._pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); this._frustum.setFromProjectionMatrix(this._pv);
-      let twinF = false, twinC = false;
+      let twinF = false, twinC = false, twinM = false;
       for (const dd of this.track.decor) {
         const n = dd.mesh.userData.poolName;
         // only counts when it is close enough to actually read (fog hides it beyond ~200 m)
-        if ((n === 'landmark_faisal' || n === 'centaurus' || n === 'landmark_monument') && dd.mesh.visible && p.z - dd.z < 220 && this._frustum.intersectsObject(dd.mesh)) { if (n === 'centaurus') twinC = true; else twinF = true; }
+        if ((n === 'landmark_faisal' || n === 'landmark_centaurus' || n === 'landmark_monument') && dd.mesh.visible && p.z - dd.z < 220 && this._frustum.intersectsObject(dd.mesh)) { if (n === 'landmark_centaurus') twinC = true; else if (n === 'landmark_monument') twinM = true; else twinF = true; }
       }
       const monZone = d > 1550 && d < 1950;
-      this.skyFaisal.visible = d < 2600 && !twinF && !monZone;
-      this.skyMonument.visible = monZone;
-      this.skyCentaurus.visible = d < 700 || d > 2600;   // Blue Area + Jinnah Ave / D-Chowk (R6); no trackside twin any more
+      this.skyFaisal.visible = d < 2600 && !twinF && !twinM && !monZone;
+      this.skyMonument.visible = monZone && !twinM;   // never two monuments at once
+      this.skyCentaurus.visible = (d < 700 || d > 2600) && !twinC;   // Blue Area + Jinnah Ave / D-Chowk; hides while the trackside one is in view
       this.skyParliament.visible = d > 2600;
     }
     this.clouds.position.z = p.z;
-    this.sun.position.set(p.x - 6, 14, p.z + 8);
+    this.sun.position.set(p.x - 3, 14, p.z + 9);   // more frontal: both verges catch the key (left-verge truck art sat in shade)
     this.sun.target.position.set(p.x, 0, p.z - 10);
     this.sun.target.updateMatrixWorld();
   }

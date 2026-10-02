@@ -26,7 +26,7 @@ export class Track {
   /** inZone block -> [prop, |x|, z offset into the block]; one of each per 3000 m lap. */
   static LANDMARKS = {
     240: ['landmark_faisal', 4.5, 24],   // origin on the kerb: the tent hall itself sits in the (narrow, telephoto) sightline   // |x| small: the portrait view is only ~36 deg wide
-    // (Centaurus is a skyline-only landmark: trackside, its three towers line up end-on in the narrow view)
+    420: ['landmark_centaurus', 20, 30, 'face'],   // faces the rider, towers 14 m apart: all three inside the narrow view
     1740: ['landmark_monument', 3.5, 34],
     2040: ['landmark_supreme_court', 7, 30],
     2280: ['landmark_parliament', 22, 40, 'diag'],   // turned to face the oncoming rider: colonnade, not a side wall
@@ -569,7 +569,7 @@ export class Track {
     const here = LM[inZone];
     if (here) {
       const s = sideFor(inZone);
-      const rot = here[3] === 'diag' ? (s > 0 ? -Math.PI / 4 : Math.PI / 4) : (s > 0 ? -Math.PI / 2 : Math.PI / 2);
+      const rot = here[3] === 'face' ? 0 : here[3] === 'diag' ? (s > 0 ? -Math.PI / 4 : Math.PI / 4) : (s > 0 ? -Math.PI / 2 : Math.PI / 2);
       this._decor(here[0], s * here[1], 0, tz - here[2], rot);
     }
     if (inZone === 540 || inZone === 1200) this._decor('landmark_metro_bridge', 0, 0, tz - 6);
