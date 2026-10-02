@@ -23,7 +23,9 @@ async function freshPage(auto = false) {
   await ctx.addInitScript(() => { try { localStorage.clear(); } catch (e) { /* ignore */ } });
   const errs = [];
   page.on('pageerror', (e) => errs.push(e.message));
-  page.on('console', (m) => { if (m.type() === 'error') errs.push('console.error: ' + m.text()); });
+  // the news billboards fetch Google News (no CORS header in a plain browser: by design they fall back to evergreen plates), so
+  // that blocked request is expected noise here, not a game error
+  page.on('console', (m) => { if (m.type() === 'error' && !/news\.google\.com|blocked by CORS policy/.test(m.text())) errs.push('console.error: ' + m.text()); });
   await page.goto(BASE + (auto ? '?auto=1' : ''), { waitUntil: 'load' });
   await page.waitForFunction(() => window.__ready === true, null, { timeout: 60000 });
   if (!auto) {

@@ -6,7 +6,7 @@ export async function launch() {
   const b = await chromium.launch({ headless: false, executablePath: process.env.CHROME, args: ['--no-sandbox', '--ignore-gpu-blocklist', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--window-position=0,0'] });
   const page = await (await b.newContext({ viewport: { width: 450, height: 800 }, hasTouch: true, isMobile: true })).newPage();
   const errs = []; page.on('pageerror', (e) => errs.push(e.message));
-  await page.goto('http://localhost:5199/?auto=1'); await page.waitForFunction(() => window.__ready === true, null, { timeout: 60000 });
+  await page.goto((process.env.BASE || 'http://localhost:5199/') + '?auto=1'); await page.waitForFunction(() => window.__ready === true, null, { timeout: 60000 });
   await page.bringToFront(); await page.evaluate(INSTALL);
   return {
     page, b, errs,

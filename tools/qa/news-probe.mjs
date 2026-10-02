@@ -123,15 +123,19 @@ const boot = async (page, qs = '?auto=1') => {
     const before = nb.boards.length;
     const m = g.track._decor('billboard_1', 10.5, 0, g.player.z - 25, -0.35);
     const b = m.userData.newsBoard;
-    const root = g.track.assets.prop('billboard_0'); let mesh; root.traverse((o) => { if (o.isMesh) mesh = o; }); mesh.geometry.computeBoundingBox(); b.mesh.geometry.computeBoundingBox();
+    // ghost check: nothing else in the board (3D lettering, frame, lamps) may reach in front of the screen quad
+    b.mesh.geometry.computeBoundingBox();
+    const screenZ = b.mesh.geometry.boundingBox.min.z;
+    let otherMaxZ = -1e9, others = 0;
+    m.traverse((o) => { if (o.isMesh && o !== b.mesh) { o.geometry.computeBoundingBox(); otherMaxZ = Math.max(otherMaxZ, o.geometry.boundingBox.max.z); others++; } });
     return {
       plates, header: px(sNews, 300, 8), tickerText: lit(sNews, 32, 56, 608, 228), brown: px(sBrown, 24, 122), blue: px(sBlue, 24, 122), tipCorner: px(sBrown, 636, 3),
-      skinned: !!b, sameMat: b?.mesh.material === nb.material, planeZ: b?.mesh.geometry.boundingBox.min.z, ownMaxZ: mesh.geometry.boundingBox.max.z, added: nb.boards.length - before,
+      skinned: !!b, sameMat: b?.mesh.material === nb.material, screenZ, otherMaxZ, others, added: nb.boards.length - before,
     };
   }) : null;
   const near = (a, t, tol = 30) => a && a.slice(0, 3).every((v, i) => Math.abs(v - t[i]) <= tol);
-  const pass = ok && res.plates.includes('news') && near(res.header, [255, 183, 3]) && res.tickerText > 1500 && near(res.brown, [123, 74, 34]) && near(res.blue, [11, 95, 176]) && res.tipCorner[3] === 0 && res.skinned && res.sameMat && res.planeZ > res.ownMaxZ + 0.01;
-  verdict('rendering: ticker plate (amber header, white title), brown/blue arrow sign plates, transparent arrow corner, board in front of lettering', pass, JSON.stringify(res));
+  const pass = ok && res.plates.includes('news') && near(res.header, [255, 183, 3]) && res.tickerText > 1500 && near(res.brown, [123, 74, 34]) && near(res.blue, [11, 95, 176]) && res.tipCorner[3] === 0 && res.skinned && res.sameMat && res.others >= 1 && res.screenZ >= res.otherMaxZ - 0.005;   // screen is the front-most surface: no old lettering ghosts through
+  verdict('rendering: ticker plate (amber header, white title), brown/blue arrow sign plates, transparent arrow corner, screen is the front-most surface of the board (no old 3D lettering ghosting through)', pass, JSON.stringify(res));
   await page.close();
 }
 
@@ -142,19 +146,22 @@ const boot = async (page, qs = '?auto=1') => {
   const ok = await boot(page, '?auto=1&news=demo');
   const r = ok ? await page.evaluate(() => {
     const g = window.__game;
-    const root = g.track.assets.prop('billboard_0');
-    // build a quad from the root's own BufferGeometry/Mesh classes (no direct three import in the page)
-    const BG = root.geometry.constructor, Mesh = root.constructor, Mat = root.material.constructor;
-    const quad = new BG();
-    quad.setAttribute('position', new (root.geometry.attributes.position.constructor)(new Float32Array([-3, 6, 0, 3, 6, 0, 3, 8.5, 0, -3, 8.5, 0]), 3));
-    quad.setIndex([0, 1, 2, 0, 2, 3]);
-    const screen = new Mesh(quad, new Mat()); screen.name = 'billboard_screen';
-    root.add(screen);
-    g.newsBoards.attach(root);
-    const b = root.userData.newsBoard;
-    return { usedScreen: b.mesh === screen && !b.fallback, noExtraPlane: !root.getObjectByName('news_screen'), hasUv: !!screen.geometry.attributes.uv, mat: screen.material === g.newsBoards.material };
+    // 1. the asset builder's real billboard_screen (8 x 3 m quad, UV 0..1) is what gets skinned, in all three boards
+    const real = ['billboard_0', 'billboard_1', 'billboard_2'].map((n) => {
+      const root = g.track.assets.prop(n);
+      const screens = []; root.traverse((o) => { if (o.isMesh && o.name === 'billboard_screen') screens.push(o); });
+      g.newsBoards.attach(root);
+      const b = root.userData.newsBoard, bb = b.mesh.geometry.boundingBox || (b.mesh.geometry.computeBoundingBox(), b.mesh.geometry.boundingBox);
+      return { n, screens: screens.length, usedScreen: b.mesh === screens[0] && !b.fallback, noExtraPlane: !root.getObjectByName('news_screen'), uv: !!b.mesh.geometry.attributes.uv, mat: b.mesh.material === g.newsBoards.material, w: +(bb.max.x - bb.min.x).toFixed(2) };
+    });
+    // 2. a board WITHOUT a screen mesh falls back to our own plane
+    const bare = g.track.assets.prop('billboard_0');
+    const dead = []; bare.traverse((o) => { if (o.isMesh && o.name === 'billboard_screen') dead.push(o); }); dead.forEach((o) => o.parent.remove(o));
+    g.newsBoards.attach(bare);
+    const fb = bare.userData.newsBoard;
+    return { real, fallbackOk: fb.fallback === true && !!bare.getObjectByName('news_screen') };
   }) : null;
-  verdict('billboard_screen mesh preferred over fallback plane', !!r && r.usedScreen && r.noExtraPlane && r.hasUv && r.mat, JSON.stringify(r));
+  verdict('billboard_screen (8 m x 3 m asset quad) is what the news plates skin on every board; fallback plane only when a board has none', !!r && r.fallbackOk && r.real.every((x) => x.screens === 1 && x.usedScreen && x.noExtraPlane && x.uv && x.mat && Math.abs(x.w - 8) < 0.05), JSON.stringify(r));
   await page.close();
 }
 
