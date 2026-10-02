@@ -85,6 +85,7 @@ export class Track {
 
   _decor(name, x, y, z, ry = 0, scale = null) {
     const mesh = this._place(name, x, y, z, ry, scale);
+    if (name.startsWith('billboard_') && this.game && this.game.newsBoards) this.game.newsBoards.attach(mesh);
     this.decor.push({ mesh, z });
     return mesh;
   }
