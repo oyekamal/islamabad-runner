@@ -123,18 +123,26 @@ const boot = async (page, qs = '?auto=1') => {
     const before = nb.boards.length;
     const m = g.track._decor('billboard_1', 10.5, 0, g.player.z - 25, -0.35);
     const b = m.userData.newsBoard;
-    // ghost check: nothing else in the board (3D lettering, frame, lamps) may reach in front of the screen quad
-    b.mesh.geometry.computeBoundingBox();
-    const screenZ = b.mesh.geometry.boundingBox.min.z;
-    let otherMaxZ = -1e9, others = 0;
-    m.traverse((o) => { if (o.isMesh && o !== b.mesh) { o.geometry.computeBoundingBox(); otherMaxZ = Math.max(otherMaxZ, o.geometry.boundingBox.max.z); others++; } });
+    // ghost check: no vertex of anything else in the board (old 3D lettering, frame, lamps) may stand in front of the screen
+    // quad within the quad's own x/y rectangle (lamps and the catwalk sit above/below it, which is fine)
+    const sb = (b.mesh.geometry.computeBoundingBox(), b.mesh.geometry.boundingBox), screenZ = sb.min.z;
+    let otherMaxZ = -1e9, others = 0, inFront = 0;
+    m.traverse((o) => {
+      if (!o.isMesh || o === b.mesh) return;
+      others++;
+      const pos = o.geometry.attributes.position;
+      for (let k = 0; k < pos.count; k++) {
+        const x = pos.getX(k), y = pos.getY(k), z = pos.getZ(k);
+        if (x > sb.min.x + 0.01 && x < sb.max.x - 0.01 && y > sb.min.y + 0.01 && y < sb.max.y - 0.01) { otherMaxZ = Math.max(otherMaxZ, z); if (z > screenZ + 0.005) inFront++; }
+      }
+    });
     return {
       plates, header: px(sNews, 300, 8), tickerText: lit(sNews, 32, 56, 608, 228), brown: px(sBrown, 24, 122), blue: px(sBlue, 24, 122), tipCorner: px(sBrown, 636, 3),
-      skinned: !!b, sameMat: b?.mesh.material === nb.material, screenZ, otherMaxZ, others, added: nb.boards.length - before,
+      skinned: !!b, sameMat: b?.mesh.material === nb.material, screenZ, otherMaxZ, others, inFront, added: nb.boards.length - before,
     };
   }) : null;
   const near = (a, t, tol = 30) => a && a.slice(0, 3).every((v, i) => Math.abs(v - t[i]) <= tol);
-  const pass = ok && res.plates.includes('news') && near(res.header, [255, 183, 3]) && res.tickerText > 1500 && near(res.brown, [123, 74, 34]) && near(res.blue, [11, 95, 176]) && res.tipCorner[3] === 0 && res.skinned && res.sameMat && res.others >= 1 && res.screenZ >= res.otherMaxZ - 0.005;   // screen is the front-most surface: no old lettering ghosts through
+  const pass = ok && res.plates.includes('news') && near(res.header, [255, 183, 3]) && res.tickerText > 1500 && near(res.brown, [123, 74, 34]) && near(res.blue, [11, 95, 176]) && res.tipCorner[3] === 0 && res.skinned && res.sameMat && res.others >= 1 && res.inFront === 0;   // screen is the front-most surface: no old lettering ghosts through
   verdict('rendering: ticker plate (amber header, white title), brown/blue arrow sign plates, transparent arrow corner, screen is the front-most surface of the board (no old 3D lettering ghosting through)', pass, JSON.stringify(res));
   await page.close();
 }
