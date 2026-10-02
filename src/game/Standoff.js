@@ -135,6 +135,26 @@ function linesTexture() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
+/** Bold diagonal speed streaks, mirror-symmetric about the vertical centre line, full-frame. */
+function streakTexture() {
+  const W = 512, H = 910; const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  const bars = [[0.06, 34], [0.17, 24], [0.28, 38], [0.39, 26], [0.5, 30], [0.62, 22]];   // [x position along the left half (0..1 of half width), thickness px]
+  const draw = (mirror) => {
+    ctx.save(); if (mirror) { ctx.translate(W, 0); ctx.scale(-1, 1); }
+    bars.forEach(([fx, th], i) => {
+      const x = fx * (W / 2) * 1.9 - 10;
+      ctx.save(); ctx.translate(x, H * 0.5); ctx.rotate(0.36);                  // lean back toward the figure: a chevron pointing up the middle
+      ctx.fillStyle = i % 2 ? 'rgba(255,225,90,.55)' : 'rgba(255,255,255,.5)';
+      ctx.fillRect(-th / 2, -H * 0.9, th, H * 1.8);
+      ctx.restore();
+    });
+    ctx.restore();
+  };
+  draw(false); draw(true);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
 export class Standoff {
   constructor(game) {
     this.game = game;
@@ -150,6 +170,8 @@ export class Standoff {
     this.bg = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: backdropTexture(), depthTest: true, depthWrite: false }));
     this.neutralTex = this.bg.material.map;
     this.bg.renderOrder = -3; this.camera.add(this.bg);
+    this.streaks = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: streakTexture(), transparent: true, depthTest: true, depthWrite: false }));
+    this.streaks.renderOrder = -1; this.streaks.visible = false; this.camera.add(this.streaks);
     this.rays = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: raysTexture(), transparent: true, depthTest: true, depthWrite: false }));
     this.rays.renderOrder = -2; this.camera.add(this.rays);
     this.scene.add(this.camera);
@@ -234,6 +256,7 @@ export class Standoff {
     cam.lookAt(0, 0.85 + 0.32 * e + 0.75 * this.lw * (1 - e), 0);
     const d = 20, hgt = 2 * d * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
     const ta = 512 / 910, vw = hgt * aspect;       // cover-fit the backdrop art
+    this.streaks.position.set(0, 0, -d + 2); { const k = (d - 2) / d; this.streaks.scale.copy(this.bg.scale).multiplyScalar(k); }
     this.bg.position.set(0, 0, -d);
     if (aspect > ta) this.bg.scale.set(vw, vw / ta, 1); else this.bg.scale.set(hgt * ta, hgt, 1);
     this.rays.position.set(0, hgt * 0.12, -d + 1); this.raysBase = hgt * 1.7; if (this.mood !== 'win') this.rays.scale.setScalar(this.raysBase);
@@ -252,6 +275,13 @@ export class Standoff {
     const r = Math.abs(e.x - c.x) * W / 2 * 1.0;
     const cx = (c.x + 1) / 2 * W, cy = (1 - c.y) / 2 * H;
     return { x0: cx - r, x1: cx + r, y0: cy - r * 1.45, y1: cy + r * 1.1 };
+  }
+  setStreaks(on) { this.streaks.visible = !!on; }
+  /** Ranger on the move (striding march) for the post-loss screen. */
+  setRun(on) {
+    const A = this.ranger.actions; const to = A[on ? 'Run' : 'Idle'] || A.Idle; if (!to) return;
+    for (const a of Object.values(A)) if (a !== to) a.fadeOut(0.15);
+    to.reset().fadeIn(0.15).play(); if (on) to.timeScale = 0.9;
   }
   setFocus(on) { this.focus = on === true ? 1 : (+on || 0); }
   /** Plain backdrop (no flowers, no burst): one hero + one number on the jail aftermath. */
@@ -352,6 +382,9 @@ export class Standoff {
       add('UpperArmL', 0, 0, 0.5 * k);
       const T = [0, 0, -1.57, -0.5, 0, 0];      // arm thrown out toward the edge of the screen, finger-thumb pointing the way
       add('UpperArmR', T[0] * k, T[1] * k, T[2] * k); add('LowerArmR', T[3] * k, T[4] * k, T[5] * k);
+    } else if (this.pose === 'march') {                 // striding, leaning into it, turned a little: a triumphant march
+      lean = 0.2; yaw = -0.45; bob = Math.abs(Math.sin(t * 7)) * 0.06; sc = 1.06;
+      add('Head', 0.0, 0.2, -0.05);
     } else if (this.pose === 'beat') {                  // pumping a fist on each count
       const k = 0.6 + 0.4 * Math.max(0, 1 - ((t * 2.2) % 1) * 2);   // fist held up, pumping on each beat
       bob = (k - 0.6) * 0.2; lean = (k - 0.6) * 0.2;
@@ -371,6 +404,7 @@ export class Standoff {
 
   dispose() {
     if (this.goldTex) this.goldTex.dispose();
+    if (this.streaks) { this.streaks.material.map.dispose(); }
     if (this.mutedTex) this.mutedTex.dispose();
     if (this.plainTex) this.plainTex.dispose();
     if (this.cleanTex) this.cleanTex.dispose();

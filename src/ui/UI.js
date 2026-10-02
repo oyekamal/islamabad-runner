@@ -685,7 +685,7 @@ export class UI {
   showGameOver(args) {
     const { run, canRevive, keysNeeded, cause, coinsNeeded, canReviveWithCoins } = args;
     const recordRun = Math.floor(run.score) > (this.game.save.data.highScore || 0);
-    if (run.luckLost && this.game.standoff) { const st = this.game.standoff; st.setFocus(false); st.setDim(false); if (recordRun) { st.showBiker(true); st.setMood('record'); st.setLower(0.7); } else { st.setLower(1.7); st.setDim(true); st.setRedHeavy(true); st.setPlain(false); st.setMuted(true); } }
+    if (run.luckLost && this.game.standoff) { const st = this.game.standoff; st.setFocus(false); st.setDim(false); if (recordRun) { st.showBiker(true); st.setMood('record'); st.setLower(0.7); } else { st.setLower(1.7); st.setDim(true); st.setRedHeavy(true); st.setPlain(false); st.setMuted(true); st.setRun(true); st.setPose('march'); st.setStreaks(true); } }
     this._goArgs = args;
     const g = this.game, s = g.save.data;
     const canLuck = !run.luckOffers && !run.luckLost;     // one "Try your luck?" per run
@@ -745,8 +745,7 @@ export class UI {
     const bestScore = Math.max(s.highScore || 0, Math.floor(run.score));
     const HOME_ICON = '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z" fill="#fff" stroke="#0d0f1c" stroke-width="1.6" stroke-linejoin="round"/></svg>';
     const bustedHtml = `<div class="overlay ui-block fade-in"><div class="panel gameover busted full ${isBest ? 'record' : 'jail'}">
-      ${isBest ? '' : `<div class="rps-bars">${'<i></i>'.repeat(9)}</div>
-      <div class="busted-head"><div class="stamp"><b class="nast">پکڑا گیا!</b><small>Pakra gaya</small></div></div>`}
+      ${isBest ? '' : `<div class="rps-bars">${'<i></i>'.repeat(9)}</div>`}
       <div class="bz-card">
         <div class="bz-label ${isBest ? 'record' : ''}">${isBest ? '★ NAYA RECORD ★' : 'SCORE'}</div>
         <div class="bz-score"><div class="bz-col"><b data-count="score">0</b></div><div class="bz-col best"><small>BEST</small><b>${fmt(bestScore)}</b><span class="bz-dist">${isBest ? '' : '· '}${fmt(dist)} m</span></div></div>
@@ -856,19 +855,19 @@ export class UI {
       // MIRROR-SYMMETRIC emission: an arc framing his head and shoulders, equal counts left and right of the head's centre line.
       const cxHead = (headR.x0 + headR.x1) / 2, headRad = (headR.x1 - headR.x0) / 2, cyHead = (headR.y0 + headR.y1) / 2;
       const yMin = T.y + 26, yMax = H * 0.56;
-      const PER_SIDE = 48;
-      const inside = (e, r) => e.x - r < 8 || e.x + r > W - 8 || e.y - r < yMin || e.y + r > yMax || hit(e, r + 3);
+      const PER_SIDE = 64;
+      const inside = (e, r) => e.x - r < 8 || e.x + r > W - 8 || e.y - r < yMin || e.y + r > yMax || hit(e, r + 10);
       const ps = [];
       for (let i = 0; i < PER_SIDE; i++) {
-        for (let tries = 0; tries < 60; tries++) {
-          const ang = -0.7 + (Math.PI * 0.72) * (i + Math.random()) / PER_SIDE;        // from just below the horizontal (shoulders) up and over the top, right side
-          const rad = headRad * (1.25 + Math.random() * 0.75), r = 15 + Math.random() * 7;
+        for (let tries = 0; tries < 40; tries++) {
+          const ang = -0.75 + (Math.PI * 0.95) * (i + (tries ? Math.random() * 0.6 - 0.3 : 0)) / (PER_SIDE - 1);   // evenly spaced from the shoulders up and over
+          const rad = headRad * (i % 2 ? 1.75 : 2.15) * (1 + (tries ? Math.random() * 0.3 : 0)), r = 15 + Math.random() * 6;
           const ex = rad * Math.cos(ang), ey = rad * 0.9 * Math.sin(ang);
           const eR = { x: cxHead + ex, y: cyHead - ey }, eL = { x: cxHead - ex, y: cyHead - ey };
-          if (inside(eR, r) || inside(eL, r)) continue;                                  // keep BOTH or neither, so the counts stay equal
+          if (inside(eR, r) || inside(eL, r)) continue;
           const t0 = Math.random() * 0.2, dur = 0.3 + Math.random() * 0.2, hold = 2.2 + Math.random() * 0.6, rot = Math.random() * 6, vr = 6 + Math.random() * 6;
           const from = Math.random() < 0.25 ? fist : T;
-          ps.push({ p0: { x: T.x + (eR.x - cxHead) * 0.0 + (from === T ? 0 : from.x - T.x), y: from.y }, e: eR, t0, dur, hold, r, rot, vr, done: false, side: 1 });
+          ps.push({ p0: { x: from === T ? T.x : from.x, y: from.y }, e: eR, t0, dur, hold, r, rot, vr, done: false, side: 1 });
           ps.push({ p0: { x: T.x, y: T.y }, e: eL, t0, dur, hold, r, rot: rot + 1.3, vr, done: false, side: -1 });
           break;
         }
