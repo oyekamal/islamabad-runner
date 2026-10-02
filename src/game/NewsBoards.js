@@ -238,7 +238,7 @@ export class NewsBoards {
         root.userData.newsBoard = b;
         this.boards.push(b);
       }
-      this._setSlot(b, (this._cursor++ >> 1) % SLOTS);   // boards come in pairs showing the SAME plate (~60 m apart): a second look at the headline
+      this._setSlot(b, this._cursor++ % SLOTS);
     } catch (e) { /* never break track generation over a billboard */ }
   }
 

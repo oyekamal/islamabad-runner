@@ -216,9 +216,9 @@ export class Track {
     for (let i = 0; i < BLOCK_TILES; i++) {
       const tz = zNear - i * TILE_L;
       // same single draw call per tile either way: zebra crossing, or the overhead cable tangle + bunting of a bazaar road
-      // overhead cable tangles hang between the rider and the news boards (they strike through the headline), so they only
-      // appear in the one block of every four that has no board in its 55 m readable window (block%4 == 2)
-      const wires = (zone.id === 'chokepoint' || zone.id === 'avenue' || zone.id === 'dchowk') && this.blockIndex % 4 === 2 && i % 2 === 0 && chance(0.45);
+      // overhead cable tangles hang between the rider and the news boards (they strike through the headline), so they stay
+      // out of the board blocks (even) and out of the last tile before them: the board's 55 m readable window
+      const wires = (zone.id === 'chokepoint' || zone.id === 'avenue' || zone.id === 'dchowk') && this.blockIndex % 2 === 1 && i < 4 && i % 2 === 0 && chance(0.45);
       this._decor(wires ? 'road_tile_wires' : i === 3 && !warm && !safe && chance(0.25) ? 'road_tile_zebra' : 'road_tile', 0, 0, tz);
       if (tunnel) this._decor('tunnel', 0, 0, tz, 0, [1, 1.6, 1]);
       else this._sideScenery(zone.id, tz, i);
@@ -552,13 +552,13 @@ export class Track {
     this._decor(pick(['billboard_0', 'billboard_1', 'billboard_2']), s * B.x, y, tz - 6, s > 0 ? -B.yaw : B.yaw, [B.scale, B.scale, B.scale]);
   }
 
-  /** Side (or 0) that gets a hoarding lot in the block being generated. Pattern: two blocks with a board (opposite sides,
-   *  ~60 m apart, same headline: NewsBoards.attach pairs them), then two without, repeating, in EVERY zone. Never on the
-   *  landmark's open side; `sides` = what the zone allows (D-Chowk's metro station owns +x). */
+  /** Side (or 0) that gets a hoarding lot in the block being generated: every other block, alternating sides, in EVERY
+   *  zone. Boards are deliberately >= 120 m apart: at this size a nearer board hides the next one (measured with
+   *  tools/qa/board-read-probe.mjs: a board 60 m behind another one was never readable until the first had passed).
+   *  Never on the landmark's open side; `sides` = what the zone allows (D-Chowk's metro station owns +x). */
   _pickBillboardSide(sides) {
-    const k = this.blockIndex % 4;
-    if (k > 1) return 0;
-    const want = ((k + Math.floor(this.blockIndex / 4)) % 2) ? 1 : -1;
+    if (this.blockIndex % 2) return 0;
+    const want = (this.blockIndex / 2) % 2 ? 1 : -1;
     for (const s of [want, -want]) if (sides.includes(s) && s !== this.lmSide) return s;
     return 0;
   }
