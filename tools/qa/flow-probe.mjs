@@ -25,15 +25,30 @@ async function freshPage(auto = false) {
   await ctx.addInitScript(() => { try { localStorage.clear(); } catch (e) { /* ignore */ } });
   const errs = [];
   page.on('pageerror', (e) => errs.push(e.message));
-  // the news billboards fetch Google News (no CORS header in a plain browser: by design they fall back to evergreen plates), so
-  // that blocked request is expected noise here, not a game error
-  page.on('console', (m) => { if (m.type() === 'error' && !/news\.google\.com|blocked by CORS policy/.test(m.text() + ' ' + (m.location().url || '')) && !/^Failed to load resource: net::ERR_FAILED$/.test(m.text())) errs.push('console.error: ' + m.text()); });
+  // The weather badge and the news billboards fetch real third-party endpoints (Open-Meteo, Google News: no CORS header in a plain
+  // browser, sometimes 503). Those cosmetic extras fall back silently by design, so a failed EXTERNAL request is expected noise
+  // here; only console errors from localhost (or with no URL) count as game errors.
+  page.on('console', (m) => {
+    if (m.type() !== 'error') return;
+    const url = m.location().url || '';
+    if (/^https?:\/\//.test(url) && !/^https?:\/\/(localhost|127\.0\.0\.1)/.test(url)) return;
+    if (/news\.google\.com|blocked by CORS policy|api\.open-meteo\.com/.test(m.text())) return;
+    if (/^Failed to load resource: (net::ERR_FAILED|the server responded with a status of 5\d\d)/.test(m.text()) && !/localhost/.test(url)) return;
+    errs.push('console.error: ' + m.text());
+  });
   await page.goto(BASE + (auto ? '?auto=1' : ''), { waitUntil: 'load' });
   await page.waitForFunction(() => window.__ready === true, null, { timeout: 60000 });
   if (!auto) {
     // first-run name-editor modal blocks the menu — dismiss it same as a real first-time player would.
-    const skip = page.locator('[data-act="skip"]');
-    if (await skip.count()) await skip.click();
+    // The first-run name modal can be re-rendered or wiped under the click: UI.js `game.weather.on(() => showMenu())` rebuilds the
+    // whole menu when the weather reading lands (same on base 51ecb2f; a real, pre-existing quirk). So look, click with a short
+    // timeout, and look again, instead of letting Playwright wait 150 s on a node that was just detached.
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const skip = page.locator('[data-act="skip"]');
+      if (!(await skip.count())) break;
+      try { await skip.click({ timeout: 3000 * SLOW }); } catch (e) { /* re-rendered under us: check again */ }
+      await page.waitForTimeout(300);
+    }
   }
   return { ctx, page, errs };
 }
