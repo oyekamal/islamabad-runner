@@ -564,9 +564,10 @@ export class Track {
    *  zone. Boards are deliberately >= 120 m apart: at this size a nearer board hides the next one (measured with
    *  tools/qa/board-read-probe.mjs: a board 60 m behind another one was never readable until the first had passed).
    *  Never on the landmark's open side; `sides` = what the zone allows (D-Chowk's metro station owns +x). */
-  _pickBillboardSide(sides) {
-    if (this.blockIndex % 2) return 0;
-    const want = (this.blockIndex / 2) % 2 ? 1 : -1;
+  _pickBillboardSide(sides, ahead = 0) {
+    const b = this.blockIndex + ahead;
+    if (b % 2) return 0;
+    const want = (b / 2) % 2 ? 1 : -1;
     for (const s of [want, -want]) if (sides.includes(s) && s !== this.lmSide) return s;
     return 0;
   }
@@ -605,10 +606,16 @@ export class Track {
     const both = [-1, 1];
     this._landmark(zoneId, tz, i);
     const open = (s) => s === this.lmSide;
-    if (i === 0) this.bbSide = this._pickBillboardSide(zoneId === 'dchowk' ? [-1] : [-1, 1]);
-    // hoarding lot: tiles 1..4 on bbSide stay open (no frontage), the board stands on tile 4
-    const lot = (s) => s === this.bbSide && i >= 1;
-    const board = (s, tz2) => { if (i === 4) this._billboard(s, tz2); };
+    if (i === 0) {
+      this.bbSide = this._pickBillboardSide(zoneId === 'dchowk' ? [-1] : [-1, 1]);
+      this.bbSideNext = this._pickBillboardSide(zoneId === 'dchowk' ? [-1] : [-1, 1], 1);
+    }
+    // hoarding lot: tiles 1..4 on bbSide stay open (no frontage), the board stands on tile 4; the last two tiles of the
+    // block BEFORE a board block are open too (the frontages are pulled in close to the road since assets round 9 and
+    // would otherwise cut across the sightline)
+    const lot = (s) => (s === this.bbSide && i >= 1) || (s === this.bbSideNext && i >= 3);
+    const board = (s, tz2) => { if (i === 4 && s === this.bbSide) this._billboard(s, tz2); };
+    const clearSky = !this.bbSide && !this.bbSideNext;   // overhead bunting / gantries would hang across a hoarding's sightline
     switch (zoneId) {
       case 'avenue':   // Jinnah Avenue / Blue Area: arcaded plazas, the odd market strip, open lots
         for (const s of both) {
@@ -616,7 +623,7 @@ export class Track {
           if (lot(s)) { board(s, tz); continue; }
           this._front(s, tz, chance(0.75) ? 'bluearea' : 'market');
         }
-        if (i === 1) this._decor('lamp_bunting', 0, 0, tz - 4);   // one prop = both lamps + Jashn-e-Azadi bunting
+        if (i === 1 && clearSky) this._decor('lamp_bunting', 0, 0, tz - 4);   // one prop = both lamps + Jashn-e-Azadi bunting
 
         break;
       case 'chokepoint':   // Srinagar Highway markets sealed off by container stacks
@@ -634,8 +641,8 @@ export class Track {
           this._front(s, tz, chance(0.8) ? 'bluearea' : 'market');   // R6's Jinnah Ave canyon (won d2700)
         }
         if (i === 0 || i === 3) { const s = i === 0 ? 1 : -1; if (!lot(s)) this._decor('flag_pole', s * 6.4, 0, tz - 3); }   // fewer poles: keeps D-Chowk inside the draw-call budget with the taller view; none inside a hoarding lot
-        if (i === 1) this._decor('lamp_bunting', 0, 0, tz - 6);
-        if (i === 4) this._decor('overpass_sign', 0, 0, tz);   // the Jinnah Ave / D-Chowk gantry on every block (R6)
+        if (i === 1 && clearSky) this._decor('lamp_bunting', 0, 0, tz - 6);
+        if (i === 4 && clearSky) this._decor('overpass_sign', 0, 0, tz);   // the Jinnah Ave / D-Chowk gantry on every block (R6)
         break;
     }
   }
