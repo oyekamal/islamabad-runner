@@ -63,6 +63,11 @@ function verdict(name, pass, evidence) {
     return s && s.source === 'live' && typeof s.bucket === 'string' && typeof s.is_day === 'boolean';
   }, null, { timeout: 6000 }).then(() => true).catch(() => false);
   const state = await page.evaluate(() => window.__game?.weather?.state ?? null);
+  // A fresh profile shows the first-run name editor; UI.js deliberately does not rebuild the menu under it (the weather
+  // listener used to wipe the modal), so dismiss it first and let the menu render with the reading.
+  const skipBtn = page.locator('[data-act="skip"]');
+  if (await skipBtn.count()) await skipBtn.click({ timeout: 5000 }).catch(() => {});
+  await page.waitForSelector('.weather-pill', { timeout: 5000 }).catch(() => {});
   const badgeText = await page.evaluate(() => document.querySelector('.weather-pill')?.textContent?.trim() ?? '');
   const validBucket = ['clear', 'cloudy', 'haze', 'rain', 'storm', 'snow'].includes(state?.bucket);
   const ok = resolved && validBucket && typeof state.is_day === 'boolean' && badgeText.length > 0 && errs.length === 0;

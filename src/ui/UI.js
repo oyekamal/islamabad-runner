@@ -438,6 +438,7 @@ export class UI {
       if (a.dataset.act === 'save') { commit(); return; }
       this.game.audio.click();
       el.remove();
+      if (this.root.querySelector('#menu')) this.showMenu();   // pick up a weather reading that landed while the modal was open
     });
     el.addEventListener('keydown', (e) => { if (e.key === 'Enter') commit(); });
     this.root.appendChild(el);
