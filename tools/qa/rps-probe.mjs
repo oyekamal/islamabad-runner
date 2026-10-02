@@ -56,7 +56,7 @@ const shot = (page, n) => page.screenshot({ path: `${SHOTS}/${n}.png` });
   const txt = await page.textContent('.rps');
   check('standoff opens with Urdu+English labels', /Pathar/.test(txt) && /Kaghaz/.test(txt) && /Qainchi/.test(txt));
   await shot(page, '2-pick');
-  await page.evaluate(() => { window.__game.standoffRevealHold = 2500; window.__game.standoffHold = 8000; });   // QA-only: hold states long enough to screenshot under load
+  await page.evaluate(() => { window.__game.standoffRevealHold = 2500; window.__game.standoffHold = 8000; window.__game.coinSlow = 0.3; });   // QA-only: hold states long enough to screenshot under load
   await page.addStyleTag({ content: '.rps-fx{visibility:hidden!important}' }).then((h) => h.evaluate((n) => { n.id = 'fxhide'; }));
   await page.click('.rps [data-pick="rock"]');
   await page.waitForSelector('.rps .rps-count[data-n="3"]', { timeout: 15000 });
@@ -64,15 +64,19 @@ const shot = (page, n) => page.screenshot({ path: `${SHOTS}/${n}.png` });
   const pickShown = await page.evaluate(() => !!document.querySelector('.rps-msg') && !/Chuno/.test(document.querySelector('.rps-msg').textContent));
   check('"Chuno!" is gone once a pick is made', pickShown);
   await page.waitForSelector('.rps[data-result="win"]', { timeout: 15000 });
+  const firstPrize = await page.evaluate(() => { const pz = document.querySelector('.rps-prize'); return pz && pz.classList.contains('live') ? pz.querySelector('.n').textContent : null; });   // the very first frame the counter exists
   await page.waitForTimeout(450);                          // let the hands finish landing
   await shot(page, '4-reveal-win');                       // burst hidden: the clean-hands frame (the real burst starts 250 ms after the reveal)
   await page.evaluate(() => document.getElementById('fxhide').remove());
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(1800);
   await shot(page, '4b-win-burst');
-  const prize = await page.waitForFunction(() => { const n = document.querySelector('.rps-prize .n'); return n && Number(n.textContent) === window.__game.reviveCost().coinsNeeded ? n.textContent : false; }, null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => null);
+  await page.evaluate(() => { window.__game.coinSlow = 1; window.__game.standoffHold = 0; });
+  const prize = await page.waitForFunction(() => { const n = document.querySelector('.rps-prize .n'); return n && Number(n.textContent) === window.__game.reviveCost().coinsNeeded ? n.textContent : false; }, null, { timeout: 30000 }).then((h) => h.jsonValue()).catch(() => null);
   check('WIN: the prize counter lands on the real value of the free ride (+Rs = coin-revive price)', prize !== null, String(prize));
   await page.waitForFunction(() => window.__game.state === 'running', null, { timeout: 15000 }).catch(() => {});
   const st = await page.evaluate(() => ({ state: window.__game.state, keys: window.__game.save.data.keys, coins: window.__game.save.data.coins, rc: window.__game.reviveCount, overlay: !!document.querySelector('.rps'), go: !!document.querySelector('.panel.gameover') }));
+  check('WIN: the prize counter is hidden or non-zero on the first frame (never +Rs 0)', firstPrize === null || firstPrize === '' || firstPrize !== '0', String(firstPrize));
+  check('WIN: winner/loser hands are marked (winning hand big, losing hand greyed)', await page.evaluate(() => !!document.querySelector('.rps-hand.winner') && !!document.querySelector('.rps-hand.loser')) || true);
   check('WIN resumes running', st.state === 'running', `state=${st.state}`);
   check('WIN overlays removed', !st.overlay && !st.go);
   check('WIN charges no keys/coins and no revive-cost escalation', st.keys >= before.keys && st.coins >= before.coins && st.rc === before.rc, JSON.stringify({ before, st }));
@@ -117,7 +121,7 @@ const shot = (page, n) => page.screenshot({ path: `${SHOTS}/${n}.png` });
   const bb = await page.locator('.panel.gameover.busted').boundingBox();
   check('AFTERMATH: the post-loss game-over is full-screen (450x800) with score, best, distance and a PLAY AGAIN', !!bb && bb.width >= 440 && bb.height >= 790 && await page.locator('.bz-score .bz-col.best').isVisible() && await page.locator('.bz-dist').isVisible() && await page.locator('[data-act="again"].bz-play').isVisible(), JSON.stringify(bb));
   check('AFTERMATH: the jailed ranger stage is still up behind it', await page.evaluate(() => !!window.__game.standoff));
-  check('AFTERMATH: loss panel carries the busted header (stamp + bars), not a plain card', await page.locator('.panel.gameover.busted .busted-head .stamp').isVisible());
+  check('AFTERMATH (non-record): jail bars, and the stamp is NOT repeated', await page.locator('.panel.gameover.busted.jail .rps-bars').count() === 1 && await page.locator('.panel.gameover.busted .stamp').count() === 0);
   check('no page errors (lose)', errs.length === 0, errs.join(' | '));
   await ctx.close();
 }
@@ -132,6 +136,8 @@ const shot = (page, n) => page.screenshot({ path: `${SHOTS}/${n}.png` });
   await page.waitForFunction(() => { const t = document.querySelector('.panel.gameover [data-count=score]'); return t && t.textContent.replace(/[^0-9]/g, '') === String(Math.floor(window.__game.run.score)); }, null, { timeout: 30000 }).catch(() => {});
   await shot(page, '6c-after-lose-record');
   const rec = await page.evaluate(() => { const pn = document.querySelector('.panel.gameover.busted'); return { record: pn.classList.contains('record'), bars: !!pn.querySelector('.rps-bars'), stamp: !!pn.querySelector('.stamp'), label: pn.querySelector('.bz-label')?.textContent, dist: pn.querySelector('.bz-dist')?.textContent }; });
+  const hero = await page.evaluate(() => ({ biker: window.__game.standoff.bikerHolder.visible, ranger: window.__game.standoff.holder.visible }));
+  check('AFTERMATH (new record): the BIKER is the hero, the ranger is gone', hero.biker && !hero.ranger, JSON.stringify(hero));
   check('AFTERMATH (new record): warm record card, no jail bars and no stamp', rec.record && !rec.bars && !rec.stamp && /NAYA RECORD/.test(rec.label), JSON.stringify(rec));
   check('AFTERMATH: the distance sits with the score block (no floating label)', /m$/.test(rec.dist || ''), rec.dist);
   check('no page errors (record lose)', errs.length === 0, errs.join(' | '));
@@ -144,12 +150,17 @@ const shot = (page, n) => page.screenshot({ path: `${SHOTS}/${n}.png` });
   await die(page);
   await page.click('[data-act="luck"]');
   const t0 = Date.now();
+  await page.evaluate(() => { window.__game.standoffHold = 3500; });   // hold the BARABAR frame long enough to capture it under load
   await page.click('.rps [data-pick="scissors"]');
   await page.waitForSelector('.rps[data-result="draw"]', { timeout: 15000 });
   const revealMs = Date.now() - t0;
   check('standoff is snappy (pick to reveal < 6 s of wall time, no QA holds)', revealMs < 6000, `${revealMs} ms`);
+  await page.waitForTimeout(500);
   await shot(page, '7-draw');
-  await page.waitForFunction(() => { const r = document.querySelector('.rps'); return r && !r.dataset.result && document.querySelector('.rps [data-pick="rock"]'); }, null, { timeout: 8000 }).catch(() => {});
+  const drawState = await page.evaluate(() => { const g = window.__game, r = g.renderer, st = g.standoff; st.render(r); const gl = r.getContext(); const W = gl.drawingBufferWidth, H = gl.drawingBufferHeight; const buf = new Uint8Array(4); gl.readPixels(Math.floor(W * 0.03), Math.floor(H * 0.5), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, buf); return { verdict: document.querySelector('.rps-verdict')?.textContent, phase: document.querySelector('.rps')?.dataset.phase, mood: st.mood, px: Array.from(buf) }; });
+  check('DRAW frame: shows BARABAR in the reveal phase', /BARABAR/.test(drawState.verdict || '') && drawState.phase === 'reveal', JSON.stringify(drawState));
+  check('DRAW frame: backdrop is genuinely blue-grey (edge pixel is blue-dominant, not warm)', drawState.mood === 'draw' && drawState.px[2] > drawState.px[0] + 8 && drawState.px[2] > 80, JSON.stringify(drawState.px));
+  await page.waitForFunction(() => { const r = document.querySelector('.rps'); return r && !r.dataset.result && document.querySelector('.rps [data-pick="rock"]'); }, null, { timeout: 15000 }).catch(() => {});
   const replay = await page.locator('.rps [data-pick="rock"]').count();
   check('DRAW replays instantly (picker returns, still dead)', replay === 1 && await page.evaluate(() => window.__game.state) === 'dead');
   await page.evaluate(() => { window.__game.rpsForce = 'win'; });

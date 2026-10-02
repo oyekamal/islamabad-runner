@@ -685,7 +685,7 @@ export class UI {
   showGameOver(args) {
     const { run, canRevive, keysNeeded, cause, coinsNeeded, canReviveWithCoins } = args;
     const recordRun = Math.floor(run.score) > (this.game.save.data.highScore || 0);
-    if (run.luckLost && this.game.standoff) { const st = this.game.standoff; st.setFocus(false); st.setLower(1.7); st.setDim(!recordRun); if (recordRun) st.setMood('win'); }
+    if (run.luckLost && this.game.standoff) { const st = this.game.standoff; st.setFocus(false); st.setDim(false); if (recordRun) { st.showBiker(true); st.setMood('record'); st.setLower(0.7); } else { st.setLower(1.7); st.setDim(true); st.setRedHeavy(true); st.setPlain(true); } }
     this._goArgs = args;
     const g = this.game, s = g.save.data;
     const canLuck = !run.luckOffers && !run.luckLost;     // one "Try your luck?" per run
@@ -746,11 +746,10 @@ export class UI {
     const HOME_ICON = '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z" fill="#fff" stroke="#0d0f1c" stroke-width="1.6" stroke-linejoin="round"/></svg>';
     const bustedHtml = `<div class="overlay ui-block fade-in"><div class="panel gameover busted full ${isBest ? 'record' : 'jail'}">
       ${isBest ? '' : `<div class="rps-bars">${'<i></i>'.repeat(9)}</div>
-      <div class="busted-head"><div class="stamp"><b class="nast">پکڑا گیا!</b><small>Pakra gaya</small></div></div>`}
+`}
       <div class="bz-card">
         <div class="bz-label ${isBest ? 'record' : ''}">${isBest ? '★ NAYA RECORD ★' : 'SCORE'}</div>
-        <div class="bz-score"><div class="bz-col"><b data-count="score">0</b></div><div class="bz-col best"><small>BEST</small><b>${fmt(bestScore)}</b></div></div>
-        <div class="bz-dist">${fmt(dist)} m</div>
+        <div class="bz-score"><div class="bz-col"><b data-count="score">0</b></div><div class="bz-col best"><small>BEST</small><b>${fmt(bestScore)}</b><span class="bz-dist">${isBest ? '' : '· '}${fmt(dist)} m</span></div></div>
       </div>
       <div class="bz-actions">
         <div class="bz-coins">${run.coins > 0 ? `+<b data-count="coins">0</b>${perkBonus ? ` (+${perkBonus})` : ''} coins` : ''}</div>
@@ -837,7 +836,7 @@ export class UI {
       delete el.dataset.result; el.dataset.phase = 'pick';
       setHands('rock', 'rock'); me.className = 'rps-hand me'; cop.className = 'rps-hand cop';
       msg.innerHTML = 'Chuno! <small>Pick your hand</small>';
-      g.standoff.setPose('idle'); g.standoff.setExpression('neutral'); g.standoff.setFocus(false); g.standoff.setLower(false); g.standoff.setMood('neutral');
+      g.standoff.setPose('idle'); g.standoff.setExpression('neutral'); g.standoff.setFocus(false); g.standoff.setLower(false); g.standoff.setDim(0); g.standoff.setSide(false); g.standoff.setMood('neutral');
     };
     // WIN payoff: a stream of coins flies into the "+Rs N" prize counter, passing down the screen edges (never over his face or the hands)
     const celebrate = () => {
@@ -846,10 +845,10 @@ export class UI {
       const er = el.getBoundingClientRect(), pr = prize.getBoundingClientRect();
       const T = { x: pr.left - er.left + pr.width / 2, y: pr.top - er.top + pr.height / 2 };
       const total = g.reviveCost().coinsNeeded;               // what a coin revive would have cost: the real value of the free ride
-      const N = 48, per = total / N;
+      const N = 120, per = total / N;
       let landed = 0;
-      const lanes = [{ p0: { x: 20, y: H * 0.8 }, c: { x: 6, y: H * 0.06 } }, { p0: { x: W - 20, y: H * 0.3 }, c: { x: W - 6, y: H * 0.05 } }];
-      const ps = Array.from({ length: N }, (_, i) => { const ln = lanes[i % 2]; return { ...ln, t0: Math.random() * 1.3, dur: 0.9 + Math.random() * 0.35, r: 14 + Math.random() * 5, rot: Math.random() * 6, vr: 8 + Math.random() * 8, done: false }; });
+      const lanes = [{ p0: { x: 16, y: H * 0.85 }, c: { x: 2, y: H * 0.3 } }, { p0: { x: 40, y: H * 0.55 }, c: { x: 10, y: H * 0.06 } }, { p0: { x: W - 16, y: H * 0.85 }, c: { x: W - 2, y: H * 0.3 } }, { p0: { x: W - 40, y: H * 0.55 }, c: { x: W - 10, y: H * 0.06 } }];
+      const ps = Array.from({ length: N }, (_, i) => { const ln = lanes[i % 4]; return { ...ln, t0: Math.random() * 1.6, dur: 1.0 + Math.random() * 0.4, r: 18 + Math.random() * 10, rot: Math.random() * 6, vr: 8 + Math.random() * 8, done: false }; });
       const quad = (p0, c, t2, u) => ({ x: (1 - u) * (1 - u) * p0.x + 2 * (1 - u) * u * c.x + u * u * t2.x, y: (1 - u) * (1 - u) * p0.y + 2 * (1 - u) * u * c.y + u * u * t2.y });
       const drawCoin = (q, pos) => {
         ctx.save(); ctx.translate(pos.x, pos.y); ctx.scale(Math.abs(Math.cos(q.rot)) * 0.9 + 0.1, 1);
@@ -862,16 +861,16 @@ export class UI {
       const t0 = performance.now();
       const step = (now) => {
         if (!el.isConnected) return;
-        const t = (now - t0) / 1000;
+        const t = (now - t0) / 1000 * (g.coinSlow || 1);   // coinSlow: QA-only, stretches the rain so a screenshot can catch it mid-flight
         ctx.clearRect(0, 0, W, H);
         for (const q of ps) {
           if (q.done || t < q.t0) continue;
           const u = Math.min(1, (t - q.t0) / q.dur), e = u * u * (3 - 2 * u * 0.6);   // eases in, accelerates into the counter
           q.rot += q.vr * 0.016;
-          if (u >= 1) { q.done = true; landed++; nEl.textContent = String(Math.round(Math.min(total, landed * per))); prize.classList.remove('bump'); void prize.offsetWidth; prize.classList.add('bump'); continue; }
+          if (u >= 1) { q.done = true; landed++; nEl.textContent = String(Math.max(1, Math.round(Math.min(total, landed * per)))); prize.classList.add('live'); prize.classList.remove('bump'); void prize.offsetWidth; prize.classList.add('bump'); continue; }
           drawCoin(q, quad(q.p0, q.c, T, e));
         }
-        if (landed < N && t < 4) requestAnimationFrame(step); else nEl.textContent = String(total);
+        if (landed < N && t < 6) requestAnimationFrame(step); else { nEl.textContent = String(total); prize.classList.add('live'); }
       };
       requestAnimationFrame(step);
     };
@@ -883,7 +882,7 @@ export class UI {
       el.dataset.phase = 'count';
       setHands(pick, 'rock'); me.classList.add('swing'); cop.classList.add('swing');   // your chosen hand shakes with his fist
       msg.innerHTML = '';
-      g.standoff.setPose('beat');
+      g.standoff.setPose('beat'); g.standoff.setDim(0.6); g.standoff.setSide(true); g.standoff.setFocus(0.45);   // ranger dims and steps aside: the numeral is the hero
       ['EK', 'DO', 'TEEN'].forEach((w, i) => later(() => {
         countWrap.innerHTML = `<div class="rps-count" data-n="${i + 1}"><b class="nast">${NAST[w]}</b><span>${w}${w === 'TEEN' ? '!' : '...'}</span></div>`;
         el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
@@ -895,13 +894,14 @@ export class UI {
         el.dataset.phase = 'reveal'; el.dataset.result = round.result;
         me.classList.remove('swing'); cop.classList.remove('swing');
         setHands(pick, NAMES[round.cop]);
+        if (round.result === 'win') { me.classList.add('winner'); cop.classList.add('loser'); } else if (round.result === 'lose') { cop.classList.add('winner'); me.classList.add('loser'); }
         me.classList.add('land'); cop.classList.add('land');
-        g.standoff.kick(1); g.standoff.setFocus(true); g.standoff.setLower(false);   // every reveal uses the same close camera
+        g.standoff.kick(1); g.standoff.setFocus(true); g.standoff.setLower(false); g.standoff.setDim(0); g.standoff.setSide(false);   // every reveal uses the same close camera
         const say = { win: ['MAAN GAYA!', 'Ranger sahab gives in. You ride on!'], lose: ['CHALO THANE!', 'Ranger sahab wins. Off to the thana.'], draw: ['BARABAR!', 'Same hand. Phir se!'] }[round.result];
         msg.innerHTML = `<span class="rps-verdict">${say[0]}</span><small>${say[1]}</small>`;
         if (round.result === 'win') { g.standoff.setPose('sheepish'); g.standoff.setExpression('sheepish'); g.standoff.setMood('win'); g.audio.say('rpsWin'); later(celebrate, 250); }
         else if (round.result === 'lose') { g.standoff.setPose('smug'); g.standoff.setExpression('smug'); g.standoff.setMood('lose'); g.audio.say('rpsLose'); el.classList.add('jail'); }
-        if (round.result === 'draw') { g.standoff.setMood('draw'); later(reset, 900); }
+        if (round.result === 'draw') { g.standoff.setMood('draw'); later(reset, 900 + (g.standoffHold || 0)); }
         else if (round.result === 'win') later(() => { if (g.luckWin()) finish(); }, 1700 + (g.standoffHold || 0));
         else later(() => { g.luckLose(); el.remove(); this.showGameOver(this._goArgs); }, 2300 + (g.standoffHold || 0));   // standoffHold: QA-only screenshot delay
       }, 3 * BEAT + 60 + (g.standoffRevealHold || 0));   // standoffRevealHold / standoffHold: QA-only delays so screenshots can catch a state
