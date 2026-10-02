@@ -42,7 +42,7 @@ function chamakPatti(ctx, x, y, w, h) {
 }
 
 function backdropTexture(stops = [['0', '#7b3fe4'], ['0.45', '#e0382b'], ['1', '#ff7a1a']], mode = '') {
-  const plain = mode === 'plain', dim = mode === 'dim' || plain, cool = mode === 'cool', clean = mode === 'clean' || plain;
+  const plain = mode === 'plain', dim = mode === 'dim' || (plain && false), cool = mode === 'cool', clean = mode === 'clean' || plain || mode === 'saffron';
   const W = 512, H = 910;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const ctx = c.getContext('2d');
@@ -139,16 +139,15 @@ function linesTexture() {
 function streakTexture() {
   const W = 512, H = 910; const c = document.createElement('canvas'); c.width = W; c.height = H;
   const ctx = c.getContext('2d');
-  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const ang = -0.5;                                         // ALL streaks share one direction (parallel), pointing down-left like Subway Surfers' speed lines
-  for (let i = 0; i < 22; i++) {
-    const x = rnd() * (W + 300) - 150, y = rnd() * (H + 200) - 100, len = 260 + rnd() * 380, th = 9 + rnd() * 12;
-    ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
-    const g = ctx.createLinearGradient(0, 0, len, 0); const col = i % 3 ? '255,255,255' : '255,225,90';
-    g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(0.2, `rgba(${col},.95)`); g.addColorStop(1, `rgba(${col},0)`);
-    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -th / 2); ctx.lineTo(len, 0); ctx.lineTo(0, th / 2); ctx.closePath(); ctx.fill();   // thick head, tapered tail
+  const ang = 0.5;                                          // he runs toward the lower-right, so the trail streams off his back toward the upper-left
+  const rows = [[0.50, 0.50, 190, 13], [0.40, 0.57, 250, 17], [0.32, 0.64, 210, 12], [0.44, 0.71, 260, 16], [0.30, 0.78, 180, 11], [0.48, 0.45, 150, 9]];
+  rows.forEach(([fx, fy, len, th], i) => {
+    ctx.save(); ctx.translate(fx * W, fy * H); ctx.rotate(Math.PI + ang);
+    const g = ctx.createLinearGradient(0, 0, len, 0); const col = i % 2 ? '255,255,255' : '120,50,0';
+    g.addColorStop(0, `rgba(${col},.9)`); g.addColorStop(1, `rgba(${col},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -th / 2); ctx.lineTo(len, 0); ctx.lineTo(0, th / 2); ctx.closePath(); ctx.fill();
     ctx.restore();
-  }
+  });
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
@@ -284,7 +283,7 @@ export class Standoff {
   /** Plain backdrop (no flowers, no burst): one hero + one number on the jail aftermath. */
   setPlain(on) {
     this.plainBg = !!on;
-    if (on) { if (!this.plainTex) this.plainTex = backdropTexture([['0', '#3a1418'], ['0.5', '#4a1a1e'], ['1', '#2a0e12']], 'plain'); this.bg.material.map = this.plainTex; this.bg.material.needsUpdate = true; }
+    if (on) { if (!this.plainTex) this.plainTex = backdropTexture([['0', '#ffc233'], ['0.5', '#ff9a1f'], ['1', '#f2700c']], 'saffron'); this.bg.material.map = this.plainTex; this.bg.material.needsUpdate = true; }
   }
   /** Sit a little lower in frame (countdown), leaving a clear band above his cap for the numeral. */
   setLower(on) { this.lower = on === true ? 1 : (+on || 0); }
@@ -347,7 +346,7 @@ export class Standoff {
     }
     for (const [bn, r0] of this.baseRot) bn.rotation.copy(r0);   // reset to bind pose, then let the clips animate what they own
     if (this.plainBg) this.rays.material.opacity = 0.1;
-    this.ranger.mixer.update(dt);
+    if (this.pose !== 'sprint') this.ranger.mixer.update(dt);
     this.sideK += (this.sideT - this.sideK) * Math.min(1, dt * 6);
     if (this.bikerHolder.visible) {                       // the biker: a proud little hop
       this.biker.mixer.update(dt);
@@ -379,6 +378,13 @@ export class Standoff {
       add('UpperArmL', 0, 0, 0.5 * k);
       const T = [0, 0, -1.57, -0.5, 0, 0];      // arm thrown out toward the edge of the screen, finger-thumb pointing the way
       add('UpperArmR', T[0] * k, T[1] * k, T[2] * k); add('LowerArmR', T[3] * k, T[4] * k, T[5] * k);
+    } else if (this.pose === 'sprint') {                // frozen mid-stride key pose: knee high, arms pumping, leaning into it
+      lean = 0.3; yaw = -0.5; bob = 0.4; sc = 0.78;
+      add('UpperLegL', -1.35, 0, 0); add('LowerLegL', 1.5, 0, 0);
+      add('UpperLegR', 0.65, 0, 0); add('LowerLegR', 0.4, 0, 0);
+      add('UpperArmL', -1.0, 0, 0.2); add('LowerArmL', -1.5, 0, 0);
+      add('UpperArmR', 0.9, 0, -0.2); add('LowerArmR', -0.5, 0, 0);
+      add('Head', -0.1, 0.15, 0);
     } else if (this.pose === 'march') {                 // striding, leaning into it, turned a little: a triumphant march
       lean = 0.2; yaw = -0.45; bob = Math.abs(Math.sin(t * 7)) * 0.06; sc = 0.92;
       add('Head', 0.0, 0.2, -0.05);
