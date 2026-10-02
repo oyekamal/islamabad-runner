@@ -685,7 +685,7 @@ export class UI {
   showGameOver(args) {
     const { run, canRevive, keysNeeded, cause, coinsNeeded, canReviveWithCoins } = args;
     const recordRun = Math.floor(run.score) > (this.game.save.data.highScore || 0);
-    if (run.luckLost && this.game.standoff) { const st = this.game.standoff; st.setFocus(false); st.setDim(false); if (recordRun) { st.showBiker(true); st.setMood('record'); st.setLower(0.7); } else { st.setMood('neutral'); st.setPlain(true); st.setLower(0.95); st.setDim(false); st.setPose('sprint'); st.setStreaks(true); } }
+    if (run.luckLost && this.game.standoff) { const st = this.game.standoff; st.setFocus(false); st.setDim(false); if (recordRun) { st.showBiker(true); st.setMood('record'); st.setLower(0.7); } else { st.setMood('neutral'); st.setPlain(true); st.setLower(0.95); st.setDim(false); st.setPose('sprint'); st.setStreaks(true); st.setOutline(true); } }
     this._goArgs = args;
     const g = this.game, s = g.save.data;
     const canLuck = !run.luckOffers && !run.luckLost;     // one "Try your luck?" per run

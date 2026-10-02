@@ -143,7 +143,7 @@ function streakTexture() {
   const rows = [[0.50, 0.50, 190, 13], [0.40, 0.57, 250, 17], [0.32, 0.64, 210, 12], [0.44, 0.71, 260, 16], [0.30, 0.78, 180, 11], [0.48, 0.45, 150, 9]];
   rows.forEach(([fx, fy, len, th], i) => {
     ctx.save(); ctx.translate(fx * W, fy * H); ctx.rotate(Math.PI + ang);
-    const g = ctx.createLinearGradient(0, 0, len, 0); const col = i % 2 ? '255,255,255' : '120,50,0';
+    const g = ctx.createLinearGradient(0, 0, len, 0); const col = i % 2 ? '255,255,255' : '255,244,214';
     g.addColorStop(0, `rgba(${col},.9)`); g.addColorStop(1, `rgba(${col},0)`);
     ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -th / 2); ctx.lineTo(len, 0); ctx.lineTo(0, th / 2); ctx.closePath(); ctx.fill();
     ctx.restore();
@@ -272,6 +272,20 @@ export class Standoff {
     const cx = (c.x + 1) / 2 * W, cy = (1 - c.y) / 2 * H;
     return { x0: cx - r, x1: cx + r, y0: cy - r * 1.45, y1: cy + r * 1.1 };
   }
+  /** Dark back-face outline (inflated clones sharing the skeleton) + soft floor shadow, so the khaki ranger stands off a bright field. */
+  setOutline(on) {
+    if (on && !this.outlines) {
+      this.outlines = [];
+      const mat = new THREE.MeshBasicMaterial({ color: 0x2a1500, side: THREE.BackSide });
+      mat.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normalize(normal) * 0.035;'); };
+      const list = []; this.ranger.root.traverse((o) => { if (o.isSkinnedMesh) list.push(o); });
+      for (const o of list) { const m = new THREE.SkinnedMesh(o.geometry, mat); m.bind(o.skeleton, o.bindMatrix); m.frustumCulled = false; o.parent.add(m); this.outlines.push(m); }
+      const S = 128, cv = document.createElement('canvas'); cv.width = cv.height = S; const cx = cv.getContext('2d'); const gr = cx.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(60,25,0,.6)'); gr.addColorStop(1, 'rgba(60,25,0,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, S, S);
+      this.shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.7), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false }));
+      this.shadow.rotation.x = -Math.PI / 2; this.shadow.position.set(0.2, 0.02, 0); this.holder.add(this.shadow);
+    }
+    if (this.outlines) { for (const m of this.outlines) m.visible = !!on; this.shadow.visible = !!on; }
+  }
   setStreaks(on) { this.streaks.visible = !!on; }
   /** Ranger on the move (striding march) for the post-loss screen. */
   setRun(on) {
@@ -379,11 +393,11 @@ export class Standoff {
       const T = [0, 0, -1.57, -0.5, 0, 0];      // arm thrown out toward the edge of the screen, finger-thumb pointing the way
       add('UpperArmR', T[0] * k, T[1] * k, T[2] * k); add('LowerArmR', T[3] * k, T[4] * k, T[5] * k);
     } else if (this.pose === 'sprint') {                // frozen mid-stride key pose: knee high, arms pumping, leaning into it
-      lean = 0.3; yaw = -0.5; bob = 0.4; sc = 0.78;
-      add('UpperLegL', -1.35, 0, 0); add('LowerLegL', 1.5, 0, 0);
+      lean = 0.26; yaw = -0.8; bob = 0.3; sc = 0.95;
+      add('UpperLegL', -1.3, 0, 0.5); add('LowerLegL', 1.6, 0, 0);
       add('UpperLegR', 0.65, 0, 0); add('LowerLegR', 0.4, 0, 0);
-      add('UpperArmL', -1.0, 0, 0.2); add('LowerArmL', -1.5, 0, 0);
-      add('UpperArmR', 0.9, 0, -0.2); add('LowerArmR', -0.5, 0, 0);
+      add('UpperArmR', -1.1, 0, -0.2); add('LowerArmR', -1.4, 0, 0);
+      add('UpperArmL', 0.9, 0, 0.2); add('LowerArmL', -0.5, 0, 0);
       add('Head', -0.1, 0.15, 0);
     } else if (this.pose === 'march') {                 // striding, leaning into it, turned a little: a triumphant march
       lean = 0.2; yaw = -0.45; bob = Math.abs(Math.sin(t * 7)) * 0.06; sc = 0.92;

@@ -820,3 +820,9 @@ details.go-more.all .btn.compact { width: 100%; box-sizing: border-box; margin-t
 .rps-countwrap { padding-right: 7%; }
 /* after-lose (non-record): plain truck-art frame, nothing busy behind the score */
 .panel.gameover.busted.full.jail { border: 12px solid; border-image: repeating-linear-gradient(45deg, #e0382b 0 14px, #ffcc33 14px 28px, #1fb2a6 28px 42px, #7b3fe4 42px 56px, #ff7a1a 56px 70px) 12; box-shadow: none; }
+
+/* ------- round 22: compact score block, PLAY AGAIN lower, so the bigger sprinter keeps his legs */
+.panel.gameover.busted.full.jail .bz-card { top: 4.5%; }
+.panel.gameover.busted.full.jail .bz-col:not(.best) b { font-size: clamp(76px, 24vw, 112px); }
+.panel.gameover.busted.full.jail .bz-label { font-size: 18px; }
+.panel.gameover.busted.full.jail .bz-actions { bottom: calc(1.5% + var(--safe-bottom)); }
