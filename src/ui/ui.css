@@ -808,8 +808,7 @@ details.go-more.all .btn.compact { width: 100%; box-sizing: border-box; margin-t
 /* ------- round 17 ------- */
 .rps-fx { z-index: 5 !important; }                 /* coins above the hand band; head/hand rects are excluded in code */
 .rps-prize { z-index: 7; }
-/* bold speed lines radiating behind the hero (CSS overlay, masked off the centre so the figure stays clean) */
-.panel.gameover.busted.full::before { display: block !important; content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: repeating-conic-gradient(from 8deg at 50% 62%, rgba(255,255,255,0) 0 4deg, var(--sl, rgba(255,255,255,.55)) 4deg 7.5deg); -webkit-mask-image: radial-gradient(ellipse 30% 22% at 50% 62%, transparent 55%, #000 100%); mask-image: radial-gradient(ellipse 30% 22% at 50% 62%, transparent 55%, #000 100%); }
-.panel.gameover.busted.full.record { --sl: rgba(200,70,0,.85); }
-.panel.gameover.busted.full.jail { --sl: rgba(255,150,140,.7); }
 .panel.gameover.busted.full .bz-coins { position: static; margin: 2px 0 0; font-size: 15px; }
+
+/* ------- round 18: the win frame reads "win" top to bottom ------- */
+.rps[data-result="win"] .rps-stage::before { background: linear-gradient(rgba(74,46,0,.9), rgba(52,30,0,.94)); border-color: #3a2400; }

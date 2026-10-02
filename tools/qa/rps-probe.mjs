@@ -70,6 +70,8 @@ const shot = (page, n) => page.screenshot({ path: `${SHOTS}/${n}.png` });
   await page.evaluate(() => document.getElementById('fxhide').remove());
   await page.waitForTimeout(1800);
   await shot(page, '4b-win-burst');
+  const bal = await page.evaluate(() => window.__game.coinStats || { l: 0, r: 0 });
+  check('WIN burst: coins are balanced left/right of the ranger (within 20%) and dense', Math.abs(bal.l - bal.r) <= 0.2 * Math.max(bal.l, bal.r) && bal.l + bal.r >= 40, JSON.stringify(bal));
   const peakPrize = await page.evaluate(() => Number(document.querySelector('.rps-prize .n')?.textContent));
   check('WIN burst peak: the chip shows the FULL value (not +Rs 1)', peakPrize === await page.evaluate(() => window.__game.reviveCost().coinsNeeded), String(peakPrize));
   await page.evaluate(() => { window.__game.coinSlow = 1; window.__game.standoffHold = 0; });

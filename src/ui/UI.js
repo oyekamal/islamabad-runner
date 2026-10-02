@@ -853,19 +853,28 @@ export class UI {
       const hit = (p, r) => excl.some((z) => p.x + r > z.x0 && p.x - r < z.x1 && p.y + r > z.y0 && p.y - r < z.y1);
       // a radial fan from behind the chip (and the winner's fist) that fills the upper-middle EVENLY: jittered grid of targets, always fully on screen, never inside the head/hand rects
       const fist = handRs[0] ? { x: (handRs[0].x0 + handRs[0].x1) / 2, y: (handRs[0].y0 + handRs[0].y1) / 2 } : T;
+      // MIRROR-SYMMETRIC emission: an arc framing his head and shoulders, equal counts left and right of the head's centre line.
+      const cxHead = (headR.x0 + headR.x1) / 2, headRad = (headR.x1 - headR.x0) / 2, cyHead = (headR.y0 + headR.y1) / 2;
+      const yMin = T.y + 26, yMax = H * 0.56;
+      const PER_SIDE = 48;
+      const inside = (e, r) => e.x - r < 8 || e.x + r > W - 8 || e.y - r < yMin || e.y + r > yMax || hit(e, r + 3);
       const ps = [];
-      const COLS = 11, ROWS = 6, yTop = T.y + 34, yBot = H * 0.5;
-      for (let cI = 0; cI < COLS; cI++) for (let rI = 0; rI < ROWS; rI++) {
-        for (let tries = 0; tries < 6; tries++) {
-          const r = 16 + Math.random() * 11;
-          const e = { x: Math.min(W - r - 8, Math.max(r + 8, (cI + 0.5 + (Math.random() - 0.5) * 0.8) / COLS * W)), y: yTop + (rI + 0.5 + (Math.random() - 0.5) * 0.8) / ROWS * (yBot - yTop) };
-          if (hit(e, r + 4)) continue;
+      for (let i = 0; i < PER_SIDE; i++) {
+        for (let tries = 0; tries < 60; tries++) {
+          const ang = -0.7 + (Math.PI * 0.72) * (i + Math.random()) / PER_SIDE;        // from just below the horizontal (shoulders) up and over the top, right side
+          const rad = headRad * (1.25 + Math.random() * 0.75), r = 15 + Math.random() * 7;
+          const ex = rad * Math.cos(ang), ey = rad * 0.9 * Math.sin(ang);
+          const eR = { x: cxHead + ex, y: cyHead - ey }, eL = { x: cxHead - ex, y: cyHead - ey };
+          if (inside(eR, r) || inside(eL, r)) continue;                                  // keep BOTH or neither, so the counts stay equal
+          const t0 = Math.random() * 0.2, dur = 0.3 + Math.random() * 0.2, hold = 2.2 + Math.random() * 0.6, rot = Math.random() * 6, vr = 6 + Math.random() * 6;
           const from = Math.random() < 0.25 ? fist : T;
-          ps.push({ p0: { x: from.x, y: from.y }, e, t0: Math.random() * 0.2, dur: 0.3 + Math.random() * 0.2, hold: 2.2 + Math.random() * 0.6, r, rot: Math.random() * 6, vr: 6 + Math.random() * 6, done: false });
+          ps.push({ p0: { x: T.x + (eR.x - cxHead) * 0.0 + (from === T ? 0 : from.x - T.x), y: from.y }, e: eR, t0, dur, hold, r, rot, vr, done: false, side: 1 });
+          ps.push({ p0: { x: T.x, y: T.y }, e: eL, t0, dur, hold, r, rot: rot + 1.3, vr, done: false, side: -1 });
           break;
         }
       }
-      const stars = Array.from({ length: 16 }, () => ({ x: 14 + Math.random() * (W - 28), y: yTop + Math.random() * (yBot - yTop), s: 7 + Math.random() * 9, ph: Math.random() * 6 }));
+      const stars = [];
+      for (let i = 0; i < 9; i++) { const ang = -0.1 + Math.random() * 1.9, rad = headRad * (1.4 + Math.random() * 2), x = rad * Math.cos(ang), y = rad * 0.9 * Math.sin(ang), s2 = 7 + Math.random() * 9, ph = Math.random() * 6; stars.push({ x: cxHead + x, y: cyHead - y, s: s2, ph }, { x: cxHead - x, y: cyHead - y, s: s2, ph }); }
       const drawStar = (st, tt) => { const k = 0.5 + 0.5 * Math.sin(tt * 9 + st.ph); const R = st.s * (0.5 + k); ctx.save(); ctx.translate(st.x, st.y); ctx.fillStyle = '#fffbe0'; ctx.strokeStyle = '#d99a00'; ctx.lineWidth = 2; ctx.beginPath(); for (let i = 0; i < 8; i++) { const rr = i % 2 ? R * 0.28 : R; const an = i * Math.PI / 4; ctx.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); };
       const quad = (p0, c, t2, u) => ({ x: (1 - u) * (1 - u) * p0.x + 2 * (1 - u) * u * c.x + u * u * t2.x, y: (1 - u) * (1 - u) * p0.y + 2 * (1 - u) * u * c.y + u * u * t2.y });
       const drawCoin = (q, pos) => {
@@ -886,6 +895,7 @@ export class UI {
         const val = Math.max(1, Math.round(total * frac));
         if (val !== lastShown) { lastShown = val; nEl.textContent = String(val); prize.classList.add('live'); }
         ctx.clearRect(0, 0, W, H);
+        const stat = g.coinStats = { l: 0, r: 0 };
         let alive = 0;
         for (const q of ps) {
           if (q.done) continue;
@@ -900,6 +910,7 @@ export class UI {
           ctx.globalAlpha = life > 0.85 ? (1 - life) / 0.15 : 1;
           drawCoin(q, pos);
           ctx.globalAlpha = 1;
+          if (pos.x < cxHead) stat.l++; else stat.r++;
         }
         if (t > 0.1) for (const st of stars) drawStar(st, t);
         if (alive > 0 && t < 8) requestAnimationFrame(step); else { nEl.textContent = String(total); prize.classList.add('live'); }

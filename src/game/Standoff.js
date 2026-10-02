@@ -166,6 +166,10 @@ export class Standoff {
     this.holder.add(this.ranger.root);
     this.ranger.root.rotation.y = Math.PI;      // chasers face -Z in the world; turn him to face the camera
     this.scene.add(this.holder);
+    { const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S; const cx = cv.getContext('2d'); const gr = cx.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(255,240,150,1)'); gr.addColorStop(0.45, 'rgba(255,200,60,.55)'); gr.addColorStop(1, 'rgba(255,170,0,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, S, S);
+      const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+      this.glow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tx, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.45 }));
+      this.glow.position.set(0, 1.35, -1.6); this.glow.scale.set(5.2, 5.2, 1); this.glow.visible = false; this.scene.add(this.glow); }
     // the BIKER, rendered the same way, for the NAYA RECORD screen
     this.biker = game.assets.character('biker');
     let pal = {}; try { pal = { ...(game.characterDef().palette || {}), ...(game.bikeDef().palette || {}) }; } catch (e) { /* default colours */ }
@@ -177,7 +181,7 @@ export class Standoff {
     this.bikerBones = {}; this.biker.root.traverse((o) => { if (o.isBone) this.bikerBones[o.name] = o; });
     this.scene.add(this.bikerHolder);
     const bidle = this.biker.actions.Idle || this.biker.actions.Ride; if (bidle) bidle.reset().play();
-    this.lines = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: linesTexture(), transparent: true, depthTest: false, depthWrite: false, opacity: 1 }));
+    this.lines = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: linesTexture(), transparent: true, depthTest: true, depthWrite: false, opacity: 1 }));
     this.lines.renderOrder = -1; this.lines.visible = false; this.camera.add(this.lines);
     this.sideK = 0; this.sideT = 0; this.redHeavy = false;
     const idle = this.ranger.actions.Idle || this.ranger.actions.Run;
@@ -238,14 +242,13 @@ export class Standoff {
   setPose(p) { this.pose = p; this.poseT = 0; }
   /** Muted flower field behind the jailed ranger (phool-patti, dimmed). */
   setMuted(on) {
-    this.linesOn = !!on;
     if (on) { if (!this.mutedTex) this.mutedTex = backdropTexture([['0', '#4a2a30'], ['0.5', '#55252a'], ['1', '#3a1a1e']], 'dim'); this.bg.material.map = this.mutedTex; this.bg.material.needsUpdate = true; }
   }
   /** Screen-space rect (px, in a W x H box) covering the projected head, for coin exclusion. */
   headRect(W, H) {
     const hd = this.bones.Head; const v = new THREE.Vector3(); this.scene.updateMatrixWorld(true);
     hd.getWorldPosition(v); v.y += 0.25; const c = v.clone().project(this.camera);
-    const e = v.clone(); e.x += 0.55; e.project(this.camera);
+    const e = v.clone(); e.x += 0.34; e.project(this.camera);
     const r = Math.abs(e.x - c.x) * W / 2 * 1.0;
     const cx = (c.x + 1) / 2 * W, cy = (1 - c.y) / 2 * H;
     return { x0: cx - r, x1: cx + r, y0: cy - r * 1.45, y1: cy + r * 1.1 };
@@ -268,6 +271,7 @@ export class Standoff {
   /** Whole-frame colour flip behind him: 'win' gold sunburst + flash, 'lose' red/blue police strobe, anything else neutral. */
   setMood(m) {
     this.mood = m; this.moodT = 0;
+    if (this.glow) this.glow.visible = m === 'win';
     if (m === 'win') {                                  // swap to the gold backdrop (built once)
       if (!this.goldTex) this.goldTex = backdropTexture([['0', '#fff4a8'], ['0.5', '#ffcf2e'], ['1', '#ff9a1a']]);
       this.bg.material.map = this.goldTex; this.bg.material.needsUpdate = true;
@@ -295,13 +299,11 @@ export class Standoff {
     this.moodT += dt;
     const bgm = this.bg.material.color, rm = this.rays.material.color;
     this.rays.material.opacity = this.plainBg ? 0.1 : 1;
-    this.lines.visible = this.mood === 'record' || !!this.linesOn;
-    this.lines.material.color.set(this.mood === 'record' ? 0xd45a00 : 0xff9a8a);
-    if (this.linesOn && this.mood !== 'record') { this.lines.position.copy(this.rays.position); this.lines.position.z += 0.6; this.lines.scale.setScalar(this.raysBase * 1.6); this.lines.rotation.z += dt * 0.12; }
+    this.lines.visible = this.mood === 'record';
     if (this.mood === 'record') {
       bgm.setRGB(1.1, 1.05, 0.9); rm.setRGB(1.3, 1.15, 0.7);
       this.rays.scale.setScalar(this.raysBase * 1.6); this.rays.material.opacity = 0.7; this.rays.rotation.z -= dt * 0.25;
-      this.lines.position.copy(this.rays.position); this.lines.position.z += 0.6; this.lines.scale.copy(this.rays.scale); this.lines.rotation.z += dt * 0.12;
+      this.lines.position.copy(this.rays.position); this.lines.scale.copy(this.rays.scale); this.lines.rotation.z += dt * 0.12;
     } else if (this.mood === 'win') {
       const flash = 1 + 1.4 * Math.max(0, 1 - this.moodT * 3);           // a quick gold flash that settles
       bgm.setRGB(1 + 0.8 * (flash - 1), 1 + 0.8 * (flash - 1), 1 + 0.5 * (flash - 1)); rm.setRGB(1.6, 1.3, 0.4);
