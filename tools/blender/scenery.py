@@ -84,10 +84,11 @@ def _faisal(o, S, white, shade, glass, gold, base_m):
     central ridge (front face = one big triangle, split down the middle by the fold), a glass band at
     its foot, and four tapered, fluted pencil minarets standing out at the corners of the courtyard."""
     R = 11.0 * S            # half-width of the hall
-    cy = 15.0 * S           # hall centre (origin is the road-side edge of the courtyard)
+    D = R + 5.0 * S         # minaret offset from the hall centre (corners of the courtyard)
+    cy = D + 1.5 * S        # hall centre: front minarets stand just behind the origin line
     H = 12.5 * S            # apex height above the hall floor: wide and low
     ridge = 3.5 * S
-    o.append(box("court", (2 * R + 26 * S, 2 * R + 20 * S, 0.5 * S), (0, cy, 0.25 * S), base_m))
+    o.append(box("court", (2 * D + 6 * S, 2 * D + 3 * S, 0.5 * S), (0, cy, 0.25 * S), base_m))
     o.append(box("plinth", (2 * R + 3 * S, 2 * R + 3 * S, 1.0 * S), (0, cy, 1.0 * S), shade))
     zb = 1.5 * S
     o.append(box("glass", (2 * R - 1.5 * S, 2 * R - 1.5 * S, 2.4 * S), (0, cy, zb + 1.2 * S), glass))
@@ -109,7 +110,6 @@ def _faisal(o, S, white, shade, glass, gold, base_m):
     o.append(cyl("finial", 0.15 * S, 2.6 * S, (0, cy, zt + H + 1.2 * S), gold, verts=6))
     o.append(torus("crescent", 0.6 * S, 0.12 * S, (0, cy, zt + H + 2.9 * S), gold, rot=(90, 0, 0), seg=12, ring=4))
     MH = 34.0 * S
-    D = R + 9.0 * S
     for sx in (-1, 1):
         for sy in (-1, 1):
             x = sx * D; y = cy + sy * D
@@ -135,21 +135,21 @@ def landmark_faisal():
     white = mat("lf_white", "#f8f6f0"); shade = mat("lf_shade", "#c6cad4"); glass = mat("lf_glass", "#33506b")
     gold = mat("lf_gold", "#e8b923"); base_m = mat("lf_base", "#d8d0bf")
     o = []
-    _faisal(o, 1.0, white, shade, glass, gold, base_m)
+    _faisal(o, 1.25, white, shade, glass, gold, base_m)
     register(o, "landmark_faisal", ao=False)
 
 
-def _leaf_petal(name, ang, R, H, half0, outer, inner, stripe, thick, cy=0.0, z0=0.0, segs=8, cols=6):
-    """A Pakistan Monument petal: one segment of a low wide dome (r shrinks a little as it rises, the
-    tip leans out), pointed at the top. Outer face pinkish-ochre granite; inner face light with
-    'carved' panel stripes."""
+def _leaf_petal(name, ang, r0, r1, H, half0, outer, inner, stripe, thick, cy=0.0, z0=0.0, segs=9, cols=6):
+    """A Pakistan Monument petal: a tall, thin-edged curved SHELL that rises from near the centre and
+    leans strongly OUTWARD to a pointed tip (r grows faster than z), broad in the middle. Dark granite
+    outside; warm, light 'carved' inner face with panel stripes."""
     verts, faces = [], []
     for side in (0, 1):
         for i in range(segs + 1):
             t = i / segs
-            r = R * (1.0 - 0.28 * t * t + 0.18 * t ** 4) - side * thick
-            z = z0 + H * math.sin(t * math.pi / 2)
-            half = half0 * (1 - t ** 1.6) + 0.004
+            r = r0 + (r1 - r0) * t ** 1.35 - side * thick * (1 - 0.8 * t)
+            z = z0 + H * t ** 0.9
+            half = half0 * (0.55 + 0.45 * math.sin(math.pi * min(1.0, t * 1.4))) * (1 - t ** 3) + 0.004
             for j in range(cols + 1):
                 a = ang + (-half + 2 * half * j / cols)
                 verts.append((math.cos(a) * r, cy + math.sin(a) * r, z))
@@ -170,23 +170,25 @@ def _leaf_petal(name, ang, R, H, half0, outer, inner, stripe, thick, cy=0.0, z0=
         k = poly.index
         if half_faces <= k < 2 * half_faces:
             q = k - half_faces
-            poly.material_index = 1 if (q // 2) % cols % 2 == 0 else 2
+            poly.material_index = 2 if (q % cols) in (1, 4) and (q // cols) % 3 == 1 else 1
     return p
 
 
 def _monument(o, S, granite, inner, grey, steel):
-    """Pakistan Monument: a LOW, WIDE dome of four large petals (provinces) and three smaller inner ones
-    (territories) on a round granite platform -- about 2.6x wider than tall, as in the photos."""
-    cy = 12.0 * S
-    stripe = mat("pm_carving", "#ddb08a")
-    o.append(cyl("plinth", 14.0 * S, 0.8 * S, (0, cy, 0.4 * S), grey, verts=24))
-    o.append(cyl("step", 12.0 * S, 0.4 * S, (0, cy, 1.0 * S), mat("pm_step", "#b8b2a6"), verts=24))
+    """Pakistan Monument: four tall curved petal shells (provinces) splaying outward around three smaller
+    ones (territories) and the steel star-and-crescent -- about 2.3x wider than tall."""
+    cy = 14.0 * S
+    stripe = mat("pm_carving", "#d9a77e")
+    o.append(cyl("plinth", 15.0 * S, 0.8 * S, (0, cy, 0.4 * S), grey, verts=24))
+    o.append(cyl("step", 12.5 * S, 0.4 * S, (0, cy, 1.0 * S), mat("pm_step", "#b8b2a6"), verts=24))
     z0 = 1.2 * S
     for k, a in enumerate((0, 90, 180, 270)):
-        o.append(_leaf_petal(f"petal_{k}", math.radians(a + 45), 10.0 * S, 9.5 * S, math.radians(40), granite, inner, stripe, 0.45 * S, cy=cy, z0=z0))
+        o.append(_leaf_petal(f"petal_{k}", math.radians(a + 45), 2.6 * S, 13.0 * S, 11.0 * S, math.radians(36), granite, inner, stripe, 0.35 * S, cy=cy, z0=z0))
     for k, a in enumerate((0, 120, 240)):
-        o.append(_leaf_petal(f"spetal_{k}", math.radians(a + 15), 5.5 * S, 5.5 * S, math.radians(42), granite, inner, stripe, 0.3 * S, cy=cy, z0=z0, segs=6, cols=4))
-    o.append(cone("star_col", 0.5 * S, 0.05 * S, 4.5 * S, (0, cy, z0 + 2.25 * S), steel, verts=5))
+        o.append(_leaf_petal(f"spetal_{k}", math.radians(a + 15), 1.4 * S, 6.0 * S, 6.5 * S, math.radians(38), granite, inner, stripe, 0.25 * S, cy=cy, z0=z0, segs=7, cols=4))
+    o.append(cyl("star_pole", 0.18 * S, 6.0 * S, (0, cy, z0 + 3.0 * S), steel, verts=6))
+    o.append(torus("crescent", 1.0 * S, 0.18 * S, (0, cy, z0 + 7.2 * S), steel, rot=(90, 0, 0), seg=14, ring=4))
+    o.append(cone("star", 0.6 * S, 0.0, 0.4 * S, (0.6 * S, cy, z0 + 7.3 * S), steel, rot=(90, 0, 0), verts=5))
 
 
 def pakistan_monument():
@@ -197,7 +199,7 @@ def pakistan_monument():
 
 def landmark_monument():
     o = []
-    _monument(o, 1.0, mat("lm_granite", "#d29878"), mat("lm_inner", "#f6dcbc"), mat("lm_grey", "#8a8f94"), mat("lm_steel", "#e3e6ea"))
+    _monument(o, 1.0, mat("lm_granite", "#6e4a3c"), mat("lm_inner", "#f7d2a6"), mat("lm_grey", "#8a8f94"), mat("lm_steel", "#e3e6ea"))
     register(o, "landmark_monument", ao=False)
 
 
@@ -233,9 +235,9 @@ def margalla_hills():
     front, blue-green behind, pale blue at the back -- low and rounded, with the Pir Sohawa mast."""
     rng = random.Random(5)
     layers = [   # (y offset, base height, amplitude, colour_low, colour_high)
-        (150, 44, 8, "#a8bdd0", "#bccde0"),
-        (75, 33, 7, "#6f97a6", "#86aab7"),
-        (0, 19, 5, "#2f5f36", "#4c8040"),
+        (150, 44, 8, "#c2d3e4", "#d2dfec"),
+        (75, 33, 7, "#94b5bf", "#a8c4cc"),
+        (0, 19, 5, "#6f9c66", "#86b077"),
     ]
     o = []
     for li, (y, h0, amp, c_lo, c_hi) in enumerate(layers):
@@ -258,7 +260,7 @@ def margalla_hills():
             p.material_index = 1 if p.index % 3 == 2 else 0
         o.append(m)
         if li == 2:
-            fm = mat("forest_bump", "#355f30")
+            fm = mat("forest_bump", "#6a9861")
             for k in range(24):
                 x = -130 + k * 11 + rng.uniform(-3, 3)
                 i = (x + 150) / 300 * N
@@ -273,24 +275,24 @@ def margalla_hills():
 
 
 def landmark_supreme_court():
-    """Supreme Court, exaggerated: white marble block with deep fins under a huge SLOPED canopy roof
-    that rises towards the road and overhangs the entrance; wide steps and lawn."""
+    """Supreme Court, exaggerated: white marble block with deep fins under a HUGE sloped canopy roof that
+    rises steeply towards the road and overhangs the entrance on tall thin columns."""
     white = mat("sc_white", "#f6f3ea"); trim = mat("sc_trim", "#d8d2c2"); lawn = mat("sc_lawn", "#62a548")
     o = [box("lawn", (44, 8, 0.15), (0, -4, 0.07), lawn),
-         box("steps", (18, 3, 0.9), (0, -1.5, 0.45), trim),
+         box("steps", (20, 3, 1.0), (0, -1.5, 0.5), trim),
          box("block", (38, 15, 11), (0, 7.5, 5.5), white)]
     o.append(atlas_quad("fins_l", 14, 9, (-12, -0.02, 5.0), "fac_court", '-Y', (1, 3)))
     o.append(atlas_quad("fins_r", 14, 9, (12, -0.02, 5.0), "fac_court", '-Y', (1, 3)))
     o.append(box("entrance", (8, 0.2, 8), (0, -0.05, 4.0), mat("sc_dark", "#3f4b58")))
-    # the sloped canopy: a thick slab, low at the back, high and overhanging at the front
-    cv = [(-21, -5, 17.5), (21, -5, 17.5), (21, 17, 11.5), (-21, 17, 11.5),
-          (-21, -5, 16.6), (21, -5, 16.6), (21, 17, 10.8), (-21, 17, 10.8)]
+    cv = [(-24, -8, 23.0), (24, -8, 23.0), (24, 18, 11.5), (-24, 18, 11.5),
+          (-24, -8, 21.8), (24, -8, 21.8), (24, 18, 10.6), (-24, 18, 10.6)]
     cf = [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)]
     o.append(mesh_from("canopy", cv, cf, white, both=True))
-    for x in (-14, -7, 0, 7, 14):
-        o.append(box("canopy_col", (0.9, 0.9, 16.5), (x, -4.2, 8.25), white))
-    o.append(cyl("flagpole", 0.12, 6, (17, 2, 21), trim, verts=6))
-    o.append(box("flag", (2.4, 0.05, 1.6), (18.25, 2, 23.3), mat("sc_flag", "#0f7a3d")))
+    o.append(box("canopy_edge", (48.4, 0.6, 1.6), (0, -8.2, 22.4), mat("sc_edge", "#bdb6a6")))
+    for x in (-18, -9, 0, 9, 18):
+        o.append(box("canopy_col", (0.8, 0.8, 21.6), (x, -7.0, 10.8), white))
+    o.append(cyl("flagpole", 0.12, 6, (20, 2, 26), trim, verts=6))
+    o.append(box("flag", (2.4, 0.05, 1.6), (21.25, 2, 28.3), mat("sc_flag", "#0f7a3d")))
     register(o, "landmark_supreme_court", ao=False)
 
 
@@ -605,21 +607,24 @@ def lamp_bunting():
 
 # ============================================================================ trackside landmarks
 def landmark_parliament():
-    """Parliament House, cartoon-exaggerated so it reads at gameplay distance: a long white block, a
-    giant colonnade of thick white columns against a DARK recess, a deep roof slab, a big flag."""
-    white = mat("lp_white", "#f7f5ee"); trim = mat("lp_trim", "#d8d2c2"); recess = mat("lp_recess", "#4f5b68")
-    o = [box("lawn", (46, 6, 0.14), (0, -10, 0.07), mat("lp_lawn", "#62a548")),
-         box("steps", (30, 3.0, 1.0), (0, -6.0, 0.5), trim),
-         box("block", (40, 14, 13), (0, 4.0, 6.5), white),
-         box("recess", (32, 0.2, 9.5), (0, -2.95, 5.75), recess),
-         box("roof", (42, 16, 1.6), (0, 3.5, 13.8), white),
-         box("roof_lip", (42.2, 0.6, 0.5), (0, -4.4, 12.9), trim)]
-    for k in range(12):
-        x = -15.4 + k * 2.8
-        o.append(box("column", (1.1, 1.1, 11.4), (x, -4.0, 6.7), white))
-    o.append(cyl("flagpole", 0.14, 7.0, (0, 4.0, 18.1), trim, verts=6))
-    o.append(box("flag", (3.6, 0.06, 2.4), (1.9, 4.0, 20.3), mat("lp_flag", "#0f7a3d")))
-    o.append(box("flag_w", (0.9, 0.07, 2.4), (0.55, 4.0, 20.3), mat("lp_flag_w", "#ffffff")))
+    """Parliament House, exaggerated: STEPPED white mass (wide base, set-back upper block, roof slab)
+    fronted by a giant colonnade of thick white columns against a dark recess, with a big flag."""
+    white = mat("lp_white", "#f7f5ee"); trim = mat("lp_trim", "#d8d2c2"); recess = mat("lp_recess", "#3f4a57")
+    o = [box("lawn", (50, 6, 0.14), (0, -10, 0.07), mat("lp_lawn", "#62a548")),
+         box("steps", (34, 3.0, 1.2), (0, -6.0, 0.6), trim),
+         box("base", (48, 16, 10), (0, 4.0, 5.0), white),
+         box("recess", (34, 0.2, 8.0), (0, -3.95, 5.2), recess),
+         box("upper", (34, 11, 6), (0, 6.0, 13.0), white),
+         box("upper_band", (34.2, 0.2, 1.6), (0, 0.4, 13.0), recess),
+         box("crown", (24, 8, 3), (0, 7.0, 17.5), white),
+         box("roof", (36, 13, 0.9), (0, 6.0, 16.4), trim)]
+    for k in range(13):
+        x = -16.8 + k * 2.8
+        o.append(box("column", (1.3, 1.3, 9.6), (x, -4.9, 5.4), white))
+    o.append(box("entab", (38, 2.2, 1.2), (0, -4.6, 10.6), white))
+    o.append(cyl("flagpole", 0.16, 8.0, (0, 7.0, 23.0), trim, verts=6))
+    o.append(box("flag", (4.4, 0.06, 2.9), (2.3, 7.0, 25.5), mat("lp_flag", "#0f7a3d")))
+    o.append(box("flag_w", (1.1, 0.07, 2.9), (0.65, 7.0, 25.5), mat("lp_flag_w", "#ffffff")))
     register(o, "landmark_parliament", ao=False)
 
 
@@ -880,6 +885,16 @@ CLUTTER = {
 }
 
 
+def _kerb_lamp(o, x):
+    """Tall CDA street lamp at the kerb, arm over the carriageway, lit head (part of the frontage mesh)."""
+    grey = mat("gantry", "#6b7280"); lamp = mat("street_lamp", "#fff5c2", emissive="#fff5c2", emissive_strength=2.0)
+    o.append(cyl("kl_post", 0.11, 9.0, (x, -2.9, 4.5), grey, verts=6, r2=0.07))
+    o.append(box("kl_arm", (0.1, 1.8, 0.1), (x, -3.75, 8.95), grey))
+    o.append(box("kl_head", (0.32, 0.8, 0.16), (x, -4.55, 8.88), grey))
+    o.append(box("kl_bulb", (0.26, 0.7, 0.05), (x, -4.55, 8.79), lamp))
+    o.append(box("kl_glow", (0.5, 0.5, 0.02), (x, -4.55, 8.77), mat("kl_glow", "#fffbe0", emissive="#fffbe0", emissive_strength=2.5)))
+
+
 def add_clutter(o, kinds, seed):
     """Two clutter items per frontage: one in each half of the 12 m slice, on the footpath strip."""
     rng = random.Random(seed)
@@ -942,6 +957,7 @@ def frontage_bluearea(idx, floors, region, wall_hex, trim_hex, tree_kind=None):
     elif tree_kind:
         _canopy_tree(o, (rng.uniform(-3, 3), -2.0), tree_kind, 400 + idx)
     add_clutter(o, [("motorbikes", "news"), ("rickshaw", "motorbikes"), ("news", "thela"), ("thela", "rickshaw")][idx % 4], 900 + idx)
+    _kerb_lamp(o, 4.0 if idx % 2 else -4.0)
     _frontage_common(o, rng, h)
     register(o, f"fr_bluearea_{idx}", vgrad=(0.75, h))
 
@@ -1039,9 +1055,9 @@ def frontage_govt(idx, wide_lawn=True):
 
 def frontages():
     frontage_bluearea(0, 7, "fac_office", "#e8dcc2", "#b99f78", "pine")
-    frontage_bluearea(1, 9, "fac_glass_blue", "#dfe3e6", "#9aa6b2", None)
+    frontage_bluearea(1, 12, "fac_glass_blue", "#dfe3e6", "#9aa6b2", None)
     frontage_bluearea(2, 5, "fac_market", "#efe3c8", "#2f7d4a", "amaltas")
-    frontage_bluearea(3, 8, "fac_glass_teal", "#e9eceb", "#6f8f86", "jacaranda")
+    frontage_bluearea(3, 11, "fac_glass_teal", "#e9eceb", "#6f8f86", "jacaranda")
     frontage_market(0, 4, "fac_pastel", "#efbfa4", "#a85a3c", "#d6202b", "kachnar")
     frontage_market(1, 5, "fac_market", "#f1e6c8", "#2f7d4a", "#0f7a3d", None)
     frontage_market(2, 4, "fac_brick", "#b4583e", "#f2eee4", "#1f4fa3", "pine")

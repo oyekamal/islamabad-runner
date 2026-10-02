@@ -25,9 +25,9 @@ export function zoneAt(distance) {
 export class Track {
   /** inZone block -> [prop, |x|, z offset into the block]; one of each per 3000 m lap. */
   static LANDMARKS = {
-    240: ['landmark_faisal', 15, 24],   // |x| small: the portrait view is only ~36 deg wide
+    240: ['landmark_faisal', 4.5, 24],   // origin on the kerb: the tent hall itself sits in the sightline   // |x| small: the portrait view is only ~36 deg wide
     420: ['centaurus', 12, 30],
-    1740: ['landmark_monument', 10, 34],
+    1740: ['landmark_monument', 6, 34],
     2040: ['landmark_supreme_court', 17, 30],
     2280: ['landmark_parliament', 18, 30],
   };
@@ -587,7 +587,7 @@ export class Track {
         break;
       case 'redzone':   // Constitution Avenue: white government blocks behind lawns, wide and open
         for (const s of both) { if (open(s)) this._clearLot(s, tz); else this._front(s, tz, 'govt'); }
-        if (i === 4 && chance(0.5)) this._decor('overpass_sign', 0, 0, tz);
+        // no overhead gantries on Constitution Avenue: they boxed in the Parliament / Supreme Court views
         if (i === 2 && chance(0.5)) { const s = pick(both); this._decor('police_van', s * 6.0, 0, tz - 2, s > 0 ? Math.PI : 0); }
         break;
       case 'dchowk':   // the final sprint down Jinnah Avenue: plazas, flags, the metro station
@@ -597,7 +597,7 @@ export class Track {
         }
         if (i % 2 === 0) for (const s of both) this._decor('flag_pole', s * 6.4, 0, tz - 3);
         if (i === 1) this._decor('lamp_bunting', 0, 0, tz - 6);
-        if (i === 4 && chance(0.6)) this._decor('overpass_sign', 0, 0, tz);
+        if (i === 4 && chance(0.3)) this._decor('overpass_sign', 0, 0, tz);
         break;
     }
   }

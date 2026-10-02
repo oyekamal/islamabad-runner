@@ -563,8 +563,8 @@ def road_texture():
     import numpy as np
     W, H = 512, 1024                      # carriageway: 71 px/m across, 85 px/m along
     n = tile_noise(W, H, [(16, 0.5), (48, 0.3), (160, 0.2)], 1)
-    base = 112 + n * 30
-    rgb = np.stack([base * 1.03, base * 1.0, base * 0.86], -1)   # warm, sun-baked asphalt
+    base = 104 + n * 28
+    rgb = np.stack([base * 1.0, base * 1.0, base * 1.02], -1)   # neutral blue-grey asphalt   # warm, sun-baked asphalt
     xs = (np.arange(W) + 0.5) / W * 7.2 - 3.6               # metres across
     # tyre-polished lighter bands and oil drip down the middle of each lane
     for lc in (-2.2, 0.0, 2.2):
@@ -581,10 +581,10 @@ def road_texture():
     dust = np.clip(np.abs(xs) - 2.6, 0, None) / 1.0
     dn = tile_noise(W, H, [(10, 0.6), (40, 0.4)], 23)
     dmask = (np.clip(dust, 0, 1) ** 1.2)[None, :] * np.clip(dn * 1.8 - 0.4, 0, 1)
-    rgb = rgb * (1 - dmask[..., None] * 0.45) + np.array([176, 140, 98])[None, None, :] * dmask[..., None] * 0.45
+    rgb = rgb * (1 - dmask[..., None] * 0.25) + np.array([170, 150, 124])[None, None, :] * dmask[..., None] * 0.25
     # large-scale warm/cool colour variation so the road is not one flat grey
     cv = tile_noise(W, H, [(4, 0.7), (12, 0.3)], 31)[..., None]
-    rgb = rgb * (0.92 + 0.16 * cv) * np.array([1.0 + 0.05 * 1, 1.0, 1.0 - 0.04])[None, None, :]
+    rgb = rgb * (0.93 + 0.14 * cv)
     img = Image.fromarray(np.clip(rgb, 0, 255).astype("uint8"), "RGB")
     d = ImageDraw.Draw(img, "RGBA")
     rng = random.Random(4)

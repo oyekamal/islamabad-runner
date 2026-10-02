@@ -24,10 +24,10 @@ const MAX_STEPS = 4;          // per rendered frame; anything beyond is dropped
 // read as dark or hard to see. MIN_HEMI/MIN_SUN are hard floors so no weather x night combination
 // can push the scene below a playable brightness; weather-probe.mjs enforces this with a real
 // pixel-luminance sample against day.
-const SKY_DAY = { top: 0x3a72d6, mid: 0xc7d6e6, bottom: 0xf6c89a };   // golden hour: deep zenith, peach horizon
+const SKY_DAY = { top: 0x2b7fe8, mid: 0xaed9f4, bottom: 0xfbe6c8 };   // clear Islamabad blue (R2 sky)
 const SKY_NIGHT = { top: 0x1c3663, mid: 0x3f6aa8, bottom: 0x8fb0d6 };
 const WEATHER_BASE = {
-  day: { sky: SKY_DAY, fog: 0xb9c7d6, fogNear: 70, fogFar: 240, hemi: 1.2, sunColor: 0xffbf80, sunI: 2.25 },   // golden-hour key; blue-grey haze (no white blob at the vanishing point)
+  day: { sky: SKY_DAY, fog: 0xbcd3e4, fogNear: 70, fogFar: 240, hemi: 1.25, sunColor: 0xffe2bc, sunI: 2.05 },   // slightly warm key, soft blue haze (darker than the old near-white fog: no blob at the vanishing point)
   night: { sky: SKY_NIGHT, fog: 0x3c6190, fogNear: 55, fogFar: 210, hemi: 1.05, sunColor: 0xbcd4ff, sunI: 1.55 },
 };
 const WEATHER_TWEAK = {
@@ -148,7 +148,7 @@ export class Game {
   }
 
   _buildLights() {
-    this.hemi = new THREE.HemisphereLight(0x9fb0ff, 0xa89070, 1.2);   // blue-violet sky fill = coloured shadows, warm bounce
+    this.hemi = new THREE.HemisphereLight(0xc4ddff, 0xa89f86, 1.25);   // cool sky fill = cool shadows, neutral warm bounce
     this.scene.add(this.hemi);
     const sun = new THREE.DirectionalLight(0xfff4e0, 1.9);
     sun.position.set(-6, 14, 8);
@@ -172,15 +172,18 @@ export class Game {
     const fogC = new THREE.Color(COLORS.fog);
     const add = (name, x, z, ry = 0, s = 1, tint = 0.45) => {
       const m = this.assets.prop(name); m.position.set(x, 0, z); m.rotation.y = ry; m.scale.setScalar(s);
-      m.traverse((o) => { if (!o.isMesh) return; const mats = Array.isArray(o.material) ? o.material : [o.material]; o.material = mats.map((mm) => { const c = mm.clone(); c.fog = false; c.color.lerp(fogC, tint); c.emissive.set(0); return c; }); if (o.material.length === 1) o.material = o.material[0]; });
+      // unlit: the backdrop keeps its painted aerial-perspective colours whatever the sun does
+      m.traverse((o) => { if (!o.isMesh) return; const mats = Array.isArray(o.material) ? o.material : [o.material]; o.material = mats.map((mm) => { const c = new THREE.MeshBasicMaterial({ map: mm.map || null, vertexColors: !!o.geometry.attributes.color, fog: false, color: new THREE.Color(0xffffff).lerp(fogC, tint) }); return c; }); if (o.material.length === 1) o.material = o.material[0]; });
       this.skyline.add(m); return m; };
     add('margalla_hills', 0, -420, 0, 2.2);
     add('margalla_hills', -260, -400, 0.3, 1.8);
     add('margalla_hills', 260, -400, -0.3, 1.8);
     // landmarks sit near the centre of the view: the street corridor hides anything far off-axis.
     // Light fog tint only, so they read as Faisal Mosque / Centaurus, not as grey ghosts.
-    // (Faisal Mosque and the Centaurus are trackside landmarks in their own zones now: copies in this
-    //  always-on backdrop put minaret spikes and towers behind every zone.)
+    // Faisal Mosque and the Centaurus on the horizon, scaled up so they clear the overhead gantries;
+    // hidden while their trackside twin is in view (see _updateSkyline), Centaurus only near Blue Area.
+    this.skyFaisal = add('faisal_mosque', -14, -300, 0.3, 1.8, 0.18);
+    this.skyCentaurus = add('centaurus', 30, -330, -0.2, 1.5, 0.2);
     for (let i = 0; i < 10; i++) {
       const s = i % 2 ? 1 : -1;
       add('building_' + [0, 2, 3, 5][i % 4], s * (45 + Math.random() * 40), -160 - i * 18, s * Math.PI / 2 + (Math.random() - 0.5), 1.0 + Math.random() * 0.5);   // low blocks only: towers are near-field now
@@ -240,7 +243,7 @@ export class Game {
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     // wider screens see less vertical => keep the runner nicely framed
-    this.baseFov = w > h ? 50 : 60;
+    this.baseFov = w > h ? 48 : 56;   // a touch tighter: obstacles read bigger at 30 m
     this.camera.fov = this.baseFov;
     this.camera.updateProjectionMatrix();
   }
@@ -942,7 +945,7 @@ export class Game {
       // speed reads as speed: camera drops, pulls back and widens as the run accelerates
       const target = new THREE.Vector3(p.x * 0.5, this._camY + 4.4 - speedPull * 0.4, p.z + 9.2 + speedPull * 1.2);   // far enough back that the rangers stay in frame
       cam.position.lerp(target, Math.min(1, dt * 10));
-      cam.lookAt(p.x * 0.5, this._camY + 1.5, p.z - 8);   // slightly flatter pitch: more street corridor, less near asphalt (rangers at nearDist still in frame)
+      cam.lookAt(p.x * 0.5, this._camY + 3.4, p.z - 8);   // flatter pitch: road <= ~30% of the frame, more street + skyline (tools/qa/chase-shot.mjs: rangers still in frame)
     }
     // teargas: the world tips and swims until it wears off
     if (this.dizzy > 0) {
@@ -963,8 +966,13 @@ export class Game {
     this.sky.position.set(cam.position.x, 0, p.z);
     this.ground.position.z = p.z - 200;
     this.skyline.position.z = p.z;
+    if (this.skyFaisal) {
+      const d = ((this.distance || 0) % ZONE_LENGTH + ZONE_LENGTH) % ZONE_LENGTH;
+      this.skyFaisal.visible = !(d > 120 && d < 300);                 // trackside Faisal Mosque at ~264 m
+      this.skyCentaurus.visible = (d < 700 || d > 2600) && !(d > 300 && d < 470);   // Blue Area / Jinnah Ave only; trackside one at ~450 m
+    }
     this.clouds.position.z = p.z;
-    this.sun.position.set(p.x - 9, 11, p.z + 9);   // lower sun: longer shadows, warmer raking light
+    this.sun.position.set(p.x - 6, 14, p.z + 8);
     this.sun.target.position.set(p.x, 0, p.z - 10);
     this.sun.target.updateMatrixWorld();
   }
