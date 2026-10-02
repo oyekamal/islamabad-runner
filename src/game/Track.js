@@ -36,7 +36,7 @@ export class Track {
    *  plate can only be read near the middle of the frame, so the mast stands at the kerb, the board is scaled up,
    *  lifted just clear of the camera's eye line and toed in toward the rider. `yc` = world height of the plate centre
    *  (the origin is sunk to match), `yaw` = rad toward the road centre. Debug override: `?bb=x,yc,yaw,scale`. */
-  static BILLBOARD = { x: 4.8, yc: 9.1, yaw: 0.40, scale: 2.4 };
+  static BILLBOARD = { x: 4.8, yc: 9.4, yaw: 0.40, scale: 2.4 };
 
   constructor(assets, scene, game) {
     this.assets = assets;

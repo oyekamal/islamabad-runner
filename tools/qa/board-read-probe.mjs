@@ -130,10 +130,11 @@ for (const start of STARTS) {
         if (vis >= 0.8) E.geoCap = Math.max(E.geoCap, cap);          // geometry only (ignores occlusion): the ceiling of a layout
         if (vis >= 0.8 && clear >= 0.8) E.maxCap = Math.max(E.maxCap, cap);
         for (const k of Object.keys(E.tier)) { if (cap >= +k && vis >= 0.8 && clear >= 0.8) { E.tierRun[k] += dt; E.tier[k] = Math.max(E.tier[k], E.tierRun[k]); } else E.tierRun[k] = 0; }
+        if (!br.shotReq && E.tierRun[14] > 0.4 && !E.shot) { E.shot = true; br.shotReq = { id, zone: g.zoneId }; }   // screenshot: first board held readable (>= 14 px) for 0.4 s
         E.maxVis = Math.max(E.maxVis, vis); E.minDepth = Math.min(E.minDepth, -Math.max(...cz));
         if (clear > 0) E.bestClear = Math.max(E.bestClear, clear);
         if (vis > 0.05) E.secsSeen += dt;
-        if (readable) { E.secsReadable += dt; E.run += dt; E.bestRun = Math.max(E.bestRun, E.run); E.bestSkew = Math.max(E.bestSkew, w / (h * 8 / 3)); if (!br.shotReq && E.run > 0.35 && !E.shot) { E.shot = true; br.shotReq = { id, zone: g.zoneId }; } }
+        if (readable) { E.secsReadable += dt; E.run += dt; E.bestRun = Math.max(E.bestRun, E.run); E.bestSkew = Math.max(E.bestSkew, w / (h * 8 / 3)); }
         else E.run = 0;
         (E.series || (E.series = [])).push([+(-Math.max(...cz)).toFixed(1), +cap.toFixed(1), +vis.toFixed(2), +clear.toFixed(2), +(((pr[0].x + pr[1].x) / 2) | 0)]);   // depth m, capPx, vis, clear, plate centre x px
       }
@@ -141,7 +142,7 @@ for (const start of STARTS) {
     requestAnimationFrame(frame);
   }, { capPx: CAP_PX });
 
-  // drive SPAN metres, grabbing one screenshot of the first board held readable for 0.35 s
+  // drive SPAN metres, grabbing one screenshot of the first board held at >= 14 px for 0.4 s
   let shot = null;
   const t0 = Date.now();
   while (Date.now() - t0 < 240000) {
