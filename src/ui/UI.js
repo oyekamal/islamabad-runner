@@ -685,7 +685,7 @@ export class UI {
   showGameOver(args) {
     const { run, canRevive, keysNeeded, cause, coinsNeeded, canReviveWithCoins } = args;
     const recordRun = Math.floor(run.score) > (this.game.save.data.highScore || 0);
-    if (run.luckLost && this.game.standoff) { const st = this.game.standoff; st.setFocus(false); st.setLower(1.7); st.setDim(!recordRun); if (recordRun) st.setMood('win'); }
+    if (run.luckLost && this.game.standoff) { const st = this.game.standoff; st.setFocus(false); st.setDim(false); if (recordRun) { st.showBiker(true); st.setMood('record'); st.setLower(0.7); } else { st.setLower(1.7); st.setDim(true); st.setRedHeavy(true); } }
     this._goArgs = args;
     const g = this.game, s = g.save.data;
     const canLuck = !run.luckOffers && !run.luckLost;     // one "Try your luck?" per run
@@ -749,8 +749,7 @@ export class UI {
       <div class="busted-head"><div class="stamp"><b class="nast">پکڑا گیا!</b><small>Pakra gaya</small></div></div>`}
       <div class="bz-card">
         <div class="bz-label ${isBest ? 'record' : ''}">${isBest ? '★ NAYA RECORD ★' : 'SCORE'}</div>
-        <div class="bz-score"><div class="bz-col"><b data-count="score">0</b></div><div class="bz-col best"><small>BEST</small><b>${fmt(bestScore)}</b></div></div>
-        <div class="bz-dist">${fmt(dist)} m</div>
+        <div class="bz-score"><div class="bz-col"><b data-count="score">0</b></div><div class="bz-col best"><small>BEST</small><b>${fmt(bestScore)}</b><span class="bz-dist">· ${fmt(dist)} m</span></div></div>
       </div>
       <div class="bz-actions">
         <div class="bz-coins">${run.coins > 0 ? `+<b data-count="coins">0</b>${perkBonus ? ` (+${perkBonus})` : ''} coins` : ''}</div>
@@ -837,7 +836,7 @@ export class UI {
       delete el.dataset.result; el.dataset.phase = 'pick';
       setHands('rock', 'rock'); me.className = 'rps-hand me'; cop.className = 'rps-hand cop';
       msg.innerHTML = 'Chuno! <small>Pick your hand</small>';
-      g.standoff.setPose('idle'); g.standoff.setExpression('neutral'); g.standoff.setFocus(false); g.standoff.setLower(false); g.standoff.setMood('neutral');
+      g.standoff.setPose('idle'); g.standoff.setExpression('neutral'); g.standoff.setFocus(false); g.standoff.setLower(false); g.standoff.setDim(0); g.standoff.setSide(false); g.standoff.setMood('neutral');
     };
     // WIN payoff: a stream of coins flies into the "+Rs N" prize counter, passing down the screen edges (never over his face or the hands)
     const celebrate = () => {
@@ -868,7 +867,7 @@ export class UI {
           if (q.done || t < q.t0) continue;
           const u = Math.min(1, (t - q.t0) / q.dur), e = u * u * (3 - 2 * u * 0.6);   // eases in, accelerates into the counter
           q.rot += q.vr * 0.016;
-          if (u >= 1) { q.done = true; landed++; nEl.textContent = String(Math.round(Math.min(total, landed * per))); prize.classList.remove('bump'); void prize.offsetWidth; prize.classList.add('bump'); continue; }
+          if (u >= 1) { q.done = true; landed++; nEl.textContent = String(Math.round(Math.min(total, total * 0.16 + landed * per * 0.84))); prize.classList.remove('bump'); void prize.offsetWidth; prize.classList.add('bump'); continue; }
           drawCoin(q, quad(q.p0, q.c, T, e));
         }
         if (landed < N && t < 4) requestAnimationFrame(step); else nEl.textContent = String(total);
@@ -883,7 +882,7 @@ export class UI {
       el.dataset.phase = 'count';
       setHands(pick, 'rock'); me.classList.add('swing'); cop.classList.add('swing');   // your chosen hand shakes with his fist
       msg.innerHTML = '';
-      g.standoff.setPose('beat');
+      g.standoff.setPose('beat'); g.standoff.setDim(0.85); g.standoff.setSide(true);   // ranger dims and steps aside: the numeral is the hero
       ['EK', 'DO', 'TEEN'].forEach((w, i) => later(() => {
         countWrap.innerHTML = `<div class="rps-count" data-n="${i + 1}"><b class="nast">${NAST[w]}</b><span>${w}${w === 'TEEN' ? '!' : '...'}</span></div>`;
         el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
@@ -896,10 +895,10 @@ export class UI {
         me.classList.remove('swing'); cop.classList.remove('swing');
         setHands(pick, NAMES[round.cop]);
         me.classList.add('land'); cop.classList.add('land');
-        g.standoff.kick(1); g.standoff.setFocus(true); g.standoff.setLower(false);   // every reveal uses the same close camera
+        g.standoff.kick(1); g.standoff.setFocus(true); g.standoff.setLower(false); g.standoff.setDim(0); g.standoff.setSide(false);   // every reveal uses the same close camera
         const say = { win: ['MAAN GAYA!', 'Ranger sahab gives in. You ride on!'], lose: ['CHALO THANE!', 'Ranger sahab wins. Off to the thana.'], draw: ['BARABAR!', 'Same hand. Phir se!'] }[round.result];
         msg.innerHTML = `<span class="rps-verdict">${say[0]}</span><small>${say[1]}</small>`;
-        if (round.result === 'win') { g.standoff.setPose('sheepish'); g.standoff.setExpression('sheepish'); g.standoff.setMood('win'); g.audio.say('rpsWin'); later(celebrate, 250); }
+        if (round.result === 'win') { g.standoff.setPose('sheepish'); g.standoff.setExpression('sheepish'); g.standoff.setMood('win'); { const tot = g.reviveCost().coinsNeeded; el.querySelector('.rps-prize .n').textContent = String(Math.round(tot * 0.16)); } g.audio.say('rpsWin'); later(celebrate, 250); }
         else if (round.result === 'lose') { g.standoff.setPose('smug'); g.standoff.setExpression('smug'); g.standoff.setMood('lose'); g.audio.say('rpsLose'); el.classList.add('jail'); }
         if (round.result === 'draw') { g.standoff.setMood('draw'); later(reset, 900); }
         else if (round.result === 'win') later(() => { if (g.luckWin()) finish(); }, 1700 + (g.standoffHold || 0));

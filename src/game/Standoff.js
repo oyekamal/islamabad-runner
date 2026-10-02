@@ -42,7 +42,7 @@ function chamakPatti(ctx, x, y, w, h) {
 }
 
 function backdropTexture(stops = [['0', '#7b3fe4'], ['0.45', '#e0382b'], ['1', '#ff7a1a']], mode = '') {
-  const dim = mode === 'dim', cool = mode === 'cool';
+  const dim = mode === 'dim', cool = mode === 'cool', clean = mode === 'clean';
   const W = 512, H = 910;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const ctx = c.getContext('2d');
@@ -50,19 +50,19 @@ function backdropTexture(stops = [['0', '#7b3fe4'], ['0.45', '#e0382b'], ['1', '
   for (const [at, col] of stops) g.addColorStop(+at, col);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   // small scattered flowers + dots in the field (drained of colour for the jail and the draw)
-  const nFlowers = cool ? 0 : dim ? 26 : 12;                 // half the density behind the group
+  const nFlowers = (cool || clean) ? 0 : dim ? 26 : 12;                 // half the density behind the group
   ctx.save(); ctx.globalAlpha = dim ? 1 : 0.55;
   for (let i = 0; i < nFlowers; i++) {
     const x = ((i * 197) % W), y = ((i * 331) % H), r = 18 + (i % 4) * 7;
     phool(ctx, x, y, r, [['#ffcc33', '#e0382b', '#1fb2a6'], ['#1fb2a6', '#ffcc33', '#e0382b'], ['#fff', '#e0382b', '#2c3e8f']][i % 3]);
   }
   ctx.restore();
-  if (true) { ctx.save(); ctx.globalAlpha = dim ? 0.92 : cool ? 0.85 : 0.45; ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, W, H); ctx.restore(); }   // drain the colour (one fill, not a per-draw filter: ctx.filter stalls software canvases for seconds)
+  if (!clean) { ctx.save(); ctx.globalAlpha = dim ? 0.92 : cool ? 0.85 : 0.45; ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, W, H); ctx.restore(); }   // drain the colour (one fill, not a per-draw filter: ctx.filter stalls software canvases for seconds)
   ctx.fillStyle = dim ? 'rgba(8,8,20,.72)' : stops[0][1] === '#7b3fe4' ? 'rgba(26,34,56,.25)' : 'rgba(255,255,255,.12)'; ctx.fillRect(0, 0, W, H);
   // chamak-patti bands top and bottom, big phool-patti flowers on the corners
-  if (cool) { for (const [y, h] of [[0, 70], [H - 90, 90]]) { ctx.fillStyle = '#44556e'; ctx.fillRect(0, y, W, h); ctx.fillStyle = '#566a87'; for (let x = -h; x < W; x += 46) { ctx.beginPath(); ctx.moveTo(x, y + h); ctx.lineTo(x + 22, y + h); ctx.lineTo(x + 22 + h * 0.6, y); ctx.lineTo(x + h * 0.6, y); ctx.fill(); } ctx.fillStyle = '#2b3850'; ctx.fillRect(0, y, W, 5); ctx.fillRect(0, y + h - 5, W, 5); } } else { chamakPatti(ctx, 0, 0, W, 70); chamakPatti(ctx, 0, H - 90, W, 90); }
+  if (clean) { /* clean gold field: no ribbon, no flowers */ } else if (cool) { for (const [y, h] of [[0, 70], [H - 90, 90]]) { ctx.fillStyle = '#44556e'; ctx.fillRect(0, y, W, h); ctx.fillStyle = '#566a87'; for (let x = -h; x < W; x += 46) { ctx.beginPath(); ctx.moveTo(x, y + h); ctx.lineTo(x + 22, y + h); ctx.lineTo(x + 22 + h * 0.6, y); ctx.lineTo(x + h * 0.6, y); ctx.fill(); } ctx.fillStyle = '#2b3850'; ctx.fillRect(0, y, W, 5); ctx.fillRect(0, y + h - 5, W, 5); } } else { chamakPatti(ctx, 0, 0, W, 70); chamakPatti(ctx, 0, H - 90, W, 90); }
   const hues = [['#ffcc33', '#e0382b', '#1fb2a6'], ['#fff', '#7b3fe4', '#ffcc33']];
-  if (!cool) { ctx.save(); ctx.globalAlpha = dim ? 1 : 0.6; phool(ctx, 62, 118, 58, hues[0]); phool(ctx, W - 62, 118, 58, hues[1]); ctx.restore(); }
+  if (!cool && !clean) { ctx.save(); ctx.globalAlpha = dim ? 1 : 0.6; phool(ctx, 62, 118, 58, hues[0]); phool(ctx, W - 62, 118, 58, hues[1]); ctx.restore(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
@@ -121,6 +121,20 @@ function drawFace(ctx, mode) {
   }
 }
 
+/** Speed lines radiating from the centre (the NAYA RECORD field). */
+function linesTexture() {
+  const S = 512; const c = document.createElement('canvas'); c.width = c.height = S;
+  const ctx = c.getContext('2d'); ctx.translate(S / 2, S / 2);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 46; i++) {
+    const a = rnd() * TAU, r0 = 60 + rnd() * 120, r1 = r0 + 70 + rnd() * 120, w = 2 + rnd() * 5;
+    ctx.save(); ctx.rotate(a);
+    const g = ctx.createLinearGradient(r0, 0, r1, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.35, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(r0, -w / 2); ctx.lineTo(r1, 0); ctx.lineTo(r0, w / 2); ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
 export class Standoff {
   constructor(game) {
     this.game = game;
@@ -150,6 +164,17 @@ export class Standoff {
     this.holder.add(this.ranger.root);
     this.ranger.root.rotation.y = Math.PI;      // chasers face -Z in the world; turn him to face the camera
     this.scene.add(this.holder);
+    // the BIKER, rendered the same way, for the NAYA RECORD screen
+    this.biker = game.assets.character('biker');
+    let pal = {}; try { pal = { ...(game.characterDef().palette || {}), ...(game.bikeDef().palette || {}) }; } catch (e) { /* default colours */ }
+    this.biker.root.traverse((o) => { if (!o.isMesh) return; const mats = Array.isArray(o.material) ? o.material : [o.material]; const out = mats.map((m) => { if (pal[m.name] === undefined) return m; const cl = m.clone(); cl.color.set(pal[m.name]); return cl; }); o.material = Array.isArray(o.material) ? out : out[0]; });
+    this.bikerHolder = new THREE.Group(); this.bikerHolder.add(this.biker.root); this.bikerHolder.visible = false;
+    this.biker.root.rotation.y = Math.PI + 0.55;          // three-quarter FRONT view (model faces -Z, turn it to the camera)
+    this.scene.add(this.bikerHolder);
+    const bidle = this.biker.actions.Idle || this.biker.actions.Ride; if (bidle) bidle.reset().play();
+    this.lines = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: linesTexture(), transparent: true, depthTest: true, depthWrite: false, opacity: 0.8 }));
+    this.lines.renderOrder = -1; this.lines.visible = false; this.camera.add(this.lines);
+    this.sideK = 0; this.sideT = 0; this.redHeavy = false;
     const idle = this.ranger.actions.Idle || this.ranger.actions.Run;
     if (idle) idle.reset().play();
     this.bones = {};
@@ -207,13 +232,21 @@ export class Standoff {
   /** Sit a little lower in frame (countdown), leaving a clear band above his cap for the numeral. */
   setLower(on) { this.lower = on === true ? 1 : (+on || 0); }
   /** Dim the ranger into a backdrop (post-loss game-over). */
-  setDim(on) { this.dimTarget = on ? 1 : 0; }
+  setDim(on) { this.dimTarget = on === true ? 1 : (+on || 0); }
+  /** Push the ranger slightly to one side and behind (countdown: leaves clear space for the numeral). */
+  setSide(on) { this.sideT = on ? 1 : 0; }
+  setRedHeavy(on) { this.redHeavy = !!on; }
+  /** Swap the hero: the biker (NAYA RECORD) instead of the ranger. */
+  showBiker(on) { this.bikerHolder.visible = !!on; this.holder.visible = !on; }
   /** Whole-frame colour flip behind him: 'win' gold sunburst + flash, 'lose' red/blue police strobe, anything else neutral. */
   setMood(m) {
     this.mood = m; this.moodT = 0;
     if (m === 'win') {                                  // swap to the gold backdrop (built once)
       if (!this.goldTex) this.goldTex = backdropTexture([['0', '#fff4a8'], ['0.5', '#ffcf2e'], ['1', '#ff9a1a']]);
       this.bg.material.map = this.goldTex; this.bg.material.needsUpdate = true;
+    } else if (m === 'record') {                        // clean gold field + speed lines (NAYA RECORD)
+      if (!this.cleanTex) this.cleanTex = backdropTexture([['0', '#ffe27a'], ['0.5', '#ffb41f'], ['1', '#ff9300']], 'clean');
+      this.bg.material.map = this.cleanTex; this.bg.material.needsUpdate = true;
     } else if (m === 'draw') {                          // neutral blue-grey, nothing that reads as win or lose
       if (!this.drawTex) this.drawTex = backdropTexture([['0', '#6f84a3'], ['0.5', '#5d7290'], ['1', '#4a5d7a']], 'cool');
       this.bg.material.map = this.drawTex; this.bg.material.needsUpdate = true;
@@ -233,14 +266,19 @@ export class Standoff {
     this._place();
     this.moodT += dt;
     const bgm = this.bg.material.color, rm = this.rays.material.color;
-    if (this.mood === 'win') {
+    this.lines.visible = this.mood === 'record';
+    if (this.mood === 'record') {
+      bgm.setRGB(1.1, 1.05, 0.9); rm.setRGB(1.3, 1.15, 0.7);
+      this.rays.scale.setScalar(this.raysBase * 1.6); this.rays.material.opacity = 0.7; this.rays.rotation.z -= dt * 0.25;
+      this.lines.position.copy(this.rays.position); this.lines.scale.copy(this.rays.scale); this.lines.rotation.z += dt * 0.12;
+    } else if (this.mood === 'win') {
       const flash = 1 + 1.4 * Math.max(0, 1 - this.moodT * 3);           // a quick gold flash that settles
       bgm.setRGB(1 + 0.8 * (flash - 1), 1 + 0.8 * (flash - 1), 1 + 0.5 * (flash - 1)); rm.setRGB(1.6, 1.3, 0.4);
       this.rays.scale.setScalar(this.raysBase * 1.9); this.rays.material.opacity = 1;
       this.rays.rotation.z -= dt * 0.9;
     } else if (this.mood === 'lose') {
-      const a = this.strobeFreeze ? this.strobeFreeze === 'red' : (this.moodT % 0.34) < 0.22;   // police strobe, starts on RED and stays red-heavy so a thumbnail reads red
-      if (a) { bgm.setRGB(3.2, 0.3, 0.3); rm.setRGB(2, 0.5, 0.5); } else { bgm.setRGB(0.5, 0.9, 3.4); rm.setRGB(0.5, 0.7, 2); }
+      const a = this.strobeFreeze ? this.strobeFreeze === 'red' : (this.moodT % 0.34) < (this.redHeavy ? 0.31 : 0.22);   // police strobe, starts on RED and stays red-heavy so a thumbnail reads red
+      if (a) { const k = this.redHeavy ? 4.4 : 3.2; bgm.setRGB(k, 0.25, 0.25); rm.setRGB(2.2, 0.4, 0.4); } else { bgm.setRGB(0.5, 0.9, 3.4); rm.setRGB(0.5, 0.7, 2); }
       this.rays.rotation.z -= dt * 1.2;
     } else if (this.mood === 'draw') {
       bgm.setRGB(1, 1, 1); rm.setRGB(0.8, 0.95, 1.2); this.rays.rotation.z -= dt * 0.2;
@@ -248,6 +286,12 @@ export class Standoff {
       bgm.setRGB(1, 1, 1); rm.setRGB(1, 1, 1); this.rays.rotation.z -= dt * 0.35;
     }
     this.ranger.mixer.update(dt);
+    this.sideK += (this.sideT - this.sideK) * Math.min(1, dt * 6);
+    if (this.bikerHolder.visible) {                       // the biker: a proud little hop
+      this.biker.mixer.update(dt);
+      this.bikerHolder.position.y = Math.abs(Math.sin(this.t * 4)) * 0.07;
+      this.biker.root.rotation.y = Math.PI + 0.55 + Math.sin(this.t * 1.4) * 0.14;
+    }
     const t = this.t, pt = this.poseT, b = this.bones;
     const add = (name, x = 0, y = 0, z = 0) => { const o = b[name]; if (o) { o.rotation.x += x; o.rotation.y += y; o.rotation.z += z; } };
     const h = this.holder;
@@ -274,7 +318,7 @@ export class Standoff {
       add('UpperArmR', -1.4 * k, 0, 0);
     }
     h.scale.setScalar(sc);
-    h.position.y = bob;
+    h.position.y = bob; h.position.x = -0.62 * this.sideK; h.position.z = -0.9 * this.sideK;
     h.rotation.x = lean; h.rotation.y = yaw;
 
     // screen shake on the count
@@ -287,6 +331,7 @@ export class Standoff {
 
   dispose() {
     if (this.goldTex) this.goldTex.dispose();
+    if (this.cleanTex) this.cleanTex.dispose();
     if (this.drawTex) this.drawTex.dispose();
     if (this.loseTex) this.loseTex.dispose();
     this.faceTex.dispose(); this.face.material.dispose(); this.face.geometry.dispose(); this.thumb.geometry.dispose(); this.thumb.material.dispose();
