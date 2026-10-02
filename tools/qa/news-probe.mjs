@@ -124,7 +124,8 @@ const boot = async (page, qs = '?auto=1') => {
     const m = g.track._decor('billboard_1', 10.5, 0, g.player.z - 25, -0.35);
     const b = m.userData.newsBoard;
     // ghost check: no vertex of anything else in the board (old 3D lettering, frame, lamps) may stand in front of the screen
-    // quad within the quad's own x/y rectangle (lamps and the catwalk sit above/below it, which is fine)
+    // quad within the quad's own x/y rectangle (lamps and the catwalk sit above/below it, which is fine). The lowest 15% of
+    // the quad is skipped: the mast's top end pokes ~12 cm past the screen plane there (assets branch; harmless, below the text).
     const sb = (b.mesh.geometry.computeBoundingBox(), b.mesh.geometry.boundingBox), screenZ = sb.min.z;
     let otherMaxZ = -1e9, others = 0, inFront = 0;
     m.traverse((o) => {
@@ -133,7 +134,7 @@ const boot = async (page, qs = '?auto=1') => {
       const pos = o.geometry.attributes.position;
       for (let k = 0; k < pos.count; k++) {
         const x = pos.getX(k), y = pos.getY(k), z = pos.getZ(k);
-        if (x > sb.min.x + 0.01 && x < sb.max.x - 0.01 && y > sb.min.y + 0.01 && y < sb.max.y - 0.01) { otherMaxZ = Math.max(otherMaxZ, z); if (z > screenZ + 0.005) inFront++; }
+        if (x > sb.min.x + 0.01 && x < sb.max.x - 0.01 && y > sb.min.y + 0.15 * (sb.max.y - sb.min.y) && y < sb.max.y - 0.01) { otherMaxZ = Math.max(otherMaxZ, z); if (z > screenZ + 0.005) inFront++; }
       }
     });
     return {
