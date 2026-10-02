@@ -788,3 +788,9 @@ details.go-more.all .btn.compact { width: 100%; box-sizing: border-box; margin-t
 /* record: BEST is hidden (it equals the score); distance is the one small line */
 .bz-col.best small { display: none; }
 .bz-col.best .bz-dist { font-size: 17px; }
+
+/* ------- round 14 ------- */
+.rps[data-phase="pick"] .rps-stage::before { display: none; }          /* the band stays off the pick screen */
+.panel.gameover.busted.jail .bz-col.best small { display: inline; font-size: 12px; letter-spacing: 2px; color: #cfd5e6; }
+.panel.gameover.busted.record .bz-col.best b { display: none; }
+.rps-count .nast { font-size: min(56vw, 250px); }

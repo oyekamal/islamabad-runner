@@ -685,7 +685,7 @@ export class UI {
   showGameOver(args) {
     const { run, canRevive, keysNeeded, cause, coinsNeeded, canReviveWithCoins } = args;
     const recordRun = Math.floor(run.score) > (this.game.save.data.highScore || 0);
-    if (run.luckLost && this.game.standoff) { const st = this.game.standoff; st.setFocus(false); st.setDim(false); if (recordRun) { st.showBiker(true); st.setMood('record'); st.setLower(0.7); } else { st.setLower(1.7); st.setDim(true); st.setRedHeavy(true); } }
+    if (run.luckLost && this.game.standoff) { const st = this.game.standoff; st.setFocus(false); st.setDim(false); if (recordRun) { st.showBiker(true); st.setMood('record'); st.setLower(0.7); } else { st.setLower(1.7); st.setDim(true); st.setRedHeavy(true); st.setPlain(true); } }
     this._goArgs = args;
     const g = this.game, s = g.save.data;
     const canLuck = !run.luckOffers && !run.luckLost;     // one "Try your luck?" per run
@@ -749,7 +749,7 @@ export class UI {
 `}
       <div class="bz-card">
         <div class="bz-label ${isBest ? 'record' : ''}">${isBest ? '★ NAYA RECORD ★' : 'SCORE'}</div>
-        <div class="bz-score"><div class="bz-col"><b data-count="score">0</b></div><div class="bz-col best"><small>BEST</small><b>${fmt(bestScore)}</b><span class="bz-dist">· ${fmt(dist)} m</span></div></div>
+        <div class="bz-score"><div class="bz-col"><b data-count="score">0</b></div><div class="bz-col best"><small>BEST</small><b>${fmt(bestScore)}</b><span class="bz-dist">${isBest ? '' : '· '}${fmt(dist)} m</span></div></div>
       </div>
       <div class="bz-actions">
         <div class="bz-coins">${run.coins > 0 ? `+<b data-count="coins">0</b>${perkBonus ? ` (+${perkBonus})` : ''} coins` : ''}</div>
@@ -845,10 +845,10 @@ export class UI {
       const er = el.getBoundingClientRect(), pr = prize.getBoundingClientRect();
       const T = { x: pr.left - er.left + pr.width / 2, y: pr.top - er.top + pr.height / 2 };
       const total = g.reviveCost().coinsNeeded;               // what a coin revive would have cost: the real value of the free ride
-      const N = 48, per = total / N;
+      const N = 120, per = total / N;
       let landed = 0;
-      const lanes = [{ p0: { x: 20, y: H * 0.8 }, c: { x: 6, y: H * 0.06 } }, { p0: { x: W - 20, y: H * 0.3 }, c: { x: W - 6, y: H * 0.05 } }];
-      const ps = Array.from({ length: N }, (_, i) => { const ln = lanes[i % 2]; return { ...ln, t0: Math.random() * 1.3, dur: 0.9 + Math.random() * 0.35, r: 14 + Math.random() * 5, rot: Math.random() * 6, vr: 8 + Math.random() * 8, done: false }; });
+      const lanes = [{ p0: { x: 16, y: H * 0.85 }, c: { x: 2, y: H * 0.3 } }, { p0: { x: 40, y: H * 0.55 }, c: { x: 10, y: H * 0.06 } }, { p0: { x: W - 16, y: H * 0.85 }, c: { x: W - 2, y: H * 0.3 } }, { p0: { x: W - 40, y: H * 0.55 }, c: { x: W - 10, y: H * 0.06 } }];
+      const ps = Array.from({ length: N }, (_, i) => { const ln = lanes[i % 4]; return { ...ln, t0: Math.random() * 1.6, dur: 1.0 + Math.random() * 0.4, r: 18 + Math.random() * 10, rot: Math.random() * 6, vr: 8 + Math.random() * 8, done: false }; });
       const quad = (p0, c, t2, u) => ({ x: (1 - u) * (1 - u) * p0.x + 2 * (1 - u) * u * c.x + u * u * t2.x, y: (1 - u) * (1 - u) * p0.y + 2 * (1 - u) * u * c.y + u * u * t2.y });
       const drawCoin = (q, pos) => {
         ctx.save(); ctx.translate(pos.x, pos.y); ctx.scale(Math.abs(Math.cos(q.rot)) * 0.9 + 0.1, 1);
@@ -861,7 +861,7 @@ export class UI {
       const t0 = performance.now();
       const step = (now) => {
         if (!el.isConnected) return;
-        const t = (now - t0) / 1000;
+        const t = (now - t0) / 1000 * (g.coinSlow || 1);   // coinSlow: QA-only, stretches the rain so a screenshot can catch it mid-flight
         ctx.clearRect(0, 0, W, H);
         for (const q of ps) {
           if (q.done || t < q.t0) continue;
@@ -870,7 +870,7 @@ export class UI {
           if (u >= 1) { q.done = true; landed++; nEl.textContent = String(Math.max(1, Math.round(Math.min(total, landed * per)))); prize.classList.add('live'); prize.classList.remove('bump'); void prize.offsetWidth; prize.classList.add('bump'); continue; }
           drawCoin(q, quad(q.p0, q.c, T, e));
         }
-        if (landed < N && t < 4) requestAnimationFrame(step); else { nEl.textContent = String(total); prize.classList.add('live'); }
+        if (landed < N && t < 6) requestAnimationFrame(step); else { nEl.textContent = String(total); prize.classList.add('live'); }
       };
       requestAnimationFrame(step);
     };
@@ -882,7 +882,7 @@ export class UI {
       el.dataset.phase = 'count';
       setHands(pick, 'rock'); me.classList.add('swing'); cop.classList.add('swing');   // your chosen hand shakes with his fist
       msg.innerHTML = '';
-      g.standoff.setPose('beat'); g.standoff.setDim(0.85); g.standoff.setSide(true);   // ranger dims and steps aside: the numeral is the hero
+      g.standoff.setPose('beat'); g.standoff.setDim(0.6); g.standoff.setSide(true); g.standoff.setFocus(0.45);   // ranger dims and steps aside: the numeral is the hero
       ['EK', 'DO', 'TEEN'].forEach((w, i) => later(() => {
         countWrap.innerHTML = `<div class="rps-count" data-n="${i + 1}"><b class="nast">${NAST[w]}</b><span>${w}${w === 'TEEN' ? '!' : '...'}</span></div>`;
         el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');

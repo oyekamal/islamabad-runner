@@ -42,7 +42,7 @@ function chamakPatti(ctx, x, y, w, h) {
 }
 
 function backdropTexture(stops = [['0', '#7b3fe4'], ['0.45', '#e0382b'], ['1', '#ff7a1a']], mode = '') {
-  const dim = mode === 'dim', cool = mode === 'cool', clean = mode === 'clean';
+  const plain = mode === 'plain', dim = mode === 'dim' || plain, cool = mode === 'cool', clean = mode === 'clean' || plain;
   const W = 512, H = 910;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const ctx = c.getContext('2d');
@@ -236,7 +236,12 @@ export class Standoff {
   }
 
   setPose(p) { this.pose = p; this.poseT = 0; }
-  setFocus(on) { this.focus = on ? 1 : 0; }
+  setFocus(on) { this.focus = on === true ? 1 : (+on || 0); }
+  /** Plain backdrop (no flowers, no burst): one hero + one number on the jail aftermath. */
+  setPlain(on) {
+    this.plainBg = !!on;
+    if (on) { if (!this.plainTex) this.plainTex = backdropTexture([['0', '#3a1418'], ['0.5', '#4a1a1e'], ['1', '#2a0e12']], 'plain'); this.bg.material.map = this.plainTex; this.bg.material.needsUpdate = true; }
+  }
   /** Sit a little lower in frame (countdown), leaving a clear band above his cap for the numeral. */
   setLower(on) { this.lower = on === true ? 1 : (+on || 0); }
   /** Dim the ranger into a backdrop (post-loss game-over). */
@@ -275,7 +280,7 @@ export class Standoff {
     this._place();
     this.moodT += dt;
     const bgm = this.bg.material.color, rm = this.rays.material.color;
-    this.rays.material.opacity = 1;
+    this.rays.material.opacity = this.plainBg ? 0.1 : 1;
     this.lines.visible = this.mood === 'record';
     if (this.mood === 'record') {
       bgm.setRGB(1.1, 1.05, 0.9); rm.setRGB(1.3, 1.15, 0.7);
@@ -296,6 +301,7 @@ export class Standoff {
       bgm.setRGB(1, 1, 1); rm.setRGB(1, 1, 1); this.rays.rotation.z -= dt * 0.35;
     }
     for (const [bn, r0] of this.baseRot) bn.rotation.copy(r0);   // reset to bind pose, then let the clips animate what they own
+    if (this.plainBg) this.rays.material.opacity = 0.1;
     this.ranger.mixer.update(dt);
     this.sideK += (this.sideT - this.sideK) * Math.min(1, dt * 6);
     if (this.bikerHolder.visible) {                       // the biker: a proud little hop
@@ -347,6 +353,7 @@ export class Standoff {
 
   dispose() {
     if (this.goldTex) this.goldTex.dispose();
+    if (this.plainTex) this.plainTex.dispose();
     if (this.cleanTex) this.cleanTex.dispose();
     if (this.drawTex) this.drawTex.dispose();
     if (this.loseTex) this.loseTex.dispose();

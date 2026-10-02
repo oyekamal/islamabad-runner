@@ -56,7 +56,7 @@ const shot = (page, n) => page.screenshot({ path: `${SHOTS}/${n}.png` });
   const txt = await page.textContent('.rps');
   check('standoff opens with Urdu+English labels', /Pathar/.test(txt) && /Kaghaz/.test(txt) && /Qainchi/.test(txt));
   await shot(page, '2-pick');
-  await page.evaluate(() => { window.__game.standoffRevealHold = 2500; window.__game.standoffHold = 8000; });   // QA-only: hold states long enough to screenshot under load
+  await page.evaluate(() => { window.__game.standoffRevealHold = 2500; window.__game.standoffHold = 8000; window.__game.coinSlow = 0.3; });   // QA-only: hold states long enough to screenshot under load
   await page.addStyleTag({ content: '.rps-fx{visibility:hidden!important}' }).then((h) => h.evaluate((n) => { n.id = 'fxhide'; }));
   await page.click('.rps [data-pick="rock"]');
   await page.waitForSelector('.rps .rps-count[data-n="3"]', { timeout: 15000 });
@@ -68,9 +68,10 @@ const shot = (page, n) => page.screenshot({ path: `${SHOTS}/${n}.png` });
   await page.waitForTimeout(450);                          // let the hands finish landing
   await shot(page, '4-reveal-win');                       // burst hidden: the clean-hands frame (the real burst starts 250 ms after the reveal)
   await page.evaluate(() => document.getElementById('fxhide').remove());
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(1800);
   await shot(page, '4b-win-burst');
-  const prize = await page.waitForFunction(() => { const n = document.querySelector('.rps-prize .n'); return n && Number(n.textContent) === window.__game.reviveCost().coinsNeeded ? n.textContent : false; }, null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => null);
+  await page.evaluate(() => { window.__game.coinSlow = 1; window.__game.standoffHold = 0; });
+  const prize = await page.waitForFunction(() => { const n = document.querySelector('.rps-prize .n'); return n && Number(n.textContent) === window.__game.reviveCost().coinsNeeded ? n.textContent : false; }, null, { timeout: 30000 }).then((h) => h.jsonValue()).catch(() => null);
   check('WIN: the prize counter lands on the real value of the free ride (+Rs = coin-revive price)', prize !== null, String(prize));
   await page.waitForFunction(() => window.__game.state === 'running', null, { timeout: 15000 }).catch(() => {});
   const st = await page.evaluate(() => ({ state: window.__game.state, keys: window.__game.save.data.keys, coins: window.__game.save.data.coins, rc: window.__game.reviveCount, overlay: !!document.querySelector('.rps'), go: !!document.querySelector('.panel.gameover') }));
