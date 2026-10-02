@@ -26,7 +26,9 @@ export class Track {
   /** inZone block -> [prop, |x|, z offset into the block]; one of each per 3000 m lap. */
   static LANDMARKS = {
     240: ['landmark_faisal', 4.5, 24],   // origin on the kerb: the tent hall itself sits in the (narrow, telephoto) sightline   // |x| small: the portrait view is only ~36 deg wide
-    420: ['centaurus', 3, 30],
+    // Centaurus: faces the rider, towers 10 m apart, set back behind a 5-block vista
+    // (its side kept open from 300 m out) and drawn unfogged, so all three towers read from ~150-450 m
+    720: ['landmark_centaurus', 30, 30, 'face', 300],   // x 20/30/40 -> 5-10 deg off axis from 240 m: all three towers in view at ~500 m
     1740: ['landmark_monument', 3.5, 34],
     2040: ['landmark_supreme_court', 7, 30],
     2280: ['landmark_parliament', 22, 40, 'diag'],   // turned to face the oncoming rider: colonnade, not a side wall
@@ -174,7 +176,7 @@ export class Track {
     // collision) and follows the live fog distance, so hazy weather culls even more.
     const fogFar = this.scene.fog ? this.scene.fog.far : 1e9;
     const hideBeyond = fogFar + 8;
-    for (const d of this.decor) d.mesh.visible = (playerZ - d.z) < hideBeyond;
+    for (const d of this.decor) d.mesh.visible = (playerZ - d.z) < (d.far ? 520 : hideBeyond);   // d.far: unfogged vista landmark
     for (const p of this.pickups) {
       p.mesh.rotation.y += dt * 2.2;
       p.mesh.position.y = p.y + Math.sin(this.game.time * 3 + p.z) * 0.12;
@@ -587,12 +589,13 @@ export class Track {
     this.lmSides = this.lmSides || {};
     const sideFor = (at) => { const k = lap + ':' + at; if (!this.lmSides[k]) this.lmSides[k] = pick([-1, 1]); return this.lmSides[k]; };
     this.lmSide = 0;
-    for (const ahead of [120, 60, 0]) if (LM[inZone + ahead]) this.lmSide = sideFor(inZone + ahead);
+    for (const [at, e] of Object.entries(LM)) { const k = +at; if (k >= inZone && k - inZone <= (e[4] || 120)) this.lmSide = sideFor(k); }
     const here = LM[inZone];
     if (here) {
       const s = sideFor(inZone);
-      const rot = here[3] === 'diag' ? (s > 0 ? -Math.PI / 4 : Math.PI / 4) : (s > 0 ? -Math.PI / 2 : Math.PI / 2);
-      this._decor(here[0], s * here[1], 0, tz - here[2], rot);
+      const rot = here[3] === 'face' ? 0 : here[3] === 'diag' ? (s > 0 ? -Math.PI / 4 : Math.PI / 4) : (s > 0 ? -Math.PI / 2 : Math.PI / 2);
+      const m = this._decor(here[0], s * here[1], 0, tz - here[2], rot);
+      if (here[0] === 'landmark_centaurus') this.decor[this.decor.length - 1].far = true;
     }
     if (inZone === 540 || inZone === 1200) this._decor('landmark_metro_bridge', 0, 0, tz - 6);
     if (inZone === 2940) this._decor('landmark_dchowk_gate', 0, 0, tz - BLOCK_L + 1);   // ride under it exactly at 3000 m
@@ -628,11 +631,11 @@ export class Track {
         for (const s of both) {
           if (i === 2 && s > 0) { this._decor('metro_station', 7.4, 0, tz, 0); continue; }
           if (lot(s)) { board(s, tz); continue; }
-          this._front(s, tz, chance(0.9) ? 'govt' : 'market');   // D-Chowk opens out in front of Parliament: low white blocks so the backdrop shows
+          this._front(s, tz, chance(0.8) ? 'bluearea' : 'market');   // R6's Jinnah Ave canyon (won d2700)
         }
         if (i === 0 || i === 3) { const s = i === 0 ? 1 : -1; if (!lot(s)) this._decor('flag_pole', s * 6.4, 0, tz - 3); }   // fewer poles: keeps D-Chowk inside the draw-call budget with the taller view; none inside a hoarding lot
         if (i === 1) this._decor('lamp_bunting', 0, 0, tz - 6);
-        if (i === 4 && chance(0.4)) this._decor('overpass_sign', 0, 0, tz);   // the Jinnah Ave / D-Chowk gantry, now and then, framing Parliament
+        if (i === 4) this._decor('overpass_sign', 0, 0, tz);   // the Jinnah Ave / D-Chowk gantry on every block (R6)
         break;
     }
   }

@@ -203,7 +203,7 @@ def export(filename, objects=None, animations=False, bake=False, ao_characters=T
             img = texture_image(tex, os.path.join(tex_dir, tex + ".png")) if tex else None
             finish_prop(o, img, uv_scale=float(o.get("uv_scale", 2.0)), ao=bool(o.get("ao", True)),
                         ao_samples=int(o.get("ao_samples", 20)), alpha=o.get("alpha"), ground=bool(o.get("ao_ground", True)),
-                        keep_uv=bool(o.get("keep_uv", tex == "atlas")), vgrad=o.get("vgrad"))
+                        keep_uv=bool(o.get("keep_uv", tex == "atlas")), vgrad=o.get("vgrad"), ao_strength=float(o.get("ao_strength", 0.85)))
         elif ao_characters:
             # keep the palette materials, add AO in a white colour attribute
             attr = o.data.color_attributes.get("Col") or o.data.color_attributes.new("Col", 'BYTE_COLOR', 'CORNER')
@@ -525,7 +525,7 @@ def vertex_color_material(tex_img=None, key="__vc__", alpha=None):
     return m
 
 
-def finish_prop(obj, tex_img=None, uv_scale=1.0, ao=True, ao_samples=24, alpha=None, ground=True, keep_uv=False, vgrad=None):
+def finish_prop(obj, tex_img=None, uv_scale=1.0, ao=True, ao_samples=24, alpha=None, ground=True, keep_uv=False, vgrad=None, ao_strength=0.85):
     """Bake colours -> vertex colours, add AO, box UVs and a shared textured material.
     keep_uv: the mesh already carries atlas UVs (lib.atlas_quad) -> don't box-project.
     vgrad: (bottom_factor, height) darkens vertex colours towards the ground (painted look)."""
@@ -540,7 +540,7 @@ def finish_prop(obj, tex_img=None, uv_scale=1.0, ao=True, ao_samples=24, alpha=N
                 c = attr.data[li].color
                 attr.data[li].color = (c[0] * f, c[1] * f, c[2] * f, 1.0)
     if ao:
-        bake_ao(obj, samples=ao_samples, ground=ground)
+        bake_ao(obj, samples=ao_samples, ground=ground, strength=ao_strength)
     if tex_img is not None and not keep_uv:
         box_uv(obj, uv_scale)
     obj.data.materials.clear()

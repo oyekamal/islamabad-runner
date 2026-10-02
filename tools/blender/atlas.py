@@ -148,7 +148,7 @@ def fac_strip(kind, seed):
             x = rng.randint(0, W - 30); d.rectangle([x, 22, x + 14, 56], fill=(230, 196, 120))   # a few lit offices
     elif kind == "office":       # cream concrete plaza with dark ribbon windows (Blue Area plazas)
         im = vgrad(W, H, (232, 220, 196), (214, 200, 174)); d = ImageDraw.Draw(im)
-        d.rectangle([0, 18, W, 48], fill=(46, 66, 84))
+        d.rectangle([0, 18, W, 48], fill=(74, 102, 126))
         for x in range(0, W, 21): d.line([(x, 18), (x, 48)], fill=(150, 150, 140), width=2)
         d.polygon([(10, 48), (60, 18), (90, 18), (40, 48)], fill=(70, 100, 122))
         d.polygon([(150, 48), (200, 18), (215, 18), (165, 48)], fill=(70, 100, 122))

@@ -23,7 +23,7 @@ _cx = 0.0
 random.seed(7)
 
 
-def register(objs, name, tex="atlas", uv_scale=2.0, ao=True, vgrad=None):
+def register(objs, name, tex="atlas", uv_scale=2.0, ao=True, vgrad=None, ao_strength=None):
     global _cx
     if tex == "atlas":
         plain_uv(objs)
@@ -31,6 +31,11 @@ def register(objs, name, tex="atlas", uv_scale=2.0, ao=True, vgrad=None):
     set_origin(o, (0, 0, 0))
     o["tex"] = tex; o["uv_scale"] = uv_scale; o["ao"] = ao
     if vgrad: o["vgrad"] = vgrad
+    # big street-frontage meshes: whole box faces have only 4 vertices, so per-vertex AO from the
+    # building/awnings/stacked containers around them darkened ENTIRE faces to near-black (the d1400
+    # "unlit black blocks"); cap it so AO only shades, never blacks out
+    if ao_strength is None and name.startswith("fr_"): ao_strength = 0.4
+    if ao_strength is not None: o["ao_strength"] = ao_strength
     _cx += 60.0
     o.location = (_cx, 0, 0)
     PROPS.append(o)
@@ -101,7 +106,7 @@ def _faisal(o, S, white, shade, glass, gold, base_m):
     # and up, so each side reads as TWO flat triangular facets (light / shaded) meeting in a V crease
     mf = (0, cy - R * 0.5, zt + 2.6 * S); mb = (0, cy + R * 0.5, zt + 2.6 * S)
     mr = (R * 0.5, cy, zt + 2.6 * S); ml = (-R * 0.5, cy, zt + 2.6 * S)
-    lite = mat("fm_face_lite", "#fbfaf6"); dim = mat("fm_face_dim", "#d6dbe3")
+    lite = mat("fm_face_lite", "#ffffff"); dim = mat("fm_face_dim", "#e9edf2")
     facets = [([c[0], mf, af], lite), ([mf, c[1], af], dim),
               ([c[2], mb, ab], lite), ([mb, c[3], ab], dim),
               ([c[1], mr, af], lite), ([mr, c[2], ab], dim), ([mr, ab, af], white),
@@ -109,7 +114,7 @@ def _faisal(o, S, white, shade, glass, gold, base_m):
     for k, (vs, m) in enumerate(facets):
         o.append(mesh_from(f"hall_{k}", vs, [tuple(range(len(vs)))], m, both=True))
     o.append(beam("ridge", af, ab, 0.35 * S, shade))
-    edge = mat("fm_edge", "#9aa3ad")
+    edge = mat("fm_edge", "#b9c1cb")
     for p0, apex in ((c[0], af), (c[1], af), (c[2], ab), (c[3], ab), (mf, af), (mb, ab), (mr, af), (ml, af)):
         o.append(beam("crease", p0, apex, 0.24 * S, edge))   # grey edge/crease lines make the folds read
     o.append(box("front_slot", (0.5 * S, 0.2 * S, H * 0.6), (0, cy - R + 0.4 * S, zt + H * 0.3), glass))
@@ -180,18 +185,57 @@ def _leaf_petal(name, ang, r0, r1, H, half0, outer, inner, stripe, thick, cy=0.0
     return p
 
 
+def _petal_shell(name, ang, R0, H, W, lean, bulge, outer, inner, stripe, thick, cx=0.0, cy=0.0, z0=0.0, nu=8, nv=10):
+    """One Pakistan Monument petal: a curved SHELL shaped like a broad leaf -- wide, rounded shoulders,
+    pointed tip -- rising from radius R0, leaning OUTWARD (lean, metres at the tip) and bowed outward
+    across its width (bulge). Two skins: beige-gold granite outside, warm light 'carved' panel inside."""
+    r = Vector((math.cos(ang), math.sin(ang), 0)); t = Vector((-math.sin(ang), math.cos(ang), 0)); up = Vector((0, 0, 1))
+    c0 = Vector((cx, cy, z0))
+    verts, faces = [], []
+    for side in (0, 1):
+        for j in range(nv + 1):
+            v = j / nv
+            wv = W * (math.sin(math.pi * (0.12 + 0.88 * v)) ** 0.55) * (1 - v ** 6) + 0.02   # broad, rounded, pointed
+            for i in range(nu + 1):
+                u = -1 + 2 * i / nu
+                radial = R0 + lean * v ** 1.6 + bulge * (1 - u * u) * math.sin(math.pi * v) - side * thick
+                p = c0 + r * radial + t * (wv * u) + up * (H * v)
+                verts.append(tuple(p))
+    n = nu + 1; off = (nv + 1) * n
+    for j in range(nv):
+        for i in range(nu):
+            a_ = j * n + i
+            faces.append((a_, a_ + 1, a_ + n + 1, a_ + n))                      # outer skin (faces out)
+            faces.append((off + a_, off + a_ + n, off + a_ + n + 1, off + a_ + 1))  # inner skin (faces in)
+    for j in range(nv):   # side rims
+        faces.append((j * n, (j + 1) * n, off + (j + 1) * n, off + j * n))
+        faces.append((j * n + nu, off + j * n + nu, off + (j + 1) * n + nu, (j + 1) * n + nu))
+    m = mesh_from(name, verts, faces, outer, smooth=True)
+    m.data.materials.append(inner); m.data.materials.append(stripe)
+    half = nv * nu
+    for poly in m.data.polygons:
+        k = poly.index // 2 if poly.index < 2 * half else -1
+        if poly.index < 2 * half and poly.index % 2 == 1:   # inner skin quads
+            jj, ii = divmod(k, nu)
+            poly.material_index = 2 if (ii in (2, 5) and jj % 3 == 1) else 1
+    return m
+
+
 def _monument(o, S, granite, inner, grey, steel):
-    """Pakistan Monument: four tall curved petal shells (provinces) splaying outward around three smaller
-    ones (territories) and the steel star-and-crescent -- about 2.3x wider than tall."""
+    """Pakistan Monument: four big curved petal shells (the provinces) clustered round three smaller ones
+    (the territories) and the steel star-and-crescent; a low wide bloom about 2x wider than tall.
+    Petals at 0/90/180/270 deg so a rider approaching head-on sees the fan: left + right petals leaning
+    out, the front one's outer shell in the middle, the back one's tip and lit inner face above it."""
     cy = 11.5 * S
-    stripe = mat("pm_carving", "#d9a77e")
-    o.append(cyl("plinth", 11.0 * S, 0.8 * S, (0, cy, 0.4 * S), grey, verts=24))
-    o.append(cyl("step", 9.5 * S, 0.4 * S, (0, cy, 1.0 * S), mat("pm_step", "#b8b2a6"), verts=24))
+    stripe = mat("pm_carving", "#c79a62")
+    o.append(cyl("plinth", 11.5 * S, 0.8 * S, (0, cy, 0.4 * S), grey, verts=24))
+    o.append(cyl("step", 10.0 * S, 0.4 * S, (0, cy, 1.0 * S), mat("pm_step", "#c9c2b4"), verts=24))
     z0 = 1.2 * S
-    for k, a in enumerate((0, 90, 180, 270)):
-        o.append(_leaf_petal(f"petal_{k}", math.radians(a + 45), 2.4 * S, 11.0 * S, 12.5 * S, math.radians(37), granite, inner, stripe, 0.35 * S, cy=cy, z0=z0))
-    for k, a in enumerate((0, 120, 240)):
-        o.append(_leaf_petal(f"spetal_{k}", math.radians(a + 15), 1.4 * S, 6.0 * S, 6.5 * S, math.radians(38), granite, inner, stripe, 0.25 * S, cy=cy, z0=z0, segs=7, cols=4))
+    for k, a in enumerate((45, 135, 225, 315)):
+        h = 10.0 if a in (45, 135) else 7.2    # the two rear petals rise behind (lit inner faces), the two front ones lower
+        o.append(_petal_shell(f"petal_{k}", math.radians(a), 1.8 * S, h * 1.15 * S, 6.0 * S, 10.5 * S, 2.0 * S, granite, inner, stripe, 0.35 * S, cy=cy, z0=z0))
+    for k, a in enumerate((90, 210, 330)):
+        o.append(_petal_shell(f"spetal_{k}", math.radians(a), 1.0 * S, 6.0 * S, 2.4 * S, 2.6 * S, 0.8 * S, granite, inner, stripe, 0.25 * S, cy=cy, z0=z0, nu=6, nv=7))
     o.append(cyl("star_pole", 0.18 * S, 6.0 * S, (0, cy, z0 + 3.0 * S), steel, verts=6))
     o.append(torus("crescent", 1.0 * S, 0.18 * S, (0, cy, z0 + 7.2 * S), steel, rot=(90, 0, 0), seg=14, ring=4))
     o.append(cone("star", 0.6 * S, 0.0, 0.4 * S, (0.6 * S, cy, z0 + 7.3 * S), steel, rot=(90, 0, 0), verts=5))
@@ -199,34 +243,35 @@ def _monument(o, S, granite, inner, grey, steel):
 
 def pakistan_monument():
     o = []
-    _monument(o, 1.4, mat("pm_granite", "#a8603f"), mat("pm_inner", "#f1c9a0"), mat("pm_grey", "#8a8f94"), mat("pm_steel", "#e3e6ea"))
+    _monument(o, 1.4, mat("pm_granite", "#c9a06e"), mat("pm_inner", "#f6dcb0"), mat("pm_grey", "#8a8f94"), mat("pm_steel", "#e3e6ea"))
     register(o, "pakistan_monument", ao=False)
 
 
 def landmark_monument():
     o = []
-    _monument(o, 1.4, mat("lm_granite", "#a3613f"), mat("lm_inner", "#f8c890"), mat("lm_grey", "#8a8f94"), mat("lm_steel", "#e3e6ea"))
+    _monument(o, 1.4, mat("lm_granite", "#c9a06e"), mat("lm_inner", "#f6dcb0"), mat("lm_grey", "#8a8f94"), mat("lm_steel", "#e3e6ea"))
     register(o, "landmark_monument", ao=False)
 
 
-def centaurus():
+def centaurus(name="centaurus", sp=22):
     """The Centaurus: three rounded-rectangle glass towers with fine floor banding, on a podium whose
     roof rolls in a long wave. Front (-Y) faces the road."""
     glass = mat("ct_glass", "#5f8fb0"); band = mat("ct_band", "#eef0ee"); mall = mat("ct_mall", "#dfe3e7")
     roof = mat("ct_roof", "#c8d2db"); dark = mat("ct_dark", "#36485a")
-    o = [box("mall", (54, 26, 8), (0, 13, 4), mall),
-         box("mall_glass", (52, 0.2, 4.5), (0, -0.05, 3.2), dark)]
-    o.append(atlas_quad("mall_shops", 50, 3.2, (0, -0.17, 2.0), "fac_shopfront", '-Y', (4, 1)))
+    pad = 10 if sp >= 20 else 6
+    o = [box("mall", (2 * sp + 2 * pad, 26, 8), (0, 13, 4), mall),
+         box("mall_glass", (2 * sp + 8, 0.2, 4.5), (0, -0.05, 3.2), dark)]
+    o.append(atlas_quad("mall_shops", 2 * sp + 6, 3.2, (0, -0.17, 2.0), "fac_shopfront", '-Y', (4, 1)))
     o.append(atlas_quad("mall_sign", 12, 1.6, (0, -0.18, 6.6), "shop_3", '-Y'))
-    o.append(atlas_quad("mall_upper", 50, 2.4, (0, -0.17, 5.0), "fac_glass_blue", '-Y', (4, 1)))
+    o.append(atlas_quad("mall_upper", 2 * sp + 6, 2.4, (0, -0.17, 5.0), "fac_glass_blue", '-Y', (4, 1)))
     for sx, face in ((-1, '-X'), (1, '+X')):   # the end walls are what you see first, side-on
-        o.append(atlas_quad("mall_end", 26, 3.0, (sx * 27.02, 13, 2.0), "fac_shopfront", face, (2, 1)))
-        o.append(atlas_quad("mall_end_up", 26, 2.6, (sx * 27.02, 13, 5.3), "fac_glass_blue", face, (2, 1)))
+        o.append(atlas_quad("mall_end", 26, 3.0, (sx * (sp + pad + 0.02), 13, 2.0), "fac_shopfront", face, (2, 1)))
+        o.append(atlas_quad("mall_end_up", 26, 2.6, (sx * (sp + pad + 0.02), 13, 5.3), "fac_glass_blue", face, (2, 1)))
     # the curved podium that ties the three towers together: a crescent of glass + stone
     arc = []
     for k in range(13):
         a_ = math.radians(200 + k * (140 / 12))
-        arc.append((math.cos(a_) * 19.0, 13 + 6.0 + math.sin(a_) * 9.0))
+        arc.append((math.cos(a_) * (sp + 3.0), 13 + 6.0 + math.sin(a_) * 9.0))
     for k in range(12):
         (x0, y0), (x1, y1) = arc[k], arc[k + 1]
         o.append(beam("podium_glass", (x0, y0, 8.0), (x1, y1, 8.0), 4.0, glass, thick2=1.2))
@@ -234,21 +279,26 @@ def centaurus():
     N = 30
     verts, faces = [], []
     for i in range(N + 1):
-        x = -28 + 56 * i / N
+        x = -(sp + pad - 4) + 2 * (sp + pad - 4) * i / N
         z = 8.0 + 4.0 * (0.5 + 0.5 * math.sin(i / N * math.pi * 3 - 0.6))
         verts += [(x, -1.5, z), (x, 27.5, z)]
     for i in range(N):
         a = i * 2
         faces.append((a, a + 2, a + 3, a + 1))
     o.append(mesh_from("wave_roof", verts, faces, roof, both=True))
-    fv = [(-28 + 56 * i / N, -1.5, 8.0) for i in range(N + 1)] + [v for i, v in enumerate(verts) if i % 2 == 0]
+    fv = [(-(sp + pad - 4) + 2 * (sp + pad - 4) * i / N, -1.5, 8.0) for i in range(N + 1)] + [v for i, v in enumerate(verts) if i % 2 == 0]
     ff = [(i, i + 1, N + 2 + i, N + 1 + i) for i in range(N)]
     o.append(mesh_from("wave_front", fv, ff, mat("ct_roof_front", "#f2f4f6"), both=True))
-    for i, x in enumerate((-16, 0, 16)):
+    # big contrasting arch over the podium entrance (the Centaurus' landmark front)
+    for k in range(10):
+        a0 = math.radians(k * 18); a1 = math.radians((k + 1) * 18)
+        o.append(beam("arch", (math.cos(a0) * 10, -1.9, 8 + math.sin(a0) * 9), (math.cos(a1) * 10, -1.9, 8 + math.sin(a1) * 9), 1.4, mat("ct_arch", "#1f3e66"), thick2=0.9))
+    for i, x in enumerate((-sp, 0, sp)):
         floors = 17 if i == 1 else 15
-        o.append(_rounded_tower("tower", x, 13, 10.0, 10.0, 10.0, floors, 3.2, glass, band))
+        tw = 11.0 if sp >= 20 else 8.0
+        o.append(_rounded_tower("tower", x, 13, tw, tw * 0.78, 10.0, floors, 3.2, glass, band))   # rounded-rectangle glass
         o.append(cyl("crown", 5.3, 1.6, (x, 13, 10.0 + floors * 3.2 + 0.8), band, verts=16))
-    register(o, "centaurus", ao=False)
+    register(o, name, ao=False)
 
 
 def margalla_hills():
@@ -456,7 +506,7 @@ def pine():
     """Chir pine (Pinus roxburghii) -- THE Margalla / Islamabad tree: tall bare reddish trunk with a
     slight lean, a couple of dead lower stubs, and dark blue-green needle clumps in flat tiers up top."""
     trunk = mat("pine_trunk", "#8a5236")
-    d1 = mat("pine_dark", "#24502f"); d2 = mat("pine_mid", "#2f6438"); d3 = mat("pine_light", "#4d8a46")
+    d1 = mat("pine_dark", "#3a7a44"); d2 = mat("pine_mid", "#4a8a4c"); d3 = mat("pine_light", "#6aa858")
     o = [beam("trunk", (0, 0, 0), (0.45, 0.15, 8.6), 0.32, trunk, thick2=0.32),
          beam("stub_a", (0.12, 0.04, 2.6), (0.8, 0.1, 3.0), 0.07, trunk),
          beam("stub_b", (0.18, 0.06, 3.6), (-0.6, -0.2, 4.0), 0.06, trunk),
@@ -710,7 +760,7 @@ def _rounded_tower(name, cx, cy, w, d, z0, floors, fh, glass, band, segs=16):
     for k in range(segs):
         a = 2 * math.pi * k / segs
         ca, sa = math.cos(a), math.sin(a)
-        ex = 1.0    # round towers (as in the photo + R2)
+        ex = 0.55   # rounded rectangle (the real towers are squarish glass with rounded corners)
         ring.append((cx + w / 2 * math.copysign(abs(ca) ** ex, ca), cy + d / 2 * math.copysign(abs(sa) ** ex, sa)))
     verts, faces, mats = [], [], []
     zs = []
@@ -743,8 +793,8 @@ def _canopy_tree(o, base, kind, seed):
     rng = random.Random(seed)
     bx, by = base
     trunk = mat("bl_trunk", "#6e4a30")
-    pal = {"amaltas": ("#3f8a3a", "#5aa646", "#ffd21f"), "jacaranda": ("#7c6bd6", "#9a86ea", "#5f9a46"),
-           "kachnar": ("#e9a6c8", "#f4c9dc", "#5f9a46"), "green": ("#3a8a3c", "#5bb04c", "#2f7034")}[kind]
+    pal = {"amaltas": ("#52a04a", "#6cb854", "#ffd21f"), "jacaranda": ("#8f7ee3", "#a998f0", "#6aa850"),
+           "kachnar": ("#e9a6c8", "#f4c9dc", "#6aa850"), "green": ("#4c9c48", "#6ac05a", "#3f8a40")}[kind]
     c_dark, c_light, c_acc = (mat(f"cn_{kind}_{i}", c) for i, c in enumerate(pal))
     h = rng.uniform(3.6, 4.4)
     o.append(beam("trunk", (bx, by, 0), (bx + 0.2, by, h), 0.28, trunk))
@@ -790,7 +840,7 @@ def tree_jacaranda():
 def _pine_parts(o, base):
     bx, by = base
     trunk = mat("pine_trunk", "#8a5236")
-    d1 = mat("pine_dark", "#24502f"); d2 = mat("pine_mid", "#2f6438"); d3 = mat("pine_light", "#4d8a46")
+    d1 = mat("pine_dark", "#3a7a44"); d2 = mat("pine_mid", "#4a8a4c"); d3 = mat("pine_light", "#6aa858")
     o.append(beam("trunk", (bx, by, 0), (bx + 0.4, by + 0.1, 8.0), 0.3, trunk))
     o.append(beam("limb_a", (bx + 0.28, by + 0.07, 5.6), (bx + 1.5, by + 0.4, 6.3), 0.12, trunk))
     for k, (c, r, m) in enumerate((((1.6, 0.4, 6.4), 1.1, d1), ((-1.0, -0.3, 7.0), 1.05, d1), ((0.4, 0.1, 7.9), 1.4, d2), ((0.2, -0.2, 8.9), 0.9, d3))):
@@ -953,7 +1003,7 @@ def _sp_lorry(o):
     body = mat("ta_wood_hot", "#ffc400"); cab = mat("truck_cab", "#1f6fd1"); dark = mat("cl_dark", "#1f1f22")
     black = mat("outline_black", "#141414")
     y = -1.8
-    o.append(box("lr_chassis", (10.0, 2.0, 0.35), (0, y, 0.8), dark))
+    o.append(box("lr_chassis", (10.0, 2.0, 0.35), (0, y, 0.8), mat("lr_chassis", "#4a4c52")))
     o.append(box("lr_cargo", (7.2, 2.3, 2.3), (-1.2, y, 2.15), body))
     o.append(atlas_quad("lr_side", 7.0, 2.0, (-1.2, y - 1.162, 2.15), "truck_a", '-Y', (2, 1)))
     o.append(atlas_quad("lr_rear", 2.2, 2.0, (-4.82, y, 2.15), "truck_front", '-X'))
@@ -971,13 +1021,14 @@ def _sp_lorry(o):
 
 
 def _sp_containers(o):
-    cols = [mat("cw_blue", "#1f4fa3"), mat("cw_red", "#c8322b"), mat("cw_orange", "#e2771b"), mat("cw_green", "#2a8c4a")]
+    cols = [mat("cw_blue_c", "#3f7ee0"), mat("cw_red_c", "#e2473b"), mat("cw_orange_c", "#f59a36"), mat("cw_green_c", "#46bd6a")]
     y = -1.7
     for k, (x, z, c, reg) in enumerate(((-3.0, 1.3, 0, "banner_0"), (3.0, 1.3, 2, "mural_chalking"), (-0.5, 3.9, 3, "banner_1"))):
         o.append(box("sp_cont", (5.9, 2.4, 2.6), (x, y, z), cols[c]))
         o.append(atlas_quad("sp_cont_decal", 5.0, 1.3 if reg.startswith("banner") else 2.2, (x, y - 1.215, z), reg, '-Y'))
-        for xx in (x - 2.95, x + 2.95):
-            o.append(box("sp_cont_edge", (0.12, 2.44, 2.64), (xx, y, z), mat("outline_black", "#141414")))
+        for xx in (x - 2.95, x + 2.95):        # thin dark corner posts only (the old full-face slabs read as black boxes)
+            for yy in (y - 1.17, y + 1.17):
+                o.append(box("sp_cont_post", (0.14, 0.12, 2.64), (xx, yy, z), mat("outline_black", "#141414")))
     o.append(box("sp_flag_pole", (0.08, 0.08, 3.0), (2.2, y, 6.6), mat("gantry", "#6b7280")))
     o.append(box("sp_flag", (1.8, 0.04, 1.2), (3.1, y, 7.5), mat("flag_green", "#0f7a3d")))
     o.append(box("sp_flag_w", (0.45, 0.05, 1.2), (2.42, y, 7.5), mat("flag_white", "#ffffff")))
@@ -1043,7 +1094,8 @@ def frontage_bluearea(idx, floors, region, wall_hex, trim_hex, tree_kind=None, s
     y0 = 2.2
     o = [box("body", (FW, 9.0, h), (0, y0 + 4.5, h / 2), wall),
          box("parapet", (FW + 0.3, 9.3, 0.6), (0, y0 + 4.5, h + 0.3), trim),
-         box("arcade_slab", (12.0, 2.3, 0.4), (0, 1.05, fh - 0.2), trim)]
+         box("arcade_slab", (12.0, 2.3, 0.4), (0, 1.05, fh - 0.2), trim),
+         box("arcade_shadow", (FW, 0.04, 0.5), (0, y0 - 0.03, fh - 0.62), mat("crevice", "#4a4440"))]
     o.append(atlas_quad("arcade", FW, fh, (0, y0 - 0.016, fh / 2), "fac_arcade", '-Y', (1, 1)))
     for k in range(5):
         o.append(box("pier", (0.45, 0.45, fh - 0.4), (-5.6 + k * 2.8, 0.25, (fh - 0.4) / 2), mat("pier", "#f1ece0")))
@@ -1071,7 +1123,7 @@ def frontage_bluearea(idx, floors, region, wall_hex, trim_hex, tree_kind=None, s
         add_clutter(o, [("motorbikes", "news"), ("rickshaw", "motorbikes"), ("news", "thela"), ("thela", "rickshaw")][idx % 4], 900 + idx)
     _kerb_lamp(o, 5.6 if idx % 2 else -5.6)
     _frontage_common(o, rng, h)
-    register(o, name or f"fr_bluearea_{idx}", vgrad=(0.75, h))
+    register(o, name or f"fr_bluearea_{idx}", vgrad=(0.68, h))
 
 
 def frontage_market(idx, floors, region, wall_hex, trim_hex, awn_hex, tree_kind=None, containers=False, setpiece=None, name=None):
@@ -1097,11 +1149,15 @@ def frontage_market(idx, floors, region, wall_hex, trim_hex, awn_hex, tree_kind=
             o.append(box("sb_back", (w + 0.1, 0.12, 0.95 if row == 0 else 0.8), (x, y0 - 0.1, z), mat("sign_frame", "#2b2b2b")))
             o.append(atlas_quad("sb", w, 0.85 if row == 0 else 0.7, (x, y0 - 0.17, z), f"shop_{(idx * 3 + row * 2 + k) % 8}", '-Y'))
     awn_a = mat(f"frm_awn_{idx}", awn_hex); awn_b = mat("awn_white", "#f7f7f7")
+    o.append(box("awning_shadow", (FW, 0.04, 0.55), (0, y0 - 0.03, fh * 0.6), mat("crevice", "#4a4440")))
     for k in range(6):
         o.append(box("awning", (FW / 6 - 0.08, 1.4, 0.06), (-FW / 2 + (k + 0.5) * FW / 6, y0 - 0.7, fh * 0.74), awn_a if k % 2 else awn_b, rot=(-24, 0, 0)))
     for f in range(1, floors):
         o.append(box("balcony", (FW * 0.9, 0.8, 0.14), (0, y0 - 0.4, fh * f + 0.05), trim))
-        o.append(box("rail", (FW * 0.9, 0.06, 0.85), (0, y0 - 0.78, fh * f + 0.5), mat("rail", "#3a3f44")))
+        rail = mat("rail_light", "#d5d9de")   # was a solid dark 0.85 m slab per floor: read as black bands
+        o.append(box("rail", (FW * 0.9, 0.06, 0.08), (0, y0 - 0.78, fh * f + 0.9), rail))
+        for k in range(6):
+            o.append(box("rail_post", (0.06, 0.06, 0.8), (-FW * 0.45 + k * FW * 0.9 / 5, y0 - 0.78, fh * f + 0.5), rail))
         if rng.random() < 0.7:   # laundry
             for k in range(rng.randint(2, 4)):
                 c = mat(f"laundry_{k}", ["#d6202b", "#f5c400", "#1f6fd1", "#ffffff", "#2f9e44"][k % 5])
@@ -1110,7 +1166,7 @@ def frontage_market(idx, floors, region, wall_hex, trim_hex, awn_hex, tree_kind=
     if setpiece:
         SETPIECES[setpiece](o)
     elif containers:
-        cols = [mat("cw_blue", "#1f4fa3"), mat("cw_red", "#c8322b"), mat("cw_orange", "#e2771b"), mat("cw_green", "#2a8c4a")]
+        cols = [mat("cw_blue_c", "#3f7ee0"), mat("cw_red_c", "#e2473b"), mat("cw_orange_c", "#f59a36"), mat("cw_green_c", "#46bd6a")]
         for k in range(2):
             x = -3.0 + k * 6.0
             c = cols[(idx + k) % 4]
@@ -1166,7 +1222,7 @@ def frontage_govt(idx, wide_lawn=True, setpiece=None, name=None):
         SETPIECES[setpiece](o)
     elif idx % 2:
         add_clutter(o, ("rickshaw", None), 990 + idx)
-    register(o, name or f"fr_govt_{idx}", vgrad=(0.85, h))
+    register(o, name or f"fr_govt_{idx}", vgrad=(0.72, h))
 
 
 def frontages():
@@ -1197,7 +1253,7 @@ def frontages():
 
 if __name__ == "__main__":
     reset()
-    faisal_mosque(); centaurus(); pakistan_monument(); margalla_hills(); buildings(); tree(); palm(); pine()
+    faisal_mosque(); centaurus(); centaurus("landmark_centaurus", 10.0); pakistan_monument(); margalla_hills(); buildings(); tree(); palm(); pine()
     tree_amaltas(); tree_jacaranda(); frontages(); landmark_supreme_court()
     for i in range(3):
         billboard(i, i)
