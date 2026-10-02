@@ -70,6 +70,8 @@ const shot = (page, n) => page.screenshot({ path: `${SHOTS}/${n}.png` });
   await page.evaluate(() => document.getElementById('fxhide').remove());
   await page.waitForTimeout(1800);
   await shot(page, '4b-win-burst');
+  const peakPrize = await page.evaluate(() => Number(document.querySelector('.rps-prize .n')?.textContent));
+  check('WIN burst peak: the chip shows the FULL value (not +Rs 1)', peakPrize === await page.evaluate(() => window.__game.reviveCost().coinsNeeded), String(peakPrize));
   await page.evaluate(() => { window.__game.coinSlow = 1; window.__game.standoffHold = 0; });
   const prize = await page.waitForFunction(() => { const n = document.querySelector('.rps-prize .n'); return n && Number(n.textContent) === window.__game.reviveCost().coinsNeeded ? n.textContent : false; }, null, { timeout: 30000 }).then((h) => h.jsonValue()).catch(() => null);
   check('WIN: the prize counter lands on the real value of the free ride (+Rs = coin-revive price)', prize !== null, String(prize));
@@ -121,7 +123,7 @@ const shot = (page, n) => page.screenshot({ path: `${SHOTS}/${n}.png` });
   const bb = await page.locator('.panel.gameover.busted').boundingBox();
   check('AFTERMATH: the post-loss game-over is full-screen (450x800) with score, best, distance and a PLAY AGAIN', !!bb && bb.width >= 440 && bb.height >= 790 && await page.locator('.bz-score .bz-col.best').isVisible() && await page.locator('.bz-dist').isVisible() && await page.locator('[data-act="again"].bz-play').isVisible(), JSON.stringify(bb));
   check('AFTERMATH: the jailed ranger stage is still up behind it', await page.evaluate(() => !!window.__game.standoff));
-  check('AFTERMATH (non-record): jail bars, and the stamp is NOT repeated', await page.locator('.panel.gameover.busted.jail .rps-bars').count() === 1 && await page.locator('.panel.gameover.busted .stamp').count() === 0);
+  check('AFTERMATH (non-record): jail bars and the Pakra gaya stamp (on the chest)', await page.locator('.panel.gameover.busted.jail .rps-bars').count() === 1 && await page.locator('.panel.gameover.busted .stamp').count() === 1);
   check('no page errors (lose)', errs.length === 0, errs.join(' | '));
   await ctx.close();
 }
