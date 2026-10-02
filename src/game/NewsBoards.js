@@ -24,8 +24,8 @@ const LW = 640, LH = 245.33;                     // logical plate size (aspect o
 const SLOT_W = LW * K, SLOT_H = Math.round(LH * K), SLOTS = 6;
 const FONT = "'Noto Sans','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
 const FONT_UR = "'IRNastaliq','Noto Nastaliq Urdu','Jameel Noori Nastaleeq','Noto Naskh Arabic','Noto Sans Arabic','Segoe UI',Tahoma,'DejaVu Sans',Arial,sans-serif";
-const TCOND = 0.9;                               // ticker headline squeeze
-const TICK = { top: 56, h: 172, w: 640 - 2 * 32 };   // ticker body area (logical)
+const TCOND = 0.72;                              // ticker headline squeeze: bold condensed so the headline can be set BIG (cap height is what the rider reads)
+const TICK = { top: 42, h: 192, w: 640 - 2 * 20 };   // ticker body area (logical): wide + tall so the headline gets the biggest cap height
 const COND = 0.8;                                // horizontal squeeze = condensed bold sans, identical on every device
 const FONT_URL = 'fonts/NotoNastaliqUrdu-Bold.ttf';   // bundled in public/fonts (OFL), relative to the page
 // fallback plane (see header): metres, in the billboard's local space
@@ -88,12 +88,13 @@ export class NewsBoards {
       const temp = w && typeof w.tempC === 'number' ? `${bucketIcon(w.bucket)} ${w.tempC}°C` : '';
       this.slotText = [];
       this.slotPlates = [];
+      this.slotCap = [];      // cap height of each slot's main text, in logical plate units (QA: tools/qa/board-read-probe.mjs)
       this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
       for (let s = 0; s < SLOTS; s++) {
         const p = plates[s % plates.length] || { ur: '', en: 'Islamabad' };
         this.slotPlates.push(p);
         this.slotText.push(p.news ? p.text : (p.en || p.ur));
-        this._drawSlot(s, p, temp);
+        this.slotCap.push(this._drawSlot(s, p, temp));
       }
       this.texture.needsUpdate = true;
     } catch (e) { /* a drawing failure must never break the game */ }
@@ -113,7 +114,7 @@ export class NewsBoards {
       if (cur) lines.push(cur);
       return lines;
     };
-    let size = 60, lines = [];
+    let size = 76, lines = [];
     for (; size >= 28; size -= 2) {
       setFont(size);
       lines = wrap();
@@ -129,18 +130,21 @@ export class NewsBoards {
     return { lines: out, size, truncated: true, maxWidth: Math.max(...out.map(meas)), limit };
   }
 
+  /** Cap height of the headline / English row in logical plate units (Latin caps ~0.72 em, Nastaliq body ~0.55 em). */
+  static capOf(size, rtl) { return Math.round(size * (rtl ? 0.55 : 0.72) * 10) / 10; }
+
   /** Live headline: plain news-ticker plate with a small "ISLAMABAD NEWS / اسلام آباد خبریں" header. */
   _drawTicker(plate) {
     const c = this.ctx;
     roundRectPath(c, 0, 0, LW, LH, 22); c.fillStyle = '#0a1a3f'; c.fill();
     c.save(); roundRectPath(c, 0, 0, LW, LH, 22); c.clip();
-    c.fillStyle = '#ffb703'; c.fillRect(0, 0, LW, 44);
+    c.fillStyle = '#ffb703'; c.fillRect(0, 0, LW, 34);
     c.fillStyle = '#ffb703'; c.fillRect(0, LH - 6, LW, 6);
     c.fillStyle = '#10182b'; c.textBaseline = 'middle';
-    c.direction = 'ltr'; c.textAlign = 'left'; c.font = `900 26px ${FONT}`;
-    c.save(); c.translate(18, 23); c.scale(TCOND, 1); c.fillText('ISLAMABAD NEWS', 0, 0); c.restore();
-    c.direction = 'rtl'; c.textAlign = 'right'; c.font = `700 22px ${FONT_UR}`;
-    c.fillText('اسلام آباد خبریں', LW - 18, 24);
+    c.direction = 'ltr'; c.textAlign = 'left'; c.font = `900 22px ${FONT}`;
+    c.save(); c.translate(18, 18); c.scale(TCOND, 1); c.fillText('ISLAMABAD NEWS', 0, 0); c.restore();
+    c.direction = 'rtl'; c.textAlign = 'right'; c.font = `700 19px ${FONT_UR}`;
+    c.fillText('اسلام آباد خبریں', LW - 18, 19);
     const L = this.layoutHeadline(plate.text, plate.rtl);
     c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.direction = plate.rtl ? 'rtl' : 'ltr';
     c.font = plate.rtl ? `700 ${L.size}px ${FONT_UR}` : `900 ${L.size}px ${FONT}`;
@@ -150,6 +154,7 @@ export class NewsBoards {
       else { c.save(); c.translate(LW / 2, cy + j * lh); c.scale(TCOND, 1); c.fillText(l, 0, 0); c.restore(); }
     });
     c.restore();
+    return NewsBoards.capOf(L.size, plate.rtl);
   }
 
   _drawSlot(i, plate, temp) {
@@ -159,7 +164,7 @@ export class NewsBoards {
     c.scale(K, K);
     c.beginPath(); c.rect(0, 0, LW, LH); c.clip();
     c.shadowBlur = 0;
-    if (plate.news) { this._drawTicker(plate); c.restore(); return; }
+    if (plate.news) { const cap = this._drawTicker(plate); c.restore(); return cap; }
     // arrow-shaped directional sign (pointed end), brown for tourist places / blue for the city,
     // with a white rule inset a constant distance from the outline (clip + double stroke)
     const fill = plate.tone === 'brown' ? '#7b4a22' : '#0b5fb0';
@@ -196,15 +201,18 @@ export class NewsBoards {
     };
     const en = rows.find((r) => !r.rtl);
     if (en) enSize = fit(en, single ? 72 : 56, 99);
+    let cap = 0;
     rows.forEach((r, k) => {
       const size = r.rtl ? fit(r, single ? 72 : 52, enSize || 99) : enSize;
       const y = area.top + rowH * (k + 0.5) + (r.rtl ? size * 0.04 : 0);
       c.direction = r.rtl ? 'rtl' : 'ltr';
       c.font = r.rtl ? `700 ${size}px ${FONT_UR}` : `900 ${size}px ${FONT}`;
+      if (!cap || !r.rtl) cap = NewsBoards.capOf(size, r.rtl);   // the English row is the reference text when there is one
       if (r.rtl) c.fillText(r.t, cx, y);
       else { c.save(); c.translate(cx, y); c.scale(COND, 1); c.fillText(r.t, 0, 0); c.restore(); }
     });
     c.restore();
+    return cap;
   }
 
   /** Called by Track._decor each time a billboard is (re)placed. Idempotent per pooled mesh. */
@@ -230,7 +238,7 @@ export class NewsBoards {
         root.userData.newsBoard = b;
         this.boards.push(b);
       }
-      this._setSlot(b, this._cursor++ % SLOTS);
+      this._setSlot(b, (this._cursor++ >> 1) % SLOTS);   // boards come in pairs showing the SAME plate (~60 m apart): a second look at the headline
     } catch (e) { /* never break track generation over a billboard */ }
   }
 
