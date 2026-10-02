@@ -236,6 +236,19 @@ export class Standoff {
   }
 
   setPose(p) { this.pose = p; this.poseT = 0; }
+  /** Muted flower field behind the jailed ranger (phool-patti, dimmed). */
+  setMuted(on) {
+    if (on) { if (!this.mutedTex) this.mutedTex = backdropTexture([['0', '#4a2a30'], ['0.5', '#55252a'], ['1', '#3a1a1e']], 'dim'); this.bg.material.map = this.mutedTex; this.bg.material.needsUpdate = true; }
+  }
+  /** Screen-space rect (px, in a W x H box) covering the projected head, for coin exclusion. */
+  headRect(W, H) {
+    const hd = this.bones.Head; const v = new THREE.Vector3(); this.scene.updateMatrixWorld(true);
+    hd.getWorldPosition(v); v.y += 0.25; const c = v.clone().project(this.camera);
+    const e = v.clone(); e.x += 0.55; e.project(this.camera);
+    const r = Math.abs(e.x - c.x) * W / 2 * 1.25;
+    const cx = (c.x + 1) / 2 * W, cy = (1 - c.y) / 2 * H;
+    return { x0: cx - r, x1: cx + r, y0: cy - r * 1.45, y1: cy + r * 1.1 };
+  }
   setFocus(on) { this.focus = on === true ? 1 : (+on || 0); }
   /** Plain backdrop (no flowers, no burst): one hero + one number on the jail aftermath. */
   setPlain(on) {
@@ -296,7 +309,7 @@ export class Standoff {
       if (a) { const k = this.redHeavy ? 4.4 : 3.2; bgm.setRGB(k, 0.25, 0.25); rm.setRGB(2.2, 0.4, 0.4); } else { bgm.setRGB(1.5, 0.2, 0.2); rm.setRGB(1.4, 0.3, 0.3); }   // red <-> dark red, never blue
       this.rays.rotation.z -= dt * 1.2;
     } else if (this.mood === 'draw') {
-      bgm.setRGB(1, 1, 1); rm.setRGB(0.8, 0.95, 1.2); this.rays.material.opacity = 0.2; this.rays.rotation.z -= dt * 0.2;
+      bgm.setRGB(1, 1, 1); rm.setRGB(0.7, 1.0, 1.9); this.rays.material.opacity = 0.55; this.rays.scale.setScalar(this.raysBase * 1.1); this.rays.rotation.z -= dt * 0.2;
     } else {
       bgm.setRGB(1, 1, 1); rm.setRGB(1, 1, 1); this.rays.rotation.z -= dt * 0.35;
     }
@@ -340,7 +353,7 @@ export class Standoff {
       add('UpperArmR', -1.4 * k, 0, 0);
     }
     h.scale.setScalar(sc);
-    h.position.y = bob; h.position.x = -0.62 * this.sideK; h.position.z = -0.9 * this.sideK;
+    h.position.y = bob; h.position.x = -0.85 * this.sideK; h.position.z = -0.5 * this.sideK;
     h.rotation.x = lean; h.rotation.y = yaw;
 
     // screen shake on the count
@@ -353,6 +366,7 @@ export class Standoff {
 
   dispose() {
     if (this.goldTex) this.goldTex.dispose();
+    if (this.mutedTex) this.mutedTex.dispose();
     if (this.plainTex) this.plainTex.dispose();
     if (this.cleanTex) this.cleanTex.dispose();
     if (this.drawTex) this.drawTex.dispose();

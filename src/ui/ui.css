@@ -794,3 +794,13 @@ details.go-more.all .btn.compact { width: 100%; box-sizing: border-box; margin-t
 .panel.gameover.busted.jail .bz-col.best small { display: inline; font-size: 12px; letter-spacing: 2px; color: #cfd5e6; }
 .panel.gameover.busted.record .bz-col.best b { display: none; }
 .rps-count .nast { font-size: min(56vw, 250px); }
+
+/* ------- round 15 ------- */
+.luck-shine { display: none !important; }                       /* the peeling-corner artifact */
+.panel.gameover.busted.full.jail .busted-head { top: 68%; z-index: 3; opacity: .92; }   /* stamp on the chest, never the face */
+.panel.gameover.busted.full.jail .busted-head .stamp { transform: rotate(-6deg) scale(.62); }
+/* draw: light halo behind the hands, as in round 10 */
+.rps[data-result="draw"] .rps-hand::before { display: block; inset: -14% -22%; background: radial-gradient(circle, rgba(255,255,255,.75) 38%, rgba(160,190,235,.35) 58%, rgba(160,190,235,0) 74%); }
+/* countdown: numeral to the right of him, off his torso */
+.rps-countwrap { justify-content: flex-end; padding-right: 9%; }
+.rps-count .nast { font-size: min(44vw, 200px); }
