@@ -245,7 +245,7 @@ export class Standoff {
     const hd = this.bones.Head; const v = new THREE.Vector3(); this.scene.updateMatrixWorld(true);
     hd.getWorldPosition(v); v.y += 0.25; const c = v.clone().project(this.camera);
     const e = v.clone(); e.x += 0.55; e.project(this.camera);
-    const r = Math.abs(e.x - c.x) * W / 2 * 1.25;
+    const r = Math.abs(e.x - c.x) * W / 2 * 1.0;
     const cx = (c.x + 1) / 2 * W, cy = (1 - c.y) / 2 * H;
     return { x0: cx - r, x1: cx + r, y0: cy - r * 1.45, y1: cy + r * 1.1 };
   }
@@ -321,7 +321,7 @@ export class Standoff {
       this.biker.mixer.update(dt);
       const pitch = 0.3 + Math.sin(this.t * 2.2) * 0.05;     // wheelie: front wheel up, pivoting about the rear wheel
       this.biker.root.rotation.set(pitch, Math.PI + 1.0 + Math.sin(this.t * 1.4) * 0.1, -0.1);
-      this.biker.root.position.set(0, 1.05 * Math.sin(pitch), 0);
+      this.biker.root.position.set(0, 1.05 * Math.sin(pitch) - 0.22, 0); this.biker.root.scale.setScalar(0.9);
       this.bikerHolder.position.y = 0;
       const bb = this.bikerBones;                             // raised fist
       if (bb.UpperArmR) { bb.UpperArmR.rotation.x += -2.3; bb.UpperArmR.rotation.z += 0.5; }
@@ -348,12 +348,12 @@ export class Standoff {
       const T = [0, 0, -1.57, -0.5, 0, 0];      // arm thrown out toward the edge of the screen, finger-thumb pointing the way
       add('UpperArmR', T[0] * k, T[1] * k, T[2] * k); add('LowerArmR', T[3] * k, T[4] * k, T[5] * k);
     } else if (this.pose === 'beat') {                  // pumping a fist on each count
-      const k = Math.max(0, 1 - ((t * 2.2) % 1) * 2);
-      bob = k * 0.08; lean = k * 0.08;
-      add('UpperArmR', -1.4 * k, 0, 0);
+      const k = 0.6 + 0.4 * Math.max(0, 1 - ((t * 2.2) % 1) * 2);   // fist held up, pumping on each beat
+      bob = (k - 0.6) * 0.2; lean = (k - 0.6) * 0.2;
+      add('UpperArmR', -2.6 * k, 0, 0.35 * k); add('LowerArmR', -0.7 * k, 0, 0);
     }
     h.scale.setScalar(sc);
-    h.position.y = bob; h.position.x = -0.85 * this.sideK; h.position.z = -0.5 * this.sideK;
+    h.position.y = bob; h.position.x = -0.4 * this.sideK; h.position.z = -0.5 * this.sideK;
     h.rotation.x = lean; h.rotation.y = yaw;
 
     // screen shake on the count

@@ -845,15 +845,15 @@ export class UI {
       const er = el.getBoundingClientRect(), pr = prize.getBoundingClientRect();
       const T = { x: pr.left - er.left + pr.width / 2, y: pr.top - er.top + pr.height / 2 };
       const total = g.reviveCost().coinsNeeded;               // what a coin revive would have cost: the real value of the free ride
-      const N = 110;
+      const N = 230;
       // coins are launched FROM the chip and fly out to the screen sides and down the edges. Real exclusion rects (projected head + the two hands) hide any coin that would cross them.
       const headR = g.standoff.headRect(er.width, er.height);
-      const handRs = Array.from(el.querySelectorAll('.rps-hand')).map((h) => { const r = h.getBoundingClientRect(); return { x0: r.left - er.left - 6, x1: r.right - er.left + 6, y0: r.top - er.top - 6, y1: r.bottom - er.top + 6 }; });
+      const handRs = Array.from(el.querySelectorAll('.rps-hand')).map((h) => { const r = h.getBoundingClientRect(); return { x0: r.left - er.left, x1: r.right - er.left, y0: r.top - er.top, y1: r.bottom - er.top }; });
       const excl = [headR, ...handRs];
       const hit = (p, r) => excl.some((z) => p.x + r > z.x0 && p.x - r < z.x1 && p.y + r > z.y0 && p.y - r < z.y1);
-      const ps = Array.from({ length: N }, (_, i) => {
-        const side = i % 2 ? 1 : -1, ex = side < 0 ? 10 + Math.random() * 46 : W - 10 - Math.random() * 46;
-        return { p0: { x: T.x + (Math.random() - 0.5) * 90, y: T.y }, c: { x: side < 0 ? Math.random() * 20 : W - Math.random() * 20, y: T.y - 10 + Math.random() * H * 0.12 }, e: { x: ex, y: H * (0.38 + Math.random() * 0.55) }, t0: Math.random() * 1.3, dur: 1.1 + Math.random() * 0.5, r: 18 + Math.random() * 10, rot: Math.random() * 6, vr: 8 + Math.random() * 8, done: false };
+      const ps = Array.from({ length: N }, () => {
+        const ang = (Math.PI * (0.08 + Math.random() * 0.84)), sp = 240 + Math.random() * 330;   // a downward fan from the chip, 15..165 degrees
+        return { p0: { x: T.x + (Math.random() - 0.5) * 80, y: T.y }, vx: Math.cos(ang) * sp * 1.15, vy: Math.sin(ang) * sp * 0.7 - 60, t0: Math.random() * 0.3, dur: 1.7 + Math.random() * 0.6, r: 17 + Math.random() * 13, rot: Math.random() * 6, vr: 8 + Math.random() * 8, done: false };
       });
       const quad = (p0, c, t2, u) => ({ x: (1 - u) * (1 - u) * p0.x + 2 * (1 - u) * u * c.x + u * u * t2.x, y: (1 - u) * (1 - u) * p0.y + 2 * (1 - u) * u * c.y + u * u * t2.y });
       const drawCoin = (q, pos) => {
@@ -882,9 +882,9 @@ export class UI {
           const u = Math.min(1, (t - q.t0) / q.dur);
           q.rot += q.vr * 0.016;
           if (u >= 1) { q.done = true; continue; }
-          const pos = quad(q.p0, q.c, q.e, u * (2 - u));
+          const dt2 = t - q.t0; const pos = { x: q.p0.x + q.vx * dt2, y: q.p0.y + q.vy * dt2 + 140 * dt2 * dt2 };
           if (hit(pos, q.r)) continue;
-          ctx.globalAlpha = u > 0.8 ? (1 - u) / 0.2 : 1;
+          ctx.globalAlpha = u > 0.85 ? (1 - u) / 0.15 : 1;
           drawCoin(q, pos);
           ctx.globalAlpha = 1;
         }
@@ -900,7 +900,7 @@ export class UI {
       el.dataset.phase = 'count';
       setHands(pick, 'rock'); me.classList.add('swing'); cop.classList.add('swing');   // your chosen hand shakes with his fist
       msg.innerHTML = '';
-      g.standoff.setPose('beat'); g.standoff.setDim(0.6); g.standoff.setSide(true); g.standoff.setFocus(0.3);   // ranger dims and steps aside: the numeral is the hero
+      g.standoff.setPose('beat'); g.standoff.setDim(0.6); g.standoff.setSide(true); g.standoff.setFocus(0.12);   // ranger dims and steps aside: the numeral is the hero
       ['EK', 'DO', 'TEEN'].forEach((w, i) => later(() => {
         countWrap.innerHTML = `<div class="rps-count" data-n="${i + 1}"><b class="nast">${NAST[w]}</b><span>${w}${w === 'TEEN' ? '!' : '...'}</span></div>`;
         el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
