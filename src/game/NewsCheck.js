@@ -16,7 +16,7 @@ import { Capacitor, CapacitorHttp } from '@capacitor/core';
 
 const CACHE_KEY = 'islamabad-runner-news-v5';
 const CACHE_MS = 30 * 60 * 1000;           // re-fetch at most every 30 min in one sitting
-const FETCH_TIMEOUT_MS = 5000;
+const FETCH_TIMEOUT_MS = 12000;   // slow PK mobile data can take >5 s; fetch is fire-and-forget so a long wait never blocks play
 export const KEEP = 10;
 
 const GNEWS_EN = 'https://news.google.com/rss/search?q=Islamabad+when:2d&hl=en-US&gl=US&ceid=US:en';
