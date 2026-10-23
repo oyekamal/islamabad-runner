@@ -1,0 +1,371 @@
+[
+ {
+  "id": "bc_01",
+  "tier": "B",
+  "reason": "Fine but ordinary or a repeated shape.",
+  "fix": null
+ },
+ {
+  "id": "bc_02",
+  "tier": "B",
+  "reason": "Fine but ordinary or a repeated shape.",
+  "fix": null
+ },
+ {
+  "id": "bc_03",
+  "tier": "B",
+  "reason": "Fine but ordinary or a repeated shape.",
+  "fix": {
+   "ur": "شہزادے، مہربانی کرو، ٹھہرو!",
+   "ro": "Shehzade, meherbani karo, thehro!"
+  }
+ },
+ {
+  "id": "bc_04",
+  "tier": "B",
+  "reason": "Fine but ordinary or a repeated shape.",
+  "fix": null
+ },
+ {
+  "id": "bc_05",
+  "tier": "DROP",
+  "reason": "Ice-cream offer reads as bribing a kid.",
+  "fix": null
+ },
+ {
+  "id": "bc_06",
+  "tier": "DROP",
+  "reason": "Forgiving the fine is corruption-adjacent, not kid-safe.",
+  "fix": null
+ },
+ {
+  "id": "bc_07",
+  "tier": "B",
+  "reason": "Fine but ordinary or a repeated shape.",
+  "fix": null
+ },
+ {
+  "id": "bc_08",
+  "tier": "DROP",
+  "reason": "'Jaanu' from an adult to a teen is inappropriate.",
+  "fix": null
+ },
+ {
+  "id": "bc_09",
+  "tier": "B",
+  "reason": "Fine but ordinary or a repeated shape.",
+  "fix": null
+ },
+ {
+  "id": "bc_10",
+  "tier": "A",
+  "reason": "Whistle-plea is a cute, visual ranger gag.",
+  "fix": null
+ },
+ {
+  "id": "bc_11",
+  "tier": "A",
+  "reason": "Ranger as the kid's fan flips the chase warmly.",
+  "fix": null
+ },
+ {
+  "id": "bc_12",
+  "tier": "B",
+  "reason": "Fine but ordinary or a repeated shape.",
+  "fix": null
+ },
+ {
+  "id": "bc_13",
+  "tier": "B",
+  "reason": "Fine but ordinary or a repeated shape.",
+  "fix": null
+ },
+ {
+  "id": "bc_14",
+  "tier": "A",
+  "reason": "Cold tea is a very desi, gentle lure.",
+  "fix": null
+ },
+ {
+  "id": "bc_15",
+  "tier": "DROP",
+  "reason": "Bargaining the fine is bribery-flavoured.",
+  "fix": null
+ },
+ {
+  "id": "bc_16",
+  "tier": "DROP",
+  "reason": "Samosa lure is a bribe; weaker than the chai one.",
+  "fix": null
+ },
+ {
+  "id": "bc_17",
+  "tier": "A",
+  "reason": "Lazy-ranger excuse is endearing and short.",
+  "fix": null
+ },
+ {
+  "id": "bc_18",
+  "tier": "B",
+  "reason": "Fine but ordinary or a repeated shape.",
+  "fix": null
+ },
+ {
+  "id": "bc_19",
+  "tier": "A",
+  "reason": "Rhyming health pun lands aloud (fixed address).",
+  "fix": {
+   "ur": "بیٹا جی، اسپیڈ کم، صحت زیادہ!",
+   "ro": "Beta ji, speed kam, sehat zyada!"
+  }
+ },
+ {
+  "id": "bc_20",
+  "tier": "A",
+  "reason": "Absurd Metro-tired exaggeration is funny.",
+  "fix": null
+ },
+ {
+  "id": "bc_21",
+  "tier": "B",
+  "reason": "Fine but ordinary or a repeated shape.",
+  "fix": null
+ },
+ {
+  "id": "bc_22",
+  "tier": "B",
+  "reason": "Fine but ordinary or a repeated shape.",
+  "fix": null
+ },
+ {
+  "id": "bc_23",
+  "tier": "B",
+  "reason": "Fine but ordinary or a repeated shape.",
+  "fix": null
+ },
+ {
+  "id": "bc_24",
+  "tier": "A",
+  "reason": "Selfie request is a modern, silly twist.",
+  "fix": null
+ },
+ {
+  "id": "bc_25",
+  "tier": "B",
+  "reason": "Fine but ordinary or a repeated shape.",
+  "fix": null
+ },
+ {
+  "id": "bc_26",
+  "tier": "B",
+  "reason": "Fine but ordinary or a repeated shape.",
+  "fix": null
+ },
+ {
+  "id": "bc_27",
+  "tier": "B",
+  "reason": "Fine but ordinary or a repeated shape.",
+  "fix": null
+ },
+ {
+  "id": "bc_28",
+  "tier": "DROP",
+  "reason": "Flat, generic 'stop once'.",
+  "fix": null
+ },
+ {
+  "id": "bc_29",
+  "tier": "DROP",
+  "reason": "'Jaanu' and meaning is unclear.",
+  "fix": null
+ },
+ {
+  "id": "bc_30",
+  "tier": "A",
+  "reason": "Leg 'gave a reply' idiom is a good comic whine.",
+  "fix": null
+ },
+ {
+  "id": "bc_31",
+  "tier": "A",
+  "reason": "Ticket-free 'just hello' is sweet and surprising.",
+  "fix": null
+ },
+ {
+  "id": "bc_32",
+  "tier": "B",
+  "reason": "Fine but ordinary or a repeated shape.",
+  "fix": null
+ },
+ {
+  "id": "bc_33",
+  "tier": "B",
+  "reason": "Fine but ordinary or a repeated shape.",
+  "fix": null
+ },
+ {
+  "id": "bc_34",
+  "tier": "B",
+  "reason": "Fine but ordinary or a repeated shape.",
+  "fix": null
+ },
+ {
+  "id": "bc_35",
+  "tier": "A",
+  "reason": "Praise-as-complaint works, but original wording was inverted (fixed).",
+  "fix": {
+   "ur": "منے، تم سے تیز تو ہوا بھی نہیں!",
+   "ro": "Munna, tum se tez to hawa bhi nahi!"
+  }
+ },
+ {
+  "id": "bc_36",
+  "tier": "A",
+  "reason": "Mother-calling trick is a universal kid-joke.",
+  "fix": null
+ },
+ {
+  "id": "bc_37",
+  "tier": "B",
+  "reason": "Fine but ordinary or a repeated shape.",
+  "fix": null
+ },
+ {
+  "id": "bc_38",
+  "tier": "DROP",
+  "reason": "'Jaanu' from adult to teen is inappropriate.",
+  "fix": null
+ },
+ {
+  "id": "bc_39",
+  "tier": "B",
+  "reason": "Fine but ordinary or a repeated shape.",
+  "fix": null
+ },
+ {
+  "id": "bc_40",
+  "tier": "DROP",
+  "reason": "Shoes waiting is nonsensical.",
+  "fix": null
+ },
+ {
+  "id": "bc_41",
+  "tier": "B",
+  "reason": "Fine but ordinary or a repeated shape.",
+  "fix": null
+ },
+ {
+  "id": "bc_42",
+  "tier": "DROP",
+  "reason": "Encourages stunt wheelies, not safe.",
+  "fix": null
+ },
+ {
+  "id": "bc_43",
+  "tier": "DROP",
+  "reason": "Asking to ride along is unsafe and repeats bc_21.",
+  "fix": null
+ },
+ {
+  "id": "bc_44",
+  "tier": "A",
+  "reason": "Rickshaw drivers laughing adds public humiliation humour.",
+  "fix": null
+ },
+ {
+  "id": "bc_45",
+  "tier": "DROP",
+  "reason": "Duplicate of the cap shape, flatter.",
+  "fix": null
+ },
+ {
+  "id": "bc_46",
+  "tier": "A",
+  "reason": "Ranger wanting to praise is endearing.",
+  "fix": null
+ },
+ {
+  "id": "bc_47",
+  "tier": "DROP",
+  "reason": "Breakfast on me is a bribe, flat.",
+  "fix": null
+ },
+ {
+  "id": "bc_48",
+  "tier": "DROP",
+  "reason": "Flat and illogical, he is on a bike.",
+  "fix": null
+ },
+ {
+  "id": "bc_49",
+  "tier": "A",
+  "reason": "Breath-as-prepaid-card is a sharp modern gag.",
+  "fix": null
+ },
+ {
+  "id": "bc_50",
+  "tier": "B",
+  "reason": "Fine but ordinary or a repeated shape.",
+  "fix": null
+ },
+ {
+  "id": "bc_51",
+  "tier": "B",
+  "reason": "Fine but ordinary or a repeated shape.",
+  "fix": null
+ },
+ {
+  "id": "bc_52",
+  "tier": "DROP",
+  "reason": "Flat weather remark.",
+  "fix": null
+ },
+ {
+  "id": "bc_53",
+  "tier": "DROP",
+  "reason": "Cold drink for a ticket is open bribery.",
+  "fix": null
+ },
+ {
+  "id": "bc_54",
+  "tier": "DROP",
+  "reason": "Weak echo of the sun joke.",
+  "fix": null
+ },
+ {
+  "id": "bc_55",
+  "tier": "B",
+  "reason": "Fine but ordinary or a repeated shape.",
+  "fix": null
+ },
+ {
+  "id": "bc_56",
+  "tier": "DROP",
+  "reason": "'Jaanu' and the line is muddled.",
+  "fix": null
+ },
+ {
+  "id": "bc_57",
+  "tier": "B",
+  "reason": "Fine but ordinary or a repeated shape.",
+  "fix": null
+ },
+ {
+  "id": "bc_58",
+  "tier": "B",
+  "reason": "Fine but ordinary or a repeated shape.",
+  "fix": null
+ },
+ {
+  "id": "bc_59",
+  "tier": "A",
+  "reason": "Ranger asking for his own helmet is funny and safe.",
+  "fix": null
+ },
+ {
+  "id": "bc_60",
+  "tier": "A",
+  "reason": "Old-man whine is classic and warm.",
+  "fix": null
+ }
+]

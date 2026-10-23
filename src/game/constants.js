@@ -22,9 +22,9 @@ export const PLAYER = {
 };
 
 export const SPEED = {
-  start: 15,
+  start: 22,             // was 15: testers called the first 30 s slow. Full pace from the first metre, no ease-in
   max: 36,
-  perMetre: 0.0055,      // how fast we accelerate with distance
+  perMetre: 0.0045,      // how fast we accelerate with distance (22 -> 36 m/s over ~3100 m)
   headstart: 70,
   hoverMultiplier: 1.0,
 };

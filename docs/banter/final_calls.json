@@ -1,0 +1,362 @@
+[
+ {
+  "id": "bc_01",
+  "ur": "منے، رک جا، سانس پھول گئی!",
+  "ro": "Munna, ruk ja, saans phool gayi!",
+  "en": "Munna, stop, I am out of breath!"
+ },
+ {
+  "id": "bc_02",
+  "ur": "شیر جوان، ایک منٹ، صرف ایک!",
+  "ro": "Sher-jawan, ek minute, sirf ek!",
+  "en": "Lion-heart, one minute, just one!"
+ },
+ {
+  "id": "bc_03",
+  "ur": "شہزادے، مہربانی کرو، ٹھہرو!",
+  "ro": "Shehzaday, meherbani karo, thehro!",
+  "en": "Shehzaday, be kind, wait!"
+ },
+ {
+  "id": "bc_04",
+  "ur": "چھوٹو، جوتے تنگ ہیں، رک!",
+  "ro": "Chhotu, joote tang hain, ruk!",
+  "en": "Chhotu, my shoes pinch, stop!"
+ },
+ {
+  "id": "bc_05",
+  "ur": "بیٹا جی، آئس کریم میری طرف سے!",
+  "ro": "Beta ji, ice-cream meri taraf se!",
+  "en": "Beta ji, ice-cream is on me!"
+ },
+ {
+  "id": "bc_06",
+  "ur": "استاد، آج کا چالان معاف!",
+  "ro": "Ustaad, aaj ka challan maaf!",
+  "en": "Ustaad, today's ticket is forgiven!"
+ },
+ {
+  "id": "bc_07",
+  "ur": "میرے لال، رک جاؤ، پانی پلاؤ!",
+  "ro": "Mere lal, ruk jao, pani pilao!",
+  "en": "My dear, stop, give me some water!"
+ },
+ {
+  "id": "bc_08",
+  "ur": "جانو، اتنا ظلم نہ کرو!",
+  "ro": "Jaanu, itna zulm na karo!",
+  "en": "Jaanu, do not be so cruel!"
+ },
+ {
+  "id": "bc_09",
+  "ur": "اوئے چھوٹو، میری ٹوپی گر گئی!",
+  "ro": "Oye chhotu, meri topi gir gayi!",
+  "en": "Oye chhotu, my cap fell!"
+ },
+ {
+  "id": "bc_10",
+  "ur": "چھوٹو، میری سیٹی تو سن لے!",
+  "ro": "Chhotu, meri seeti to sun le!",
+  "en": "Chhotu, at least hear my whistle!"
+ },
+ {
+  "id": "bc_11",
+  "ur": "استاد، میں تمہارا فین ہوں، رکو!",
+  "ro": "Ustaad, main tumhara fan hun, ruko!",
+  "en": "Ustaad, I am your fan, stop!"
+ },
+ {
+  "id": "bc_12",
+  "ur": "بیٹا جی، آگے راستہ بند ہے!",
+  "ro": "Beta ji, aage rasta band hai!",
+  "en": "Beta ji, the road is closed ahead!"
+ },
+ {
+  "id": "bc_13",
+  "ur": "شیر جوان، بائیک کو آرام دو!",
+  "ro": "Sher-jawan, bike ko aaram do!",
+  "en": "Lion-heart, let the bike rest!"
+ },
+ {
+  "id": "bc_14",
+  "ur": "شہزادے، چائے ٹھنڈی ہو رہی ہے!",
+  "ro": "Shehzaday, chai thandi ho rahi hai!",
+  "en": "Shehzaday, the tea is getting cold!"
+ },
+ {
+  "id": "bc_15",
+  "ur": "منے، آدھا چالان، رک جا!",
+  "ro": "Munna, aadha challan, ruk ja!",
+  "en": "Munna, half a ticket, just stop!"
+ },
+ {
+  "id": "bc_16",
+  "ur": "چھوٹو، سموسہ تیرا، رک جاؤ!",
+  "ro": "Chhotu, samosa tera, ruk jao!",
+  "en": "Chhotu, the samosa is yours, stop!"
+ },
+ {
+  "id": "bc_17",
+  "ur": "استاد، میری ڈیوٹی ختم ہونے دو!",
+  "ro": "Ustaad, meri duty khatam hone do!",
+  "en": "Ustaad, let my duty end first!"
+ },
+ {
+  "id": "bc_18",
+  "ur": "میرے لال، ہیلمٹ تو پہن لے!",
+  "ro": "Mere lal, helmet to pehen le!",
+  "en": "My dear, at least wear a helmet!"
+ },
+ {
+  "id": "bc_19",
+  "ur": "جانو، اسپیڈ کم، صحت زیادہ!",
+  "ro": "Jaanu, speed kam, sehat zyada!",
+  "en": "Jaanu, less speed, more health!"
+ },
+ {
+  "id": "bc_20",
+  "ur": "بیٹا جی، میٹرو بھی تھک گئی!",
+  "ro": "Beta ji, Metro bhi thak gayi!",
+  "en": "Beta ji, even the Metro got tired!"
+ },
+ {
+  "id": "bc_21",
+  "ur": "منے، مجھے بھی بٹھا لے، تھک گیا!",
+  "ro": "Munna, mujhe bhi bitha le, thak gaya!",
+  "en": "Munna, give me a ride, I am tired!"
+ },
+ {
+  "id": "bc_22",
+  "ur": "چھوٹو، میں ہار مانتا ہوں، رکو!",
+  "ro": "Chhotu, main haar maanta hun, ruko!",
+  "en": "Chhotu, I give up, stop!"
+ },
+ {
+  "id": "bc_23",
+  "ur": "شہزادے، کیمرہ دیکھ رہا ہے!",
+  "ro": "Shehzaday, camera dekh raha hai!",
+  "en": "Shehzaday, the camera is watching!"
+ },
+ {
+  "id": "bc_24",
+  "ur": "شیر جوان، بس ایک سیلفی، پھر جاؤ!",
+  "ro": "Sher-jawan, bas ek selfie, phir jao!",
+  "en": "Lion-heart, one selfie, then go!"
+ },
+ {
+  "id": "bc_25",
+  "ur": "استاد، تمہارا نام کیا ہے؟",
+  "ro": "Ustaad, tumhara naam kya hai?",
+  "en": "Ustaad, what is your name?"
+ },
+ {
+  "id": "bc_26",
+  "ur": "اوئے منے، سگنل لال ہے!",
+  "ro": "Oye munna, signal laal hai!",
+  "en": "Oye munna, the signal is red!"
+ },
+ {
+  "id": "bc_27",
+  "ur": "بیٹا جی، آگے گڑھا ہے!",
+  "ro": "Beta ji, aage gaddha hai!",
+  "en": "Beta ji, pothole ahead!"
+ },
+ {
+  "id": "bc_28",
+  "ur": "میرے لال، ایک دفعہ تو رک!",
+  "ro": "Mere lal, ek dafa to ruk!",
+  "en": "My dear, stop just once!"
+ },
+ {
+  "id": "bc_29",
+  "ur": "جانو، میں جوتے اتار دوں؟",
+  "ro": "Jaanu, main joote utaar doon?",
+  "en": "Jaanu, shall I take my shoes off?"
+ },
+ {
+  "id": "bc_30",
+  "ur": "چھوٹو، میری ٹانگ جواب دے گئی!",
+  "ro": "Chhotu, meri tang jawab de gayi!",
+  "en": "Chhotu, my leg gave up!"
+ },
+ {
+  "id": "bc_31",
+  "ur": "منے، چالان نہیں، صرف ہیلو!",
+  "ro": "Munna, challan nahi, sirf hello!",
+  "en": "Munna, no ticket, just hello!"
+ },
+ {
+  "id": "bc_32",
+  "ur": "استاد، تم جیتے، میں ہارا!",
+  "ro": "Ustaad, tum jeete, main haara!",
+  "en": "Ustaad, you won, I lost!"
+ },
+ {
+  "id": "bc_33",
+  "ur": "چھوٹو، بائیک کی ٹنکی دیکھ لو!",
+  "ro": "Chhotu, bike ki tanki dekh lo!",
+  "en": "Chhotu, check the bike's tank!"
+ },
+ {
+  "id": "bc_34",
+  "ur": "شیر جوان، مارگلہ دور ہے، رکو!",
+  "ro": "Sher-jawan, Margalla door hai, ruko!",
+  "en": "Lion-heart, Margalla is far, stop!"
+ },
+ {
+  "id": "bc_35",
+  "ur": "منے، مجھ سے تیز تو ہوا بھی نہیں!",
+  "ro": "Munna, mujhse tez to hawa bhi nahi!",
+  "en": "Munna, not even the wind is faster than you!"
+ },
+ {
+  "id": "bc_36",
+  "ur": "اوئے استاد، امی بلا رہی ہیں!",
+  "ro": "Oye ustaad, ammi bula rahi hain!",
+  "en": "Oye ustaad, your mother is calling!"
+ },
+ {
+  "id": "bc_37",
+  "ur": "بیٹا جی، کچھ نہیں کہوں گا، رکو!",
+  "ro": "Beta ji, kuch nahi kahunga, ruko!",
+  "en": "Beta ji, I will say nothing, stop!"
+ },
+ {
+  "id": "bc_38",
+  "ur": "جانو، ملنے آیا ہوں، پکڑنے نہیں!",
+  "ro": "Jaanu, milne aaya hun, pakarne nahi!",
+  "en": "Jaanu, I came to meet, not catch!"
+ },
+ {
+  "id": "bc_39",
+  "ur": "میرے لال، بائیک تیز، دل چھوٹا!",
+  "ro": "Mere lal, bike tez, dil chhota!",
+  "en": "My dear, fast bike, small heart!"
+ },
+ {
+  "id": "bc_40",
+  "ur": "چھوٹو، میرے جوتے کو انتظار ہے!",
+  "ro": "Chhotu, mere joote ko intezar hai!",
+  "en": "Chhotu, my shoes are waiting for you!"
+ },
+ {
+  "id": "bc_41",
+  "ur": "منے، آج کے لیے بس کرو!",
+  "ro": "Munna, aaj ke liye bas karo!",
+  "en": "Munna, enough for today!"
+ },
+ {
+  "id": "bc_42",
+  "ur": "استاد، ایک وہیلی دکھا کے رکو!",
+  "ro": "Ustaad, ek wheelie dikha ke ruko!",
+  "en": "Ustaad, show one wheelie, then stop!"
+ },
+ {
+  "id": "bc_43",
+  "ur": "شیر جوان، میں بھی بیٹھ جاؤں؟",
+  "ro": "Sher-jawan, main bhi baith jaun?",
+  "en": "Lion-heart, may I hop on too?"
+ },
+ {
+  "id": "bc_44",
+  "ur": "بیٹا جی، رکشے والے ہنس رہے ہیں!",
+  "ro": "Beta ji, rickshaw wale hans rahe hain!",
+  "en": "Beta ji, the rickshaw drivers are laughing!"
+ },
+ {
+  "id": "bc_45",
+  "ur": "چھوٹو، میری ٹوپی اٹھا دو!",
+  "ro": "Chhotu, meri topi utha do!",
+  "en": "Chhotu, pick up my cap!"
+ },
+ {
+  "id": "bc_46",
+  "ur": "میرے شیر، رک جا، شاباش دینی ہے!",
+  "ro": "Mere sher, ruk ja, shabash dena hai!",
+  "en": "My lion, stop, I want to praise you!"
+ },
+ {
+  "id": "bc_47",
+  "ur": "جانو، ناشتہ میری طرف سے!",
+  "ro": "Jaanu, naashta meri taraf se!",
+  "en": "Jaanu, breakfast is on me!"
+ },
+ {
+  "id": "bc_48",
+  "ur": "منے، پیٹرول پمپ تک چلتے ہیں!",
+  "ro": "Munna, petrol pump tak chalte hain!",
+  "en": "Munna, let us walk to the petrol pump!"
+ },
+ {
+  "id": "bc_49",
+  "ur": "استاد، میرا سانس کا کارڈ ختم!",
+  "ro": "Ustaad, mera saans ka card khatam!",
+  "en": "Ustaad, my breath balance is finished!"
+ },
+ {
+  "id": "bc_50",
+  "ur": "بیٹا جی، میرے لیے ایک چکر!",
+  "ro": "Beta ji, mere liye ek chakkar!",
+  "en": "Beta ji, one round for me!"
+ },
+ {
+  "id": "bc_51",
+  "ur": "شہزادے، ڈی چوک پر ملتے ہیں!",
+  "ro": "Shehzaday, D-Chowk pe milte hain!",
+  "en": "Shehzaday, meet you at D-Chowk!"
+ },
+ {
+  "id": "bc_52",
+  "ur": "شیر جوان، دھوپ تیز ہے، رکو!",
+  "ro": "Sher-jawan, dhoop tez hai, ruko!",
+  "en": "Lion-heart, the sun is harsh, stop!"
+ },
+ {
+  "id": "bc_53",
+  "ur": "منے، ایک کولڈ ڈرنک، ایک چالان!",
+  "ro": "Munna, ek cold drink, ek challan!",
+  "en": "Munna, one cold drink, one ticket!"
+ },
+ {
+  "id": "bc_54",
+  "ur": "میرے لال، مجھے بھی دھوپ لگ رہی!",
+  "ro": "Mere lal, mujhe bhi dhoop lag rahi!",
+  "en": "My dear, I am feeling the sun too!"
+ },
+ {
+  "id": "bc_55",
+  "ur": "استاد، تم تو بجلی ہو، رکو!",
+  "ro": "Ustaad, tum to bijli ho, ruko!",
+  "en": "Ustaad, you are lightning, stop!"
+ },
+ {
+  "id": "bc_56",
+  "ur": "جانو، ایک ہاتھ دو، میں بھی آؤں!",
+  "ro": "Jaanu, ek haath do, main bhi aaun!",
+  "en": "Jaanu, give me a hand, I will come too!"
+ },
+ {
+  "id": "bc_57",
+  "ur": "چھوٹو، رک جا، میں گر جاؤں گا!",
+  "ro": "Chhotu, ruk ja, main gir jaunga!",
+  "en": "Chhotu, stop, I will fall!"
+ },
+ {
+  "id": "bc_58",
+  "ur": "چھوٹو، ایک اور چکر، پھر رک جانا!",
+  "ro": "Chhotu, ek aur chakkar, phir ruk jana!",
+  "en": "Chhotu, one more round, then stop!"
+ },
+ {
+  "id": "bc_59",
+  "ur": "منے، میرے لیے بھی ہیلمٹ لانا!",
+  "ro": "Munna, mere liye bhi helmet laana!",
+  "en": "Munna, bring a helmet for me too!"
+ },
+ {
+  "id": "bc_60",
+  "ur": "استاد، تھوڑا آہستہ، میں بوڑھا ہوں!",
+  "ro": "Ustaad, thora aahista, main boorha hun!",
+  "en": "Ustaad, slower please, I am old!"
+ }
+]

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { Banter } from './Banter.js';
 import { LANE_W, SPEED, SCORE_PER_METRE, POWERUP_BASE_DURATION, POWERUP_UPGRADE_STEP, HOVERBOARD_TIME, BUBBLES_PER_TURBO, REVIVE_KEYS, COLORS, TRAIN_H, ZONE_LENGTH } from './constants.js';
 import { Player } from './Player.js';
 import { Chaser } from './Chaser.js';
@@ -110,6 +111,7 @@ export class Game {
 
     this.player = new Player(assets, this.scene, this.characterDef(), this.bikeDef());
     this.chaser = new Chaser(assets, this.scene);
+    this.banter = new Banter(this);
     for (const root of [this.player.group, this.chaser.group]) root.traverse((o) => { if (o.isMesh || o.isSkinnedMesh) o.castShadow = true; });
     // Islamabad news headlines on the roadside billboards (NewsCheck.js / NewsBoards.js). Same contract
     // as weather: boards exist and are readable from frame 1 (evergreen lines), real headlines swap in later.
@@ -351,6 +353,7 @@ export class Game {
     this.player.setCharacter(this.characterDef(), this.bikeDef());
     this.chaser.reset();
     this.chaser.startRun();
+    this.banter.reset();
     this.track.reset(opts.startDistance || 0);
     this.distance = opts.startDistance || 0;
     this.powerups = {};
@@ -413,6 +416,7 @@ export class Game {
     this.slowmo = 0.02; this.hitStop = 0.08;   // hit-stop, then 0.35 slow-mo (see _tick)
     this.fx.crash(this.player.x, this.player.y + 1, this.player.z);
     if (this.run.time < 10) { this.run.earlyCaught = 1; this.save.addStat('earlyCaught'); }
+    this.banter.reset();
     this.audio.say('death');
     this.emit('dying', cause);
     this.deathCause = cause;
@@ -772,7 +776,7 @@ export class Game {
       if (this.dyingTimer <= 0) this._afterDeath();
     } else if (this.state !== 'paused') {
       this.player.update(dt, 0, false);
-      this.chaser.update(dt, this.player, 0, false);
+      this.chaser.update(dt, this.player, 0, false, this.state === 'menu');
       this.track.coins.update(dt, this.player, false, this.player.z + 30);
     }
   }
@@ -973,6 +977,7 @@ export class Game {
 
     // sneakers indicator: stretch the runner a tiny bit while active
     this.chaser.update(dt, p, speed, true);
+    this.banter.update(dt);
 
     // world re-basing to keep float precision
     if (p.z < -2000) {
@@ -994,7 +999,9 @@ export class Game {
   /** Rangers close in on a stumble — unless Guddu's shield eats the first one of the run. */
   _chaserStumble() {
     if (this.perk === 'shield' && !this.run.shieldUsed) { this.run.shieldUsed = true; this.emit('toast', 'GUDDU SHRUGS IT OFF'); return false; }
-    return this.chaser.stumble();
+    const caught = this.chaser.stumble();
+    this.banter.stumbleCall();
+    return caught;
   }
 
   /** Near-miss reward. Throttled to one per 0.6 s of run time. */
@@ -1017,9 +1024,10 @@ export class Game {
     const cam = this.camera;
     const speedPull = this.state === 'running' ? this._speedPull() : 0;
     if (this.state === 'menu') {
-      // slowly orbiting menu camera
-      const t = this.time * 0.25;
-      const target = new THREE.Vector3(Math.sin(t) * 4.2, 2.2, Math.cos(t) * 4.2 + 1.0);
+      // slow sway across the FRONT of the bike (the rider faces -z): a full orbit swung the camera behind the rangers,
+      // so a ranger filled the frame and hid the rider on the home screen. From the front they stay behind him.
+      const a = Math.sin(this.time * 0.25) * 0.9;
+      const target = new THREE.Vector3(Math.sin(a) * 4.6, 2.0, -Math.cos(a) * 4.6);
       cam.position.lerp(target, Math.min(1, dt * 3));
       cam.lookAt(0, 1.1, 0);
     } else if (this.state === 'dying' || this.state === 'dead') {

@@ -1,0 +1,4566 @@
+{
+ "exchanges": [
+  {
+   "id": "bxa_001",
+   "tag": "helmet",
+   "r": {
+    "ur": "رکو بیٹا جی! ہیلمٹ کہاں ہے تمہارا؟",
+    "ro": "Ruko beta ji! Helmet kahan hai tumhara?",
+    "en": "Stop, dear! Where is your helmet?"
+   },
+   "b": {
+    "ur": "وہ گھر پر ہے، تیز رفتاری سے اسے چکر آتے ہیں!",
+    "ro": "Woh ghar par hai, tez raftaari se usay chakkar aate hain!",
+    "en": "At home. Speed makes it dizzy!"
+   },
+   "idea": "raw 128"
+  },
+  {
+   "id": "bxa_002",
+   "tag": "speed",
+   "r": {
+    "ur": "ٹھہرو چھوٹو! رفتار کتنی ہے تمہاری؟",
+    "ro": "Thehro chhotu! Raftaar kitni hai tumhari?",
+    "en": "Hold on, little one! How fast are you going?"
+   },
+   "b": {
+    "ur": "مجھے کیا پتا، میٹر تو دو سال سے چھٹی پر ہے!",
+    "ro": "Mujhe kya pata, meter to do saal se chhutti par hai!",
+    "en": "No idea, the meter has been on leave for two years!"
+   },
+   "idea": "raw 130"
+  },
+  {
+   "id": "bxa_003",
+   "tag": "licence",
+   "r": {
+    "ur": "شیر جوان! لائسنس تو دکھاؤ!",
+    "ro": "Sher-jawan! License to dikhao!",
+    "en": "Young lion! Show your license!"
+   },
+   "b": {
+    "ur": "وہ نتیجے کی طرح ہے، سب کہتے ہیں آ رہا ہے!",
+    "ro": "Woh nateeje ki tarah hai, sab kehte hain aa raha hai!",
+    "en": "It's like exam results: everyone says it's coming!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_004",
+   "tag": "loadshedding",
+   "r": {
+    "ur": "سگنل سرخ ہے، رک جا جانو!",
+    "ro": "Signal surkh hai, ruk ja jaanu!",
+    "en": "The signal is red, stop, darling!"
+   },
+   "b": {
+    "ur": "لوڈشیڈنگ ہے جی، آج لال بھی بند، ہرا بھی!",
+    "ro": "Load-shedding hai ji, aaj laal bhi band, hara bhi!",
+    "en": "Load-shedding, sir! Red is off today, and so is green!"
+   },
+   "idea": "raw 114"
+  },
+  {
+   "id": "bxa_005",
+   "tag": "chai",
+   "r": {
+    "ur": "رک جاؤ ننھے استاد، چائے پلاؤں گا!",
+    "ro": "Ruk jao nanhay ustaad, chai pilaunga!",
+    "en": "Stop, little boss, I'll buy you tea!"
+   },
+   "b": {
+    "ur": "ساتھ پاپے بھی ہوں تو بائیک خود رک جائے گی!",
+    "ro": "Saath papay bhi hon to bike khud ruk jaayegi!",
+    "en": "With rusks too, the bike will stop by itself!"
+   },
+   "idea": "raw 56"
+  },
+  {
+   "id": "bxa_006",
+   "tag": "mango",
+   "r": {
+    "ur": "رکو بھائی جان! آم کھلاؤں گا!",
+    "ro": "Ruko bhai-jaan! Aam khilaunga!",
+    "en": "Stop, brother! I'll give you mangoes!"
+   },
+   "b": {
+    "ur": "چونسہ ہے؟ ورنہ بریک خراب ہیں!",
+    "ro": "Chaunsa hai? Warna brakes kharab hain!",
+    "en": "Is it chaunsa? Otherwise my brakes are broken!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_007",
+   "tag": "metro",
+   "r": {
+    "ur": "میرے لال! میٹرو میں بیٹھ جاتے، سستی پڑتی!",
+    "ro": "Mere lal! Metro mein baith jaate, sasti partee!",
+    "en": "My dear! You should've taken the Metro, it's cheaper!"
+   },
+   "b": {
+    "ur": "میٹرو میں جگہ ہوتی تو بائیک پر کیوں آتا!",
+    "ro": "Metro mein jagah hoti to bike par kyun aata!",
+    "en": "If the Metro had space, why would I be on a bike!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_008",
+   "tag": "daman",
+   "r": {
+    "ur": "کہاں بھاگے جا رہے ہو شہزادے؟",
+    "ro": "Kahan bhaagay ja rahay ho shehzaday?",
+    "en": "Where are you running off to, prince?"
+   },
+   "b": {
+    "ur": "دامنِ کوہ! وہاں چائے پر آپ کا غصہ ٹھنڈا ہو جائے گا!",
+    "ro": "Daman-e-Koh! Wahan chai par aap ka gussa thanda ho jayega!",
+    "en": "Daman-e-Koh! Tea there will cool your temper!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_009",
+   "tag": "petrol",
+   "r": {
+    "ur": "بھائی جان! آگے پٹرول پمپ نہیں، رک جائیں!",
+    "ro": "Bhai-jaan! Aagay petrol pump nahi, ruk jayen!",
+    "en": "Brother! No petrol pump ahead, please stop!"
+   },
+   "b": {
+    "ur": "ٹینک میں ہوا ہے، ریٹ سن کر پٹرول نکل گیا!",
+    "ro": "Tank mein hawa hai, rate sun kar petrol nikal gaya!",
+    "en": "The tank has air, the petrol left after hearing the rate!"
+   },
+   "idea": "raw 129"
+  },
+  {
+   "id": "bxa_010",
+   "tag": "exam",
+   "r": {
+    "ur": "رکو منے! کل پیپر ہے، کچھ پڑھا؟",
+    "ro": "Ruko munne! Kal paper hai, kuch parha?",
+    "en": "Stop, little one! Exam tomorrow, did you study?"
+   },
+   "b": {
+    "ur": "آج رات بہت لمبی ہو گی، اسی لیے ابھی گھوم رہا ہوں!",
+    "ro": "Aaj raat bohat lambi hogi, isi liye abhi ghoom raha hoon!",
+    "en": "Tonight will be very long, so I'm roaming now!"
+   },
+   "idea": "raw 46"
+  },
+  {
+   "id": "bxa_011",
+   "tag": "phone",
+   "r": {
+    "ur": "ٹھہرو لاڈلے! اپنا فون نمبر دو!",
+    "ro": "Thehro laadlay! Apna phone number do!",
+    "en": "Wait, dear! Give me your phone number!"
+   },
+   "b": {
+    "ur": "نمبر کا کیا کرنا؟ سگنل تو میرے گھر میں صرف چھت پر آتا ہے!",
+    "ro": "Number ka kya karna? Signal to mere ghar mein sirf chhat par aata hai!",
+    "en": "What for? Signal at my house only reaches the roof!"
+   },
+   "idea": "raw 64"
+  },
+  {
+   "id": "bxa_012",
+   "tag": "homework",
+   "r": {
+    "ur": "رک جا بیٹا! ہوم ورک کر لیا؟",
+    "ro": "Ruk ja beta! Homework kar liya?",
+    "en": "Stop, son! Did you do your homework?"
+   },
+   "b": {
+    "ur": "بفرنگ ہو رہا ہے، ننانوے فیصد پر پھنسا ہے!",
+    "ro": "Buffering ho raha hai, ninanwe feesad par phansa hai!",
+    "en": "It's buffering, stuck at ninety-nine percent!"
+   },
+   "idea": "raw 32"
+  },
+  {
+   "id": "bxa_013",
+   "tag": "dad",
+   "r": {
+    "ur": "ٹھہر جا میرے لال! پیچھے مڑ کر تو دیکھ!",
+    "ro": "Thehar ja mere lal! Peechay mur kar to dekh!",
+    "en": "Wait, my dear! At least look back!"
+   },
+   "b": {
+    "ur": "ابو کہتے ہیں پیچھے دیکھنے والا ہمیشہ پیچھے رہ جاتا ہے!",
+    "ro": "Abbu kehte hain peechay dekhne wala hamesha peechay reh jaata hai!",
+    "en": "Dad says whoever looks back always stays behind!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_014",
+   "tag": "biryani",
+   "r": {
+    "ur": "رک جا میرے ہیرو، بریانی ملے گی!",
+    "ro": "Ruk ja mere hero, biryani milegi!",
+    "en": "Stop, my hero, there's biryani!"
+   },
+   "b": {
+    "ur": "پلیٹ بھر ہو گی یا بوٹی ڈھونڈنی پڑے گی؟",
+    "ro": "Plate bhar hogi ya boti dhoondni paregi?",
+    "en": "A full plate, or do I hunt for the meat?"
+   },
+   "idea": "raw 109"
+  },
+  {
+   "id": "bxa_015",
+   "tag": "chalan_name",
+   "r": {
+    "ur": "رک جاؤ ورنہ چالان ہوگا، ننھے پہلوان!",
+    "ro": "Ruk jao warna chalan hoga, nanhay pehlwan!",
+    "en": "Stop or you'll get a ticket, little wrestler!"
+   },
+   "b": {
+    "ur": "چالان پر لکھ دینا: وہ جو نظر نہیں آیا!",
+    "ro": "Chalan par likh dena: woh jo nazar nahi aaya!",
+    "en": "Write on the ticket: the one who wasn't seen!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_016",
+   "tag": "tired",
+   "r": {
+    "ur": "رک جاؤ... ہانپ رہا ہوں... بیٹا جی!",
+    "ro": "Ruk jao... haanp raha hoon... beta ji!",
+    "en": "Stop... panting... dear boy!"
+   },
+   "b": {
+    "ur": "آپ بیٹھ جائیں، میں ایک لمبا چکر لگا کر آتا ہوں!",
+    "ro": "Aap baith jayen, main ek lamba chakkar laga kar aata hoon!",
+    "en": "Sit down, I'll go for a long loop and come back!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_017",
+   "tag": "cricket_road",
+   "r": {
+    "ur": "رکو ننھے! کرکٹ کھیلنی ہے تو میدان میں!",
+    "ro": "Ruko nanhay! Cricket khelni hai to maidaan mein!",
+    "en": "Stop! If you want cricket, go to the field!"
+   },
+   "b": {
+    "ur": "سڑک پر کم از کم کوئی آؤٹ نہیں کرتا!",
+    "ro": "Sarak par kam az kam koi out nahi karta!",
+    "en": "On the road at least nobody gets me out!"
+   },
+   "idea": "raw 139"
+  },
+  {
+   "id": "bxa_018",
+   "tag": "cricket_catch",
+   "r": {
+    "ur": "ٹھہر جا جانو! آج تو پکڑ کر رہوں گا!",
+    "ro": "Thehar ja jaanu! Aaj to pakar kar rahunga!",
+    "en": "Wait, darling! Today I will catch you!"
+   },
+   "b": {
+    "ur": "آج ہوا تیز ہے جی، آپ کا کیچ پھر چھوٹ جائے گا!",
+    "ro": "Aaj hawa tez hai ji, aap ka catch phir chhoot jayega!",
+    "en": "The wind is strong, your catch will drop again!"
+   },
+   "idea": "raw 138"
+  },
+  {
+   "id": "bxa_019",
+   "tag": "school_late",
+   "r": {
+    "ur": "اتنی تیزی سے کہاں چھوٹو؟",
+    "ro": "Itni tezi se kahan chhotu?",
+    "en": "Where to in such a hurry, little one?"
+   },
+   "b": {
+    "ur": "اسکول! دیر سے پہنچنے کی بھی تو جلدی ہوتی ہے!",
+    "ro": "School! Der se pohonchne ki bhi to jaldi hoti hai!",
+    "en": "School! There's a rush to arrive late too!"
+   },
+   "idea": "raw 1"
+  },
+  {
+   "id": "bxa_020",
+   "tag": "mango_maths",
+   "r": {
+    "ur": "رکو ننھے! دس آم میں سے دو لوں تو کتنے بچیں؟",
+    "ro": "Ruko nanhay! Das aam mein se do loon to kitne bachen?",
+    "en": "Stop! If I take two of ten mangoes, how many are left?"
+   },
+   "b": {
+    "ur": "دس! آپ دوڑتے رہیں، آم ہم گھر جا کر کھائیں گے!",
+    "ro": "Das! Aap dorte rahen, aam hum ghar ja kar khayenge!",
+    "en": "Ten! You keep running, we'll eat them at home!"
+   },
+   "idea": "raw 9"
+  },
+  {
+   "id": "bxa_021",
+   "tag": "horn_alarm",
+   "r": {
+    "ur": "اتنی صبح کہاں، شہزادے؟",
+    "ro": "Itni subah kahan, shehzaday?",
+    "en": "So early, where to, prince?"
+   },
+   "b": {
+    "ur": "الارم نے جگایا تھا، ہارن بجا کر بدلہ لے رہا ہوں!",
+    "ro": "Alarm ne jagaya tha, horn baja kar badla le raha hoon!",
+    "en": "The alarm woke me, I'm taking revenge with the horn!"
+   },
+   "idea": "raw 66"
+  },
+  {
+   "id": "bxa_022",
+   "tag": "phone_drives",
+   "r": {
+    "ur": "بائیک پر فون مت چلاؤ، ننھے!",
+    "ro": "Bike par phone mat chalao, nanhay!",
+    "en": "Don't run your phone while riding, little one!"
+   },
+   "b": {
+    "ur": "فون نہیں چلا رہا، فون مجھے چلا رہا ہے!",
+    "ro": "Phone nahi chala raha, phone mujhe chala raha hai!",
+    "en": "I'm not running the phone, the phone is running me!"
+   },
+   "idea": "raw 116"
+  },
+  {
+   "id": "bxa_023",
+   "tag": "google",
+   "r": {
+    "ur": "ٹھہرو شیر جوان! آگے راستہ بند ہے!",
+    "ro": "Thehro sher-jawan! Aagay rasta band hai!",
+    "en": "Wait, young lion! The road is closed ahead!"
+   },
+   "b": {
+    "ur": "گوگل نے کہا سیدھا جاؤ، دیوار کا ذکر نہیں کیا!",
+    "ro": "Google ne kaha seedha jao, deewar ka zikr nahi kiya!",
+    "en": "Google said go straight, it never mentioned a wall!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_024",
+   "tag": "oneway",
+   "r": {
+    "ur": "میرے لال! یہ ون وے ہے!",
+    "ro": "Mere lal! Yeh one-way hai!",
+    "en": "My dear! This is one-way!"
+   },
+   "b": {
+    "ur": "ون وے ہے تو میں ایک ہی طرف جا رہا ہوں نا!",
+    "ro": "One-way hai to main ek hi taraf ja raha hoon na!",
+    "en": "If it's one-way, I'm going one way, right?"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_025",
+   "tag": "who_behind",
+   "r": {
+    "ur": "اتنا تیز؟ کوئی پیچھے لگا ہے کیا، ننھے؟",
+    "ro": "Itna tez? Koi peechay laga hai kya, nanhay?",
+    "en": "So fast? Is someone chasing you, little one?"
+   },
+   "b": {
+    "ur": "جی، ایک انکل جن کی سانس پھول گئی ہے!",
+    "ro": "Ji, ek uncle jin ki saans phool gayi hai!",
+    "en": "Yes, an uncle who is out of breath!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_026",
+   "tag": "slow",
+   "r": {
+    "ur": "شہزادے! بائیک آہستہ چلاؤ!",
+    "ro": "Shehzaday! Bike aahista chalao!",
+    "en": "Prince! Ride slowly!"
+   },
+   "b": {
+    "ur": "آہستہ چلاؤں تو بائیک کو نیند آ جاتی ہے!",
+    "ro": "Aahista chalaun to bike ko neend aa jaati hai!",
+    "en": "If I go slow, the bike falls asleep!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_027",
+   "tag": "school_zone",
+   "r": {
+    "ur": "رکو میرے لال، یہ اسکول زون ہے!",
+    "ro": "Ruko mere lal, yeh school zone hai!",
+    "en": "Stop, dear, this is a school zone!"
+   },
+   "b": {
+    "ur": "تبھی تو تیز جا رہا ہوں، گھنٹی بج گئی ہے!",
+    "ro": "Tabhi to tez ja raha hoon, ghanti baj gayi hai!",
+    "en": "That's why I'm hurrying, the bell has rung!"
+   },
+   "idea": "raw 28"
+  },
+  {
+   "id": "bxa_028",
+   "tag": "tyre",
+   "r": {
+    "ur": "ٹھہرو شہزادے! ٹائر میں ہوا کم ہے!",
+    "ro": "Thehro shehzaday! Tyre mein hawa kam hai!",
+    "en": "Wait, prince! Your tyre is low on air!"
+   },
+   "b": {
+    "ur": "آپ کی سانس میں بھی کم ہے، ذرا پھونک دیں!",
+    "ro": "Aap ki saans mein bhi kam hai, zara phoonk den!",
+    "en": "Your breath is low too, blow some in please!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_029",
+   "tag": "shoelace",
+   "r": {
+    "ur": "ہاتھ آ جاؤ ننھے، پھر دیکھنا!",
+    "ro": "Haath aa jao nanhay, phir dekhna!",
+    "en": "Let me catch you, little one, then you'll see!"
+   },
+   "b": {
+    "ur": "آپ کے جوتے کا فیتہ کھلا ہے، پہلے باندھ لیں!",
+    "ro": "Aap ke jootay ka feeta khula hai, pehle baandh len!",
+    "en": "Your shoelace is untied, tie it first!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_030",
+   "tag": "pushstart",
+   "r": {
+    "ur": "میں تمہاری بائیک پکڑ لوں گا، چھوٹو!",
+    "ro": "Main tumhari bike pakar loon ga, chhotu!",
+    "en": "I'll grab your bike, little one!"
+   },
+   "b": {
+    "ur": "پکڑ لیں، بند ہو گئی تو دھکا بھی آپ ہی لگانا!",
+    "ro": "Pakar len, band ho gayi to dhakka bhi aap hi lagana!",
+    "en": "Grab it, and if it stalls you do the push!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_031",
+   "tag": "count",
+   "r": {
+    "ur": "ایک، دو، تین! رک جا، ننھے شیر!",
+    "ro": "Aik, do, teen! Ruk ja, nanhay sher!",
+    "en": "One, two, three! Stop, little tiger!"
+   },
+   "b": {
+    "ur": "چار، پانچ، چھ! میں تو گنتی میں بھی آگے ہوں!",
+    "ro": "Chaar, paanch, chhe! Main to ginti mein bhi aagay hoon!",
+    "en": "Four, five, six! I'm ahead even in counting!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_032",
+   "tag": "trainer",
+   "r": {
+    "ur": "کیوں بھاگ رہے ہو، بھائی جان؟",
+    "ro": "Kyun bhaag rahay ho, bhai-jaan?",
+    "en": "Why are you running, brother?"
+   },
+   "b": {
+    "ur": "آپ تو میرے مفت ٹرینر بن گئے، شکریہ!",
+    "ro": "Aap to mere muft trainer ban gaye, shukriya!",
+    "en": "You've become my free trainer, thank you!"
+   },
+   "idea": "raw 54"
+  },
+  {
+   "id": "bxa_033",
+   "tag": "plate",
+   "r": {
+    "ur": "تمہاری نمبر پلیٹ کہاں ہے، پیارے؟",
+    "ro": "Tumhari number plate kahan hai, pyaray?",
+    "en": "Where is your number plate, dear?"
+   },
+   "b": {
+    "ur": "ہماری بائیک شرمیلی ہے، تصویروں سے بھاگتی ہے!",
+    "ro": "Hamari bike sharmeeli hai, tasveeron se bhaagti hai!",
+    "en": "Our bike is shy, it runs from photos!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_034",
+   "tag": "wedding",
+   "r": {
+    "ur": "رکو میرے لال، شادی کی بریانی بچی ہے!",
+    "ro": "Ruko mere lal, shaadi ki biryani bachi hai!",
+    "en": "Stop, dear, there's wedding biryani left!"
+   },
+   "b": {
+    "ur": "شادی کی بریانی کبھی بچی ہے؟ اچھا جھوٹ بولا!",
+    "ro": "Shaadi ki biryani kabhi bachi hai? Acha jhoot bola!",
+    "en": "Wedding biryani ever left over? Nice lie!"
+   },
+   "idea": "raw 101"
+  },
+  {
+   "id": "bxa_035",
+   "tag": "guest",
+   "r": {
+    "ur": "رک جاؤ بیٹا، مہمان آئے ہیں، مل لو!",
+    "ro": "Ruk jao beta, mehman aaye hain, mil lo!",
+    "en": "Stop, son, guests have come, say hello!"
+   },
+   "b": {
+    "ur": "پہلے بتاؤ مہمان جا کب رہے ہیں؟",
+    "ro": "Pehle batao mehman ja kab rahay hain?",
+    "en": "First tell me, when are the guests leaving?"
+   },
+   "idea": "raw 100"
+  },
+  {
+   "id": "bxa_036",
+   "tag": "horn_volume",
+   "r": {
+    "ur": "ہارن آہستہ بجاؤ، چیمپئن!",
+    "ro": "Horn aahista bajao, champion!",
+    "en": "Honk softer, champ!"
+   },
+   "b": {
+    "ur": "ٹوٹا ہوا ہے جی، ایک ہی والیوم ہے: بہت!",
+    "ro": "Toota hua hai ji, ek hi volume hai: bohat!",
+    "en": "It's broken, only one volume: loud!"
+   },
+   "idea": "raw 137"
+  },
+  {
+   "id": "bxa_037",
+   "tag": "results_run",
+   "r": {
+    "ur": "امتحان کیسے ہوئے، ننھے؟",
+    "ro": "Imtehaan kaise huay, nanhay?",
+    "en": "How were your exams, little one?"
+   },
+   "b": {
+    "ur": "بالکل آپ کی دوڑ جیسے: کوشش بہت، پہنچا کوئی نہیں!",
+    "ro": "Bilkul aap ki daur jaise: koshish bohat, pohoncha koi nahi!",
+    "en": "Just like your run: lots of effort, nobody arrived!"
+   },
+   "idea": "raw 40"
+  },
+  {
+   "id": "bxa_038",
+   "tag": "dinner",
+   "r": {
+    "ur": "رک جاؤ ورنہ آج رات کھانا بند، ننھے!",
+    "ro": "Ruk jao warna aaj raat khana band, nanhay!",
+    "en": "Stop or no dinner tonight, little one!"
+   },
+   "b": {
+    "ur": "تو میں ابھی گھر جا کر کھا لیتا ہوں!",
+    "ro": "To main abhi ghar ja kar kha leta hoon!",
+    "en": "Then I'll go home and eat right now!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_039",
+   "tag": "playground",
+   "r": {
+    "ur": "ٹھہرو پیارے! یہ سڑک ہے، کھیل کا میدان نہیں!",
+    "ro": "Thehro pyaray! Yeh sarak hai, khel ka maidaan nahi!",
+    "en": "Wait! This is a road, not a playground!"
+   },
+   "b": {
+    "ur": "گڑھوں کو دیکھ کر تو یہی لگتا ہے!",
+    "ro": "Gaddhon ko dekh kar to yehi lagta hai!",
+    "en": "Looking at the potholes, it sure feels like one!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_040",
+   "tag": "reverse",
+   "r": {
+    "ur": "آگے بند ہے، واپس مڑ جاؤ بیٹا جی!",
+    "ro": "Aagay band hai, wapas mur jao beta ji!",
+    "en": "Closed ahead, turn back, dear!"
+   },
+   "b": {
+    "ur": "ریورس گیئر تو میں نے پکوڑوں کے لیے بیچ دیا!",
+    "ro": "Reverse gear to main ne pakoron ke liye baich diya!",
+    "en": "I sold the reverse gear for pakoras!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_041",
+   "tag": "pothole",
+   "r": {
+    "ur": "بیٹا جی، سامنے گڑھا ہے!",
+    "ro": "Beta ji, saamne gaddha hai!",
+    "en": "Dear, there's a pothole ahead!"
+   },
+   "b": {
+    "ur": "فکر نہ کریں، وہ میرا پرانا دوست ہے، روز ملتا ہوں!",
+    "ro": "Fikr na karen, woh mera purana dost hai, roz milta hoon!",
+    "en": "Don't worry, an old friend, I meet it daily!"
+   },
+   "idea": "raw 135"
+  },
+  {
+   "id": "bxa_042",
+   "tag": "bhai_bike",
+   "r": {
+    "ur": "ارے پتر! یہ بائیک کس کی ہے؟",
+    "ro": "Arey putar! Yeh bike kis ki hai?",
+    "en": "Hey kid! Whose bike is this?"
+   },
+   "b": {
+    "ur": "بھائی کی ہے، اسے ابھی خبر نہیں کہ آج میری ہے!",
+    "ro": "Bhai ki hai, usay abhi khabar nahi ke aaj meri hai!",
+    "en": "My brother's, he doesn't know it's mine today!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_043",
+   "tag": "bike_age",
+   "r": {
+    "ur": "تمہاری بائیک کتنی پرانی ہے، منے؟",
+    "ro": "Tumhari bike kitni purani hai, munne?",
+    "en": "How old is your bike, little one?"
+   },
+   "b": {
+    "ur": "مجھ سے زیادہ تو بائیک کی عمر ہے، اس سے پوچھ لیں!",
+    "ro": "Mujh se zyada to bike ki umar hai, us se poochh len!",
+    "en": "The bike is older than me, ask it!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_044",
+   "tag": "register",
+   "r": {
+    "ur": "سنو جاناں! تمہارا نام رجسٹر میں لکھنا ہے!",
+    "ro": "Suno jaanaan! Tumhara naam register mein likhna hai!",
+    "en": "Listen, dear! I must write your name in the register!"
+   },
+   "b": {
+    "ur": "رجسٹر میں نام؟ پھر ہوم ورک بھی ملے گا، نہیں جی!",
+    "ro": "Register mein naam? Phir homework bhi milega, nahi ji!",
+    "en": "Name in a register? Then homework comes too. No way!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_045",
+   "tag": "whistle",
+   "r": {
+    "ur": "رکو ورنہ سیٹی بجاؤں گا، ننھے!",
+    "ro": "Ruko warna seeti bajaunga, nanhay!",
+    "en": "Stop or I'll blow my whistle, little one!"
+   },
+   "b": {
+    "ur": "آپ کی سیٹی بے سری ہے، ایسی دھن پر کون رکتا ہے!",
+    "ro": "Aap ki seeti besuri hai, aisi dhun par kaun rukta hai!",
+    "en": "Your whistle is off-key, who stops for that tune!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_046",
+   "tag": "half_chalan",
+   "r": {
+    "ur": "آدھا چالان معاف، رک جاؤ ننھے!",
+    "ro": "Aadha chalan maaf, ruk jao nanhay!",
+    "en": "Half the ticket forgiven, stop, little one!"
+   },
+   "b": {
+    "ur": "یہ تو دکانداروں والی سیل ہے: قیمت وہی، اسٹیکر نیا!",
+    "ro": "Yeh to dukandaron wali sale hai: qeemat wohi, sticker naya!",
+    "en": "That's a shopkeeper sale: same price, new sticker!"
+   },
+   "idea": "raw 91"
+  },
+  {
+   "id": "bxa_047",
+   "tag": "nasihat",
+   "r": {
+    "ur": "رک جا بیٹا! آج چالان نہیں، صرف نصیحت!",
+    "ro": "Ruk ja beta! Aaj chalan nahi, sirf naseehat!",
+    "en": "Stop! No ticket today, just advice!"
+   },
+   "b": {
+    "ur": "نصیحت لمبی ہوتی ہے، چالان تو جلدی نمٹ جاتا ہے!",
+    "ro": "Naseehat lambi hoti hai, chalan to jaldi nimat jata hai!",
+    "en": "Advice goes on, a ticket finishes quickly!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_048",
+   "tag": "selfie",
+   "r": {
+    "ur": "آؤ شہزادے! ایک تصویر تو کھنچواؤ!",
+    "ro": "Aao shehzaday! Ek tasveer to khinchwao!",
+    "en": "Come, prince! Take one photo with me!"
+   },
+   "b": {
+    "ur": "ضرور! سیلفی لیں، میں پیچھے سے نکلتا ہوں!",
+    "ro": "Zaroor! Selfie len, main peechay se nikalta hoon!",
+    "en": "Sure! Take a selfie, I'll slip out behind!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_049",
+   "tag": "twelfth_man",
+   "r": {
+    "ur": "رکو ننھے! تمہیں کرکٹ ٹیم میں لوں گا!",
+    "ro": "Ruko nanhay! Tumhein cricket team mein loonga!",
+    "en": "Stop! I'll put you in the cricket team!"
+   },
+   "b": {
+    "ur": "بارہواں کھلاڑی بن کر پانی ڈھونا پڑے گا، رہنے دیں!",
+    "ro": "Barhwan khilari ban kar paani dhona parega, rehne den!",
+    "en": "As twelfth man I'd carry water, no thanks!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_050",
+   "tag": "anger",
+   "r": {
+    "ur": "رک جاؤ ورنہ مجھے غصہ آ جائے گا، ننھے!",
+    "ro": "Ruk jao warna mujhe gussa aa jayega, nanhay!",
+    "en": "Stop or I'll get angry, little one!"
+   },
+   "b": {
+    "ur": "پہلی بار؟ آپ تو غصے میں بھی مسکرا رہے ہیں!",
+    "ro": "Pehli baar? Aap to gusse mein bhi muskura rahay hain!",
+    "en": "First time? You're smiling even when angry!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_051",
+   "tag": "late_promise",
+   "r": {
+    "ur": "آج تو تمہیں پکڑ کر رہوں گا، چھوٹو!",
+    "ro": "Aaj to tumhein pakar kar rahunga, chhotu!",
+    "en": "Today I will catch you for sure, little one!"
+   },
+   "b": {
+    "ur": "آپ کے وعدے ریل گاڑی جیسے ہیں، کبھی وقت پر نہیں پہنچتے!",
+    "ro": "Aap ke waday rail gaari jaise hain, kabhi waqt par nahi pohonchte!",
+    "en": "Your promises are like trains, never on time!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_052",
+   "tag": "reel_gali",
+   "r": {
+    "ur": "سونے کا وقت ہو گیا، جانو!",
+    "ro": "Sone ka waqt ho gaya, jaanu!",
+    "en": "It's bedtime, darling!"
+   },
+   "b": {
+    "ur": "بس ایک اور گلی، ایک اور ریل کی طرح!",
+    "ro": "Bas ek aur gali, ek aur reel ki tarah!",
+    "en": "Just one more street, like one more reel!"
+   },
+   "idea": "raw 121"
+  },
+  {
+   "id": "bxa_053",
+   "tag": "silent_phone",
+   "r": {
+    "ur": "ننھے! تمہارا فون بج رہا ہے!",
+    "ro": "Nanhay! Tumhara phone baj raha hai!",
+    "en": "Little one! Your phone is ringing!"
+   },
+   "b": {
+    "ur": "ابو کا فون ہو گا، اسی لیے تو سائلنٹ پر ہے!",
+    "ro": "Abbu ka phone hoga, isi liye to silent par hai!",
+    "en": "It's Dad, that's why it's on silent!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_054",
+   "tag": "monday",
+   "r": {
+    "ur": "اچھا بتاؤ ننھے، سب سے مشکل کام کیا ہے؟",
+    "ro": "Acha batao nanhay, sab se mushkil kaam kya hai?",
+    "en": "Tell me, little one, what's the hardest thing?"
+   },
+   "b": {
+    "ur": "پیر کو اسکول جانا! آپ سے آگے نکلنا تو آسان ہے!",
+    "ro": "Peer ko school jana! Aap se aagay nikalna to aasaan hai!",
+    "en": "Going to school on Monday! Outrunning you is easy!"
+   },
+   "idea": "raw 7"
+  },
+  {
+   "id": "bxa_055",
+   "tag": "five_minutes",
+   "r": {
+    "ur": "پانچ منٹ رک جاؤ، میرے لال!",
+    "ro": "Paanch minute ruk jao, mere lal!",
+    "en": "Stop for five minutes, my dear!"
+   },
+   "b": {
+    "ur": "امی کے پانچ منٹ ایک گھنٹے کے ہوتے ہیں، آپ کے کتنے؟",
+    "ro": "Ammi ke paanch minute ek ghantay ke hote hain, aap ke kitne?",
+    "en": "Mum's five minutes mean an hour, how long are yours?"
+   },
+   "idea": "raw 150"
+  },
+  {
+   "id": "bxa_056",
+   "tag": "pakora_rain",
+   "r": {
+    "ur": "بارش آنے والی ہے، رک جا ننھے!",
+    "ro": "Barish aanay wali hai, ruk ja nanhay!",
+    "en": "Rain is coming, stop, little one!"
+   },
+   "b": {
+    "ur": "بارش؟ پھر تو پکوڑوں کی خوشبو تک بھاگتا رہوں گا!",
+    "ro": "Barish? Phir to pakoron ki khushbu tak bhaagta rahunga!",
+    "en": "Rain? Then I'll run all the way to the pakora smell!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_057",
+   "tag": "easyload",
+   "r": {
+    "ur": "رکو جاناں! ایزی لوڈ کروا دوں گا!",
+    "ro": "Ruko jaanaan! Easyload karwa dunga!",
+    "en": "Stop, dear! I'll top up your phone!"
+   },
+   "b": {
+    "ur": "سوشل پیکیج والا ہو تو سوچتا ہوں!",
+    "ro": "Social package wala ho to sochta hoon!",
+    "en": "If it's the social package, I'll think about it!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_058",
+   "tag": "naqal",
+   "r": {
+    "ur": "رک جا، پیپر میں نقل نہ کرنا، ننھے!",
+    "ro": "Ruk ja, paper mein naqal na karna, nanhay!",
+    "en": "Stop, don't copy in the paper, little one!"
+   },
+   "b": {
+    "ur": "نقل کے لیے بھی عقل چاہیے، وہ بھی نہیں ہے!",
+    "ro": "Naqal ke liye bhi aqal chahiye, woh bhi nahi hai!",
+    "en": "Copying needs brains too, and I've got none!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_059",
+   "tag": "window_shop",
+   "r": {
+    "ur": "ننھے! دکاندار کہتا ہے دیکھ کر بھاگے ہو!",
+    "ro": "Nanhay! Dukandar kehta hai dekh kar bhaagay ho!",
+    "en": "The shopkeeper says you ran after looking!"
+   },
+   "b": {
+    "ur": "جی، صرف دیکھا تھا، دیکھنے کے پیسے تو نہیں لگتے!",
+    "ro": "Ji, sirf dekha tha, dekhne ke paisay to nahi lagte!",
+    "en": "I only looked, looking is free!"
+   },
+   "idea": "raw 94"
+  },
+  {
+   "id": "bxa_060",
+   "tag": "zebra",
+   "r": {
+    "ur": "زیبرا کراسنگ پر رکتے ہیں، جانو!",
+    "ro": "Zebra crossing par rukte hain, jaanu!",
+    "en": "We stop at the zebra crossing, darling!"
+   },
+   "b": {
+    "ur": "زیبرا آئے تو رک جاؤں گا، پٹیاں تو خالی ہیں!",
+    "ro": "Zebra aaye to ruk jaunga, patiyan to khaali hain!",
+    "en": "If a zebra comes I'll stop, the stripes are empty!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_061",
+   "tag": "kulfi",
+   "r": {
+    "ur": "رک جا شہزادے، قلفی کھلاتا ہوں!",
+    "ro": "Ruk ja shehzaday, kulfi khilata hoon!",
+    "en": "Stop, prince, I'll buy you kulfi!"
+   },
+   "b": {
+    "ur": "قلفی پگھل جائے گی، آپ کو پکڑنے میں اتنی دیر لگے گی!",
+    "ro": "Kulfi pighal jayegi, aap ko pakarne mein itni der lagegi!",
+    "en": "The kulfi will melt before you catch me!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_062",
+   "tag": "lucky",
+   "r": {
+    "ur": "رکو شہزادے! تمہارا لکی ڈرا نکلا ہے!",
+    "ro": "Ruko shehzaday! Tumhara lucky draw nikla hai!",
+    "en": "Stop, prince! You won the lucky draw!"
+   },
+   "b": {
+    "ur": "اگر انعام چالان کا ہے تو آپ ہی رکھ لیں!",
+    "ro": "Agar inaam chalan ka hai to aap hi rakh len!",
+    "en": "If the prize is a ticket, you keep it!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_063",
+   "tag": "likes",
+   "r": {
+    "ur": "رک جا، میں تجھے ہیرو بنا دوں گا!",
+    "ro": "Ruk ja, main tujhe hero bana dunga!",
+    "en": "Stop, I'll make you a hero!"
+   },
+   "b": {
+    "ur": "ہیرو؟ پہلے میری ویڈیو پر ایک ہزار لائکس دلوائیں!",
+    "ro": "Hero? Pehle meri video par ek hazaar likes dilwayen!",
+    "en": "Hero? First get me a thousand likes!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_064",
+   "tag": "bill_maths",
+   "r": {
+    "ur": "اچھا ننھے! دو اور دو کتنے ہوتے ہیں؟",
+    "ro": "Acha nanhay! Do aur do kitne hotay hain?",
+    "en": "Alright, little one! What's two plus two?"
+   },
+   "b": {
+    "ur": "آپ کے حساب سے، یا بجلی کے بل کے حساب سے؟",
+    "ro": "Aap ke hisaab se, ya bijli ke bill ke hisaab se?",
+    "en": "By your maths, or by the electricity bill's maths?"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_065",
+   "tag": "forgot",
+   "r": {
+    "ur": "تم نے آج کیا پڑھا، میرے لال؟",
+    "ro": "Tum ne aaj kya parha, mere lal?",
+    "en": "What did you study today, dear?"
+   },
+   "b": {
+    "ur": "وہی جو کل بھولا تھا، دوبارہ بھولنے کے لیے!",
+    "ro": "Wohi jo kal bhoola tha, dobara bhoolne ke liye!",
+    "en": "Whatever I forgot yesterday, to forget again!"
+   },
+   "idea": "raw 39"
+  },
+  {
+   "id": "bxa_066",
+   "tag": "tuition",
+   "r": {
+    "ur": "سچ بتاؤ بیٹا، گھر والے جانتے ہیں؟",
+    "ro": "Sach batao beta, ghar walay jaante hain?",
+    "en": "Tell the truth, do your folks know?"
+   },
+   "b": {
+    "ur": "وہ سمجھتے ہیں میں ٹیوشن میں ہوں، آپ بھی یہی کہنا!",
+    "ro": "Woh samajhte hain main tuition mein hoon, aap bhi yehi kehna!",
+    "en": "They think I'm at tuition, you say so too!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_067",
+   "tag": "plane",
+   "r": {
+    "ur": "اتنی تیزی؟ ہوائی جہاز سمجھ رکھا ہے، ننھے؟",
+    "ro": "Itni tezi? Hawai jahaz samajh rakha hai, nanhay?",
+    "en": "So fast? Think it's an airplane, little one?"
+   },
+   "b": {
+    "ur": "جہاز کا ٹکٹ مہنگا ہے، اس لیے بائیک پر اڑ رہا ہوں!",
+    "ro": "Jahaz ka ticket mehnga hai, is liye bike par ur raha hoon!",
+    "en": "Plane tickets are pricey, so I fly on a bike!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_068",
+   "tag": "wifi_office",
+   "r": {
+    "ur": "رک جاؤ، ورنہ دفتر میں بٹھا دوں گا، چھوٹو!",
+    "ro": "Ruk jao, warna daftar mein bitha dunga, chhotu!",
+    "en": "Stop or I'll sit you in my office, little one!"
+   },
+   "b": {
+    "ur": "وہاں وائی فائی ہے؟ پھر تو میں خود آ جاتا!",
+    "ro": "Wahan wifi hai? Phir to main khud aa jata!",
+    "en": "Is there wifi? Then I'd come myself!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_069",
+   "tag": "mother_job",
+   "r": {
+    "ur": "تمہاری امی کیا کرتی ہیں، بیٹا؟",
+    "ro": "Tumhari ammi kya karti hain, beta?",
+    "en": "What does your mother do, son?"
+   },
+   "b": {
+    "ur": "آپ جیسا ہی کام، میرے پیچھے دوڑنا!",
+    "ro": "Aap jaisa hi kaam, mere peechay daurna!",
+    "en": "Same job as you: chasing me!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_070",
+   "tag": "future",
+   "r": {
+    "ur": "تم بڑے ہو کر کیا بنو گے، جاناں؟",
+    "ro": "Tum bare ho kar kya bano ge, jaanaan?",
+    "en": "What will you be when you grow up, dear?"
+   },
+   "b": {
+    "ur": "ایسا کام جس میں صبح اٹھنا نہ پڑے!",
+    "ro": "Aisa kaam jis mein subah uthna na parre!",
+    "en": "Any job where I don't have to wake up early!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_071",
+   "tag": "cartoon",
+   "r": {
+    "ur": "اتنی جلدی کیا ہے، ننھے؟",
+    "ro": "Itni jaldi kya hai, nanhay?",
+    "en": "What's the hurry, little one?"
+   },
+   "b": {
+    "ur": "کارٹون کا آخری منٹ ہے، بہت سیریس معاملہ ہے!",
+    "ro": "Cartoon ka aakhri minute hai, bohat serious maamla hai!",
+    "en": "The last minute of my cartoon, very serious business!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_072",
+   "tag": "bag",
+   "r": {
+    "ur": "ننھے! تمہارا بستہ گر گیا!",
+    "ro": "Nanhay! Tumhara basta gir gaya!",
+    "en": "Little one! Your school bag fell!"
+   },
+   "b": {
+    "ur": "رہنے دیں، اس میں صرف خالی کاپیاں تھیں!",
+    "ro": "Rehne den, is mein sirf khaali copiyan thin!",
+    "en": "Leave it, it only had empty notebooks!"
+   },
+   "idea": "raw 6"
+  },
+  {
+   "id": "bxa_073",
+   "tag": "amma_tell",
+   "r": {
+    "ur": "رک جا، تیری امی کو بتاؤں گا، مُنّے!",
+    "ro": "Ruk ja, teri ammi ko bataunga, munne!",
+    "en": "Stop, I'll tell your mother, little one!"
+   },
+   "b": {
+    "ur": "ضرور! امی مہمان کو بغیر کھلائے جانے نہیں دیتیں!",
+    "ro": "Zaroor! Ammi mehman ko baghair khilaye jaanay nahi detin!",
+    "en": "Do! Mum never lets a guest leave unfed!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_074",
+   "tag": "brake",
+   "r": {
+    "ur": "دیکھو جاناں! کل تو تم نے بریک لگائی تھی!",
+    "ro": "Dekho jaanaan! Kal to tum ne brake lagayi thi!",
+    "en": "Look, dear! Yesterday you did brake!"
+   },
+   "b": {
+    "ur": "آج بریک ہڑتال پر ہے، کل بھی ہو گی!",
+    "ro": "Aaj brake hartal par hai, kal bhi hogi!",
+    "en": "The brake is on strike today, and tomorrow too!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_075",
+   "tag": "footpath",
+   "r": {
+    "ur": "بھائی جان! یہ فٹ پاتھ ہے، سڑک نہیں!",
+    "ro": "Bhai-jaan! Yeh footpath hai, sarak nahi!",
+    "en": "Brother! This is the footpath, not the road!"
+   },
+   "b": {
+    "ur": "پیدل والے سڑک پر ہیں، فٹ پاتھ خالی تھا!",
+    "ro": "Paidal walay sarak par hain, footpath khaali tha!",
+    "en": "Pedestrians are on the road, the footpath was empty!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_076",
+   "tag": "overtime",
+   "r": {
+    "ur": "رک جا، میری ڈیوٹی ختم ہونے والی ہے، ننھے!",
+    "ro": "Ruk ja, meri duty khatam honay wali hai, nanhay!",
+    "en": "Stop, my shift is about to end, little one!"
+   },
+   "b": {
+    "ur": "تو ایک چکر اور لگا لیں، اوور ٹائم بنے گا!",
+    "ro": "To ek chakkar aur laga len, overtime banay ga!",
+    "en": "Then one more lap, you'll earn overtime!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_077",
+   "tag": "one_second",
+   "r": {
+    "ur": "پیارے! بس ایک سیکنڈ رک جاؤ!",
+    "ro": "Pyaray! Bas ek second ruk jao!",
+    "en": "Dear! Just stop for one second!"
+   },
+   "b": {
+    "ur": "لیجیے ایک سیکنڈ ہو گیا، اب میں چلتا ہوں!",
+    "ro": "Lijiye ek second ho gaya, ab main chalta hoon!",
+    "en": "There, one second done, I'm off now!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_078",
+   "tag": "smile",
+   "r": {
+    "ur": "ذرا مسکرا دو، میں چالان بھول جاؤں گا!",
+    "ro": "Zara muskura do, main chalan bhool jaunga!",
+    "en": "Smile for me and I'll forget the ticket!"
+   },
+   "b": {
+    "ur": "مسکرا دیا! اب آپ چالان بھول جائیں، وعدہ تھا!",
+    "ro": "Muskura diya! Ab aap chalan bhool jayen, wada tha!",
+    "en": "Smiled! Now forget the ticket, you promised!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_079",
+   "tag": "compromise",
+   "r": {
+    "ur": "دیکھ بھائی، ہم دونوں تھک گئے، سمجھوتا کر لیں؟",
+    "ro": "Dekh bhai, hum dono thak gaye, samjhota kar len?",
+    "en": "Brother, we're both tired, let's make a deal?"
+   },
+   "b": {
+    "ur": "ٹھیک ہے! آپ رک جائیں، میں چلا جاتا ہوں!",
+    "ro": "Theek hai! Aap ruk jayen, main chala jata hoon!",
+    "en": "Fine! You stop, and I'll go!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_080",
+   "tag": "limit",
+   "r": {
+    "ur": "کتنی دور جاؤ گے، ننھے؟",
+    "ro": "Kitni door jao ge, nanhay?",
+    "en": "How far will you go, little one?"
+   },
+   "b": {
+    "ur": "جہاں تک پٹرول ساتھ دے، یعنی اگلے چوک تک!",
+    "ro": "Jahan tak petrol saath de, yaani agle chowk tak!",
+    "en": "As far as the petrol lasts, i.e. the next intersection!"
+   },
+   "idea": "raw 129"
+  },
+  {
+   "id": "bxa_081",
+   "tag": "double",
+   "r": {
+    "ur": "ٹھہرو ٹائیگر! ہمیں بھی بٹھا لو!",
+    "ro": "Thehro tiger! Humein bhi bitha lo!",
+    "en": "Wait, tiger! Give me a ride too!"
+   },
+   "b": {
+    "ur": "ڈبل سواری ہو جائے گی، چالان آپ خود کاٹیں گے!",
+    "ro": "Double sawari ho jayegi, chalan aap khud katen ge!",
+    "en": "That'd be two on a bike, you'd ticket yourself!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_082",
+   "tag": "handle",
+   "r": {
+    "ur": "رکو شہزادے! تمہارا ہینڈل ٹیڑھا ہے!",
+    "ro": "Ruko shehzaday! Tumhara handle terha hai!",
+    "en": "Stop, prince! Your handlebar is crooked!"
+   },
+   "b": {
+    "ur": "ہینڈل نہیں، سڑک ٹیڑھی ہے جی!",
+    "ro": "Handle nahi, sarak terhi hai ji!",
+    "en": "Not the handle, the road is crooked!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_083",
+   "tag": "shirt",
+   "r": {
+    "ur": "ننھے! تمہاری شرٹ کا بٹن کھلا ہے!",
+    "ro": "Nanhay! Tumhari shirt ka button khula hai!",
+    "en": "Little one! Your shirt button is open!"
+   },
+   "b": {
+    "ur": "یہ فیشن ہے جی، قدرتی اے سی!",
+    "ro": "Yeh fashion hai ji, qudrati AC!",
+    "en": "It's fashion, natural air-conditioning!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_084",
+   "tag": "secret",
+   "r": {
+    "ur": "رک جا چھوٹو، تجھے ایک راز بتاؤں گا!",
+    "ro": "Ruk ja chhotu, tujhe ek raaz bataunga!",
+    "en": "Stop, I'll tell you a secret!"
+   },
+   "b": {
+    "ur": "راز؟ آپ بتائیں گے تو شام تک پورے محلے کو پتا ہو گا!",
+    "ro": "Raaz? Aap bataen ge to shaam tak poore mohalle ko pata hoga!",
+    "en": "A secret? The whole street will know by evening!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_085",
+   "tag": "dust_colour",
+   "r": {
+    "ur": "جاناں! تمہاری بائیک کا رنگ کیا ہے؟",
+    "ro": "Jaanaan! Tumhari bike ka rang kya hai?",
+    "en": "Dear! What colour is your bike?"
+   },
+   "b": {
+    "ur": "اصلی رنگ تو دھول کے نیچے دب گیا ہے!",
+    "ro": "Asli rang to dhool ke neeche dab gaya hai!",
+    "en": "The real colour is buried under dust!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_086",
+   "tag": "shame",
+   "r": {
+    "ur": "بتاؤ ننھے، شرم نہیں آتی؟",
+    "ro": "Batao nanhay, sharam nahi aati?",
+    "en": "Tell me, little one, don't you feel shame?"
+   },
+   "b": {
+    "ur": "آتی ہے جی، مگر بائیک سے پیچھے رہ جاتی ہے!",
+    "ro": "Aati hai ji, magar bike se peechay reh jaati hai!",
+    "en": "It comes, but it lags behind the bike!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_087",
+   "tag": "ac_bill",
+   "r": {
+    "ur": "گرمی میں کہاں بھاگ رہے ہو، لاڈلے؟",
+    "ro": "Garmi mein kahan bhaag rahay ho, laadlay?",
+    "en": "Running in this heat, where to, dear?"
+   },
+   "b": {
+    "ur": "جہاں اے سی ہو اور بجلی کا بل کسی اور کا!",
+    "ro": "Jahan AC ho aur bijli ka bill kisi aur ka!",
+    "en": "Where there's AC and someone else pays the bill!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxa_088",
+   "tag": "lights",
+   "r": {
+    "ur": "رات کو لائٹ بند کیوں ہے، جانو؟",
+    "ro": "Raat ko light band kyun hai, jaanu?",
+    "en": "Why are your lights off at night, darling?"
+   },
+   "b": {
+    "ur": "ابو کہتے ہیں روشنی سے بل بڑھتا ہے!",
+    "ro": "Abbu kehte hain roshni se bill barhta hai!",
+    "en": "Dad says light raises the bill!"
+   },
+   "idea": "raw 120"
+  },
+  {
+   "id": "bxa_089",
+   "tag": "sleepy",
+   "r": {
+    "ur": "جاگ جاؤ شہزادے! نیند میں بائیک چلا رہے ہو؟",
+    "ro": "Jaag jao shehzaday! Neend mein bike chala rahay ho?",
+    "en": "Wake up, prince! Riding while asleep?"
+   },
+   "b": {
+    "ur": "جی نہیں، یہ انرجی سیونگ موڈ ہے، ایک آنکھ کھلی ہے!",
+    "ro": "Ji nahi, yeh energy saving mode hai, ek aankh khuli hai!",
+    "en": "No, it's energy-saving mode, one eye open!"
+   },
+   "idea": "raw 36"
+  },
+  {
+   "id": "bxa_090",
+   "tag": "alone",
+   "r": {
+    "ur": "ٹھہرو! بتاؤ بھاگ کیوں رہے ہو؟",
+    "ro": "Thehro! Batao bhaag kyun rahay ho?",
+    "en": "Wait! Tell me why you're running?"
+   },
+   "b": {
+    "ur": "آپ اکیلے دوڑتے اچھے نہیں لگتے، اس لیے ساتھ دے رہا ہوں!",
+    "ro": "Aap akelay daurte achay nahi lagte, is liye saath de raha hoon!",
+    "en": "You look bad running alone, so I'm keeping you company!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxb_001",
+   "tag": "load-shedding",
+   "r": {
+    "ur": "رکو منے، بائیک کی لائٹ کیوں بند ہے؟",
+    "ro": "Ruko munna, bike ki light kyun band hai?",
+    "en": "Munna, stop, why is your bike light off?"
+   },
+   "b": {
+    "ur": "رینجر صاحب، وہ بھی لوڈشیڈنگ والے علاقے سے ہے!",
+    "ro": "Ranger sahab, wo bhi load-shedding wale ilaqe se hai!",
+    "en": "Ranger sir, it lives in a load-shedding area too!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxb_002",
+   "tag": "load-shedding",
+   "r": {
+    "ur": "رکو میرے لال، اتنی تیز کہاں جا رہے ہو؟",
+    "ro": "Ruko mere lal, itni tez kahan ja rahe ho?",
+    "en": "Stop my boy, where are you rushing?"
+   },
+   "b": {
+    "ur": "لائٹ آ گئی ہے، استری کا پلگ لگانا ہے!",
+    "ro": "Light aa gayi hai, istri ka plug lagana hai!",
+    "en": "Power is back, I must plug in the iron!"
+   },
+   "idea": "11"
+  },
+  {
+   "id": "bxb_003",
+   "tag": "load-shedding",
+   "r": {
+    "ur": "رک جاؤ جانو، فون مجھے دو!",
+    "ro": "Ruk jao jaanu, phone mujhe do!",
+    "en": "Stop darling, give me the phone!"
+   },
+   "b": {
+    "ur": "ایک پرسنٹ پر ہے رینجر صاحب، یہ اس کی آخری سانس ہے!",
+    "ro": "Ek percent par hai, ranger sahab, ye uski aakhri saans hai!",
+    "en": "It's at one percent, sir, that's its last breath!"
+   },
+   "idea": "1"
+  },
+  {
+   "id": "bxb_004",
+   "tag": "load-shedding",
+   "r": {
+    "ur": "رکو استاد، اندھیرا ہو رہا ہے، واپس آؤ!",
+    "ro": "Ruko ustaad, andhera ho raha hai, wapas aao!",
+    "en": "Stop ustaad, it's getting dark, come back!"
+   },
+   "b": {
+    "ur": "اندھیرے میں پہلے ماچس ڈھونڈتا ہوں، موم بتی بعد میں!",
+    "ro": "Andhere mein pehle matchis dhoondta hoon, mombatti baad mein!",
+    "en": "In the dark I find the matchbox first, candle later!"
+   },
+   "idea": "10"
+  },
+  {
+   "id": "bxb_005",
+   "tag": "load-shedding",
+   "r": {
+    "ur": "رکو شہزادے، اتنی جلدی کہاں؟",
+    "ro": "Ruko shehzaday, itni jaldi kahan?",
+    "en": "Stop prince, where's the hurry?"
+   },
+   "b": {
+    "ur": "لائٹ چلی گئی، مچھر کا کنسرٹ شروع ہونے والا ہے!",
+    "ro": "Light chali gayi, machhar ka concert shuru hone wala hai!",
+    "en": "Power's gone, the mosquito concert is about to start!"
+   },
+   "idea": "12"
+  },
+  {
+   "id": "bxb_006",
+   "tag": "load-shedding",
+   "r": {
+    "ur": "رکو بھائی جان، میری بات سنو!",
+    "ro": "Ruko bhai-jaan, meri baat suno!",
+    "en": "Stop brother, listen to me!"
+   },
+   "b": {
+    "ur": "کیا؟ جنریٹر چل رہا ہے، کچھ سنائی نہیں دے رہا!",
+    "ro": "Kya? Generator chal raha hai, kuch sunai nahi de raha!",
+    "en": "What? The generator's running, I can't hear a thing!"
+   },
+   "idea": "9"
+  },
+  {
+   "id": "bxb_007",
+   "tag": "load-shedding",
+   "r": {
+    "ur": "رکو شہزادے، بجلی والے تمہیں پکڑیں گے!",
+    "ro": "Ruko shehzaday, bijli wale tumhe pakdenge!",
+    "en": "Stop prince, the electricity people will catch you!"
+   },
+   "b": {
+    "ur": "وہ تو خود غائب رہتے ہیں، پہلے انہیں ڈھونڈو!",
+    "ro": "Wo to khud ghayab rehte hain, pehle unhe dhoondo!",
+    "en": "They themselves vanish, find them first!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxb_008",
+   "tag": "wifi-data",
+   "r": {
+    "ur": "رکو منے، اتنی تیز کہاں؟",
+    "ro": "Ruko munna, itni tez kahan?",
+    "en": "Munna, stop, why so fast?"
+   },
+   "b": {
+    "ur": "رینجر صاحب، آپ بفرنگ پر ہیں، تھوڑا لوڈ ہو جائیں!",
+    "ro": "Ranger sahab, aap buffering par hain, thora load ho jayen!",
+    "en": "Sir, you're buffering, please load for a bit!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxb_009",
+   "tag": "wifi-data",
+   "r": {
+    "ur": "رکو چھوٹو، چالان بھرو!",
+    "ro": "Ruko chhotu, challan bharo!",
+    "en": "Stop chhotu, pay the fine!"
+   },
+   "b": {
+    "ur": "بھرنے لگتا ہوں تو پیمنٹ کے وقت نیٹ چلا جاتا ہے!",
+    "ro": "Bharne lagta hoon to payment ke waqt net chala jata hai!",
+    "en": "Whenever I try, the net dies at the payment page!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxb_010",
+   "tag": "wifi-data",
+   "r": {
+    "ur": "رکو بیٹا جی، امی کا فون آ رہا ہے!",
+    "ro": "Ruko beta ji, ammi ka phone aa raha hai!",
+    "en": "Stop beta ji, mum is calling!"
+   },
+   "b": {
+    "ur": "امی کو بتا دو، میں کوریج ایریا سے باہر ہوں!",
+    "ro": "Ammi ko bata do, main coverage area se bahar hoon!",
+    "en": "Tell mum I'm out of coverage area!"
+   },
+   "idea": "19"
+  },
+  {
+   "id": "bxb_011",
+   "tag": "wifi-data",
+   "r": {
+    "ur": "رکو چھوٹو، وائی فائی کا پاس ورڈ دو!",
+    "ro": "Ruko chhotu, WiFi ka password do!",
+    "en": "Stop chhotu, give me the WiFi password!"
+   },
+   "b": {
+    "ur": "پڑوسی کا ہے، میں تو بس پیار سے ہیلو بولتا ہوں!",
+    "ro": "Padosi ka hai, main to bas pyaar se hello bolta hoon!",
+    "en": "It's the neighbour's, I only say hello nicely!"
+   },
+   "idea": "23"
+  },
+  {
+   "id": "bxb_012",
+   "tag": "wifi-data",
+   "r": {
+    "ur": "اوئے چھوٹو، رک جا، بس دو منٹ!",
+    "ro": "Oye chhotu, ruk ja, bas do minute!",
+    "en": "Hey chhotu, stop, just two minutes!"
+   },
+   "b": {
+    "ur": "دو منٹ مطلب دو گھنٹے، میرا حساب بھی یہی ہے!",
+    "ro": "Do minute matlab do ghante, mera hisaab bhi yehi hai!",
+    "en": "Two minutes means two hours, that's my maths too!"
+   },
+   "idea": "146"
+  },
+  {
+   "id": "bxb_013",
+   "tag": "desi-parents",
+   "r": {
+    "ur": "رکو بیٹا جی، ابو کو فون کروں؟",
+    "ro": "Ruko beta ji, abbu ko phone karun?",
+    "en": "Stop beta ji, shall I call your dad?"
+   },
+   "b": {
+    "ur": "فون کی ضرورت نہیں، ان کی آواز یہاں تک آ جاتی ہے!",
+    "ro": "Phone ki zaroorat nahi, unki awaaz yahan tak aa jati hai!",
+    "en": "No need, his voice reaches here already!"
+   },
+   "idea": "79"
+  },
+  {
+   "id": "bxb_014",
+   "tag": "desi-parents",
+   "r": {
+    "ur": "رکو منے، بجلی بچاؤ، بائیک کی لائٹ بند کرو!",
+    "ro": "Ruko munna, bijli bachao, bike ki light band karo!",
+    "en": "Munna, save power, switch off the bike light!"
+   },
+   "b": {
+    "ur": "ابو بھی یہی کہتے ہیں، اور خود رات بھر ٹی وی چلاتے ہیں!",
+    "ro": "Abbu bhi yahi kehte hain, aur khud raat bhar TV chalate hain!",
+    "en": "Dad says that too, then runs the TV all night!"
+   },
+   "idea": "72"
+  },
+  {
+   "id": "bxb_015",
+   "tag": "desi-parents",
+   "r": {
+    "ur": "رکو شیر جوان، ہم پیدل اسکول جاتے تھے!",
+    "ro": "Ruko sher-jawan, hum paidal school jate the!",
+    "en": "Stop lion-boy, we walked to school!"
+   },
+   "b": {
+    "ur": "اور راستے میں برف بھی گرتی تھی، ہاں ہاں، اسلام آباد میں!",
+    "ro": "Aur raaste mein barf bhi girti thi, haan haan, Islamabad mein!",
+    "en": "And it snowed on the way, sure, in Islamabad!"
+   },
+   "idea": "73"
+  },
+  {
+   "id": "bxb_016",
+   "tag": "desi-parents",
+   "r": {
+    "ur": "رکو میرے لال، پیسہ پیڑ پر نہیں اگتا!",
+    "ro": "Ruko mere lal, paisa ped par nahi ugta!",
+    "en": "Stop my boy, money doesn't grow on trees!"
+   },
+   "b": {
+    "ur": "پھر ابو کے اے سی کا بل کہاں سے اگتا ہے؟",
+    "ro": "Phir abbu ke AC ka bill kahan se ugta hai?",
+    "en": "Then where does dad's AC bill grow from?"
+   },
+   "idea": "74"
+  },
+  {
+   "id": "bxb_017",
+   "tag": "desi-parents",
+   "r": {
+    "ur": "رکو جانو، امی نے بلایا ہے!",
+    "ro": "Ruko jaanu, ammi ne bulaya hai!",
+    "en": "Stop darling, mum has called you!"
+   },
+   "b": {
+    "ur": "پورا نام لیا؟ پھر تو میں سیدھا شہر سے باہر بھاگوں!",
+    "ro": "Poora naam liya? Phir to main seedha sheher se bahar bhaagoon!",
+    "en": "Full name? Then I'm running out of the city!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxb_018",
+   "tag": "desi-parents",
+   "r": {
+    "ur": "رک جا چھوٹو، کچھ نہیں ہوا، واپس آ!",
+    "ro": "Ruk ja chhotu, kuch nahi hua, wapas aa!",
+    "en": "Stop chhotu, nothing happened, come back!"
+   },
+   "b": {
+    "ur": "امی کہتی ہیں کچھ نہیں ہوا، تب سب کچھ ہوا ہوتا ہے!",
+    "ro": "Ammi kehti hain kuch nahi hua, tab sab kuch hua hota hai!",
+    "en": "Mum says nothing happened, when everything has!"
+   },
+   "idea": "64"
+  },
+  {
+   "id": "bxb_019",
+   "tag": "desi-parents",
+   "r": {
+    "ur": "رکو بھائی جان، چپل اٹھا لی ہے میں نے!",
+    "ro": "Ruko bhai-jaan, chappal utha li hai maine!",
+    "en": "Stop brother, I've picked up my slipper!"
+   },
+   "b": {
+    "ur": "امی سے سیکھیں، وہ کمرے کے باہر سے نشانہ لگاتی ہیں!",
+    "ro": "Ammi se seekhein, wo kamre ke bahar se nishana lagati hain!",
+    "en": "Learn from mum, she aims from outside the room!"
+   },
+   "idea": "61"
+  },
+  {
+   "id": "bxb_020",
+   "tag": "rishta",
+   "r": {
+    "ur": "رکو بیٹا جی، رشتہ آنٹی آ رہی ہیں!",
+    "ro": "Ruko beta ji, rishta aunty aa rahi hain!",
+    "en": "Stop beta ji, the rishta aunty is coming!"
+   },
+   "b": {
+    "ur": "آنٹی کا نیٹ ورک آپ سے تیز ہے، انہیں میرا بائیو ڈیٹا پتا ہے!",
+    "ro": "Aunty ka network aap se tez hai, unhein mera bio-data pata hai!",
+    "en": "Aunty's network beats you, she knows my whole bio-data!"
+   },
+   "idea": "93"
+  },
+  {
+   "id": "bxb_021",
+   "tag": "rishta",
+   "r": {
+    "ur": "رکو شہزادے، آنٹی کے سوال کا جواب دو!",
+    "ro": "Ruko shehzaday, aunty ke sawal ka jawab do!",
+    "en": "Stop prince, answer aunty's question!"
+   },
+   "b": {
+    "ur": "پہلا سوال: کتنا کماتے ہو؟ جواب: بائیک کا پیٹرول بھی ادھار!",
+    "ro": "Pehla sawal: kitna kamate ho? Jawab: bike ka petrol bhi udhaar!",
+    "en": "First question: what do you earn? Even my petrol is on credit!"
+   },
+   "idea": "86"
+  },
+  {
+   "id": "bxb_022",
+   "tag": "rishta",
+   "r": {
+    "ur": "رکو جانو، آنٹی تمہاری فوٹو مانگ رہی ہیں!",
+    "ro": "Ruko jaanu, aunty tumhari photo mang rahi hain!",
+    "en": "Stop darling, aunty wants your photo!"
+   },
+   "b": {
+    "ur": "میری فوٹو میں اتنے فلٹر ہیں، بھیجنا خطرے سے خالی نہیں!",
+    "ro": "Meri photo mein itne filter hain, bhejna khatre se khali nahi!",
+    "en": "My photo has so many filters, sending it is risky!"
+   },
+   "idea": "85"
+  },
+  {
+   "id": "bxb_023",
+   "tag": "rishta",
+   "r": {
+    "ur": "رکو منے، آنٹی چائے پر بلا رہی ہیں!",
+    "ro": "Ruko munna, aunty chai par bula rahi hain!",
+    "en": "Stop munna, aunty is inviting you for tea!"
+   },
+   "b": {
+    "ur": "چائے ٹھیک ہے، پر ساتھ میں رشتہ مت بھیجیں!",
+    "ro": "Chai theek hai, par saath mein rishta mat bhejein!",
+    "en": "Tea is fine, but don't send a proposal with it!"
+   },
+   "idea": "83"
+  },
+  {
+   "id": "bxb_024",
+   "tag": "rishta",
+   "r": {
+    "ur": "رکو میرے لال، آنٹی بہت اچھی ہیں!",
+    "ro": "Ruko mere lal, aunty bohat achhi hain!",
+    "en": "Stop my boy, aunty is very nice!"
+   },
+   "b": {
+    "ur": "ہاں، اتنی اچھی کہ تین رشتے ایک ساتھ لے آتی ہیں!",
+    "ro": "Haan, itni achhi ke teen rishte ek saath le aati hain!",
+    "en": "Yes, so nice she brings three proposals at once!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxb_025",
+   "tag": "wedding-food",
+   "r": {
+    "ur": "رکو منے، شادی کی بریانی ختم ہو گئی!",
+    "ro": "Ruko munna, shaadi ki biryani khatam ho gayi!",
+    "en": "Munna, stop, the wedding biryani is finished!"
+   },
+   "b": {
+    "ur": "کیا؟! پہلے بتانا تھا، بائیک خود واپس مڑ جاتی!",
+    "ro": "Kya?! Pehle batana tha, bike khud wapas mud jati!",
+    "en": "What?! Should've said, my bike would've turned back itself!"
+   },
+   "idea": "88"
+  },
+  {
+   "id": "bxb_026",
+   "tag": "wedding-food",
+   "r": {
+    "ur": "رکو بیٹا جی، بریانی میں آلو ہے!",
+    "ro": "Ruko beta ji, biryani mein aloo hai!",
+    "en": "Stop beta ji, the biryani has potato!"
+   },
+   "b": {
+    "ur": "آلو سب سے پہلے ختم ہوگا، بائیک کو اور تیز کرو!",
+    "ro": "Aloo sab se pehle khatam hoga, bike ko aur tez karo!",
+    "en": "The potato goes first, speed the bike up!"
+   },
+   "idea": "95"
+  },
+  {
+   "id": "bxb_027",
+   "tag": "wedding-food",
+   "r": {
+    "ur": "رک جاؤ شیر جوان، ڈائٹ شروع کرو!",
+    "ro": "Ruk jao sher-jawan, diet shuru karo!",
+    "en": "Stop lion-boy, start your diet!"
+   },
+   "b": {
+    "ur": "بریانی کے بعد، شاید کل، شاید پرسوں!",
+    "ro": "Biryani ke baad, shayad kal, shayad parson!",
+    "en": "After biryani, maybe tomorrow, maybe the day after!"
+   },
+   "idea": "125"
+  },
+  {
+   "id": "bxb_028",
+   "tag": "wedding-food",
+   "r": {
+    "ur": "رکو میرے لال، شادی میں کیا کھاؤ گے؟",
+    "ro": "Ruko mere lal, shaadi mein kya khaoge?",
+    "en": "Stop my boy, what will you eat at the wedding?"
+   },
+   "b": {
+    "ur": "کھانا، سیلفی، اور پھر کھانا، ترتیب یہی ہے!",
+    "ro": "Khana, selfie, aur phir khana, tarteeb yehi hai!",
+    "en": "Food, selfie, then food again, that's the order!"
+   },
+   "idea": "90"
+  },
+  {
+   "id": "bxb_029",
+   "tag": "wedding-food",
+   "r": {
+    "ur": "رکو چھوٹو، سموسے مل رہے ہیں!",
+    "ro": "Ruko chhotu, samosay mil rahe hain!",
+    "en": "Stop chhotu, samosas are being served!"
+   },
+   "b": {
+    "ur": "سب بڑے ہوتے ہیں، میرا ہمیشہ چھوٹا نکلتا ہے!",
+    "ro": "Sab bade hote hain, mera hamesha chhota nikalta hai!",
+    "en": "All are big, mine always turns out small!"
+   },
+   "idea": "133"
+  },
+  {
+   "id": "bxb_030",
+   "tag": "wedding-food",
+   "r": {
+    "ur": "رکو منے، پیزا منگوا دوں؟",
+    "ro": "Ruko munna, pizza mangwa dun?",
+    "en": "Stop munna, shall I order pizza?"
+   },
+   "b": {
+    "ur": "پیزا کے ساتھ رائتہ نہیں ہوتا، بریانی ہی ٹھیک ہے!",
+    "ro": "Pizza ke saath raita nahi hota, biryani hi theek hai!",
+    "en": "Pizza has no raita, biryani is fine!"
+   },
+   "idea": "97"
+  },
+  {
+   "id": "bxb_031",
+   "tag": "mango",
+   "r": {
+    "ur": "رکو جانو، قمیض پر آم کا داغ ہے!",
+    "ro": "Ruko jaanu, qameez par aam ka daagh hai!",
+    "en": "Stop darling, there's a mango stain on your shirt!"
+   },
+   "b": {
+    "ur": "آم کھا کے داغ نہ لگے تو آم کیسا!",
+    "ro": "Aam khaa ke daagh na lage to aam kaisa!",
+    "en": "If eating mango leaves no stain, what mango is that!"
+   },
+   "idea": "111"
+  },
+  {
+   "id": "bxb_032",
+   "tag": "mango",
+   "r": {
+    "ur": "رکو استاد، آم کے موسم میں کہاں بھاگ رہے ہو؟",
+    "ro": "Ruko ustaad, aam ke mausam mein kahan bhaag rahe ho?",
+    "en": "Stop ustaad, where are you running in mango season?"
+   },
+   "b": {
+    "ur": "آم کی پیٹی والے دوست کے گھر، وہی اصلی دوست ہے!",
+    "ro": "Aam ki peti wale dost ke ghar, wohi asli dost hai!",
+    "en": "To the friend with a crate of mangoes, the real friend!"
+   },
+   "idea": "114"
+  },
+  {
+   "id": "bxb_033",
+   "tag": "mango",
+   "r": {
+    "ur": "رک جاؤ بیٹا جی، گٹھلی پھینک دو!",
+    "ro": "Ruk jao beta ji, guthli phenk do!",
+    "en": "Stop beta ji, throw away the mango stone!"
+   },
+   "b": {
+    "ur": "گٹھلی؟ آخری بار چوس رہا ہوں، رینجر صاحب!",
+    "ro": "Guthli? Aakhri baar chus raha hoon, ranger sahab!",
+    "en": "The stone? One last suck, ranger sir!"
+   },
+   "idea": "113"
+  },
+  {
+   "id": "bxb_034",
+   "tag": "mango",
+   "r": {
+    "ur": "رکو جانو، کتنے آم کھاؤ گے؟",
+    "ro": "Ruko jaanu, kitne aam khaoge?",
+    "en": "Stop darling, how many mangoes will you eat?"
+   },
+   "b": {
+    "ur": "پیٹ بھر گیا، دل نہیں بھرا، رینجر صاحب!",
+    "ro": "Pet bhar gaya, dil nahi bhara, ranger sahab!",
+    "en": "Stomach is full, heart isn't, sir!"
+   },
+   "idea": "110"
+  },
+  {
+   "id": "bxb_035",
+   "tag": "cricket",
+   "r": {
+    "ur": "رکو منے، پڑوسی کی کھڑکی توڑی ہے!",
+    "ro": "Ruko munna, padosi ki khidki tori hai!",
+    "en": "Munna, stop, you broke the neighbour's window!"
+   },
+   "b": {
+    "ur": "گیند کا قصور ہے، وہ خود چلی گئی!",
+    "ro": "Gend ka qusoor hai, wo khud chali gayi!",
+    "en": "The ball's fault, it went there by itself!"
+   },
+   "idea": "120"
+  },
+  {
+   "id": "bxb_036",
+   "tag": "cricket",
+   "r": {
+    "ur": "رکو منے، تم آؤٹ ہو گئے!",
+    "ro": "Ruko munna, tum out ho gaye!",
+    "en": "Stop munna, you're out!"
+   },
+   "b": {
+    "ur": "بیٹ میرا، امپائر بھی میں، ناٹ آؤٹ!",
+    "ro": "Bat mera, umpire bhi main, not out!",
+    "en": "My bat, I'm the umpire too, not out!"
+   },
+   "idea": "117"
+  },
+  {
+   "id": "bxb_037",
+   "tag": "cricket",
+   "r": {
+    "ur": "رکو بیٹا جی، چچا صوفے سے دیکھ رہے ہیں!",
+    "ro": "Ruko beta ji, chacha sofe se dekh rahe hain!",
+    "en": "Stop beta ji, uncle is watching from the sofa!"
+   },
+   "b": {
+    "ur": "وہ کہیں گے: ایسا شاٹ میں بھی کھیلتا تھا!",
+    "ro": "Wo kahenge: aisa shot main bhi khelta tha!",
+    "en": "He'll say: I used to play that shot too!"
+   },
+   "idea": "116"
+  },
+  {
+   "id": "bxb_038",
+   "tag": "cricket",
+   "r": {
+    "ur": "رکو جانو، لاسٹ اوور ہے، دل تھام لو!",
+    "ro": "Ruko jaanu, last over hai, dil tham lo!",
+    "en": "Stop darling, last over, hold your heart!"
+   },
+   "b": {
+    "ur": "سانس بند، چائے ٹھنڈی، اور میں آپ سے آگے!",
+    "ro": "Saans band, chai thandi, aur main aap se aage!",
+    "en": "Breath held, tea cold, and I'm ahead of you!"
+   },
+   "idea": "121"
+  },
+  {
+   "id": "bxb_039",
+   "tag": "cricket",
+   "r": {
+    "ur": "رک جا چھوٹو، میچ شروع ہونے والا ہے!",
+    "ro": "Ruk ja chhotu, match shuru hone wala hai!",
+    "en": "Stop chhotu, the match is about to start!"
+   },
+   "b": {
+    "ur": "میں کمنٹری کر رہا ہوں: رینجر پیچھے، اور پیچھے، اور پیچھے!",
+    "ro": "Main commentary kar raha hoon: ranger peeche, aur peeche, aur peeche!",
+    "en": "I'm doing commentary: ranger behind, further behind!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxb_040",
+   "tag": "islamabad",
+   "r": {
+    "ur": "رکو منے، مارگلہ کا بندر پیچھے ہے!",
+    "ro": "Ruko munna, Margalla ka bandar peeche hai!",
+    "en": "Munna, stop, the Margalla monkey is behind you!"
+   },
+   "b": {
+    "ur": "پہلے آپ کا کھانا لے گا، پھر میرا فون، بھاگو!",
+    "ro": "Pehle aap ka khana lega, phir mera phone, bhaago!",
+    "en": "He'll take your food, then my phone, run!"
+   },
+   "idea": "150"
+  },
+  {
+   "id": "bxb_041",
+   "tag": "islamabad",
+   "r": {
+    "ur": "رکو بیٹا جی، جیکٹ تو پہن لو!",
+    "ro": "Ruko beta ji, jacket to pehen lo!",
+    "en": "Stop beta ji, at least wear a jacket!"
+   },
+   "b": {
+    "ur": "مری کی برف تب گرتی ہے جب جیکٹ گھر رہ جائے!",
+    "ro": "Murree ki barf tab girti hai jab jacket ghar reh jaye!",
+    "en": "Murree snow falls exactly when the jacket stays home!"
+   },
+   "idea": "157"
+  },
+  {
+   "id": "bxb_042",
+   "tag": "islamabad",
+   "r": {
+    "ur": "رکو جانو، میٹرو کی لائن میں آ جاؤ!",
+    "ro": "Ruko jaanu, Metro ki line mein aa jao!",
+    "en": "Stop darling, join the Metro line!"
+   },
+   "b": {
+    "ur": "لائن سیدھی ہے، بس بھیڑ گھومی ہوئی ہے!",
+    "ro": "Line seedhi hai, bas bheed ghumi hui hai!",
+    "en": "The line is straight, only the crowd is curved!"
+   },
+   "idea": "153"
+  },
+  {
+   "id": "bxb_043",
+   "tag": "islamabad",
+   "r": {
+    "ur": "رکو استاد، رکشہ ہی لے لو!",
+    "ro": "Ruko ustaad, rickshaw hi le lo!",
+    "en": "Stop ustaad, just take a rickshaw!"
+   },
+   "b": {
+    "ur": "رکشے والے نے کہا: شہر بڑا، کرایہ اس سے بڑا!",
+    "ro": "Rickshaw wale ne kaha: sheher bada, kiraya usse bada!",
+    "en": "The driver said: city is big, fare is bigger!"
+   },
+   "idea": "154"
+  },
+  {
+   "id": "bxb_044",
+   "tag": "islamabad",
+   "r": {
+    "ur": "رکو میرے لال، صدر میں کھو جاؤ گے!",
+    "ro": "Ruko mere lal, Saddar mein kho jaoge!",
+    "en": "Stop my boy, you'll get lost in Saddar!"
+   },
+   "b": {
+    "ur": "صدر میں سب کچھ ملتا ہے، سوا اپنے راستے کے!",
+    "ro": "Saddar mein sab kuch milta hai, siwa apna rasta!",
+    "en": "Saddar has everything except your way out!"
+   },
+   "idea": "155"
+  },
+  {
+   "id": "bxb_045",
+   "tag": "islamabad",
+   "r": {
+    "ur": "رکو منے، سردی ہے، پکوڑے کھاؤ!",
+    "ro": "Ruko munna, sardi hai, pakoray khao!",
+    "en": "Stop munna, it's cold, eat pakoras!"
+   },
+   "b": {
+    "ur": "پکوڑے کا نام سنا تو بائیک خود پکوڑے والے کی طرف مڑ گئی!",
+    "ro": "Pakoray ka naam suna to bike khud pakoray wale ki taraf mud gayi!",
+    "en": "Heard pakora and the bike turned to the vendor itself!"
+   },
+   "idea": "156"
+  },
+  {
+   "id": "bxb_046",
+   "tag": "islamabad",
+   "r": {
+    "ur": "رکو استاد، بندر کے ہاتھ میں تمہارا برگر ہے!",
+    "ro": "Ruko ustaad, bandar ke haath mein tumhara burger hai!",
+    "en": "Stop ustaad, the monkey has your burger!"
+   },
+   "b": {
+    "ur": "ہائے! رینجر صاحب، بندر کو پکڑو، مجھے نہیں!",
+    "ro": "Hai! Ranger sahab, bandar ko pakdo, mujhe nahi!",
+    "en": "Oh no! Sir, catch the monkey, not me!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxb_047",
+   "tag": "islamabad",
+   "r": {
+    "ur": "رکو بیٹا جی، مری روڈ بند ہے!",
+    "ro": "Ruko beta ji, Murree Road band hai!",
+    "en": "Stop beta ji, Murree Road is closed!"
+   },
+   "b": {
+    "ur": "مری روڈ کھلی بھی کب تھی، بھائی جان؟",
+    "ro": "Murree Road khuli bhi kab thi, bhai-jaan?",
+    "en": "When was Murree Road ever open, brother?"
+   },
+   "idea": "152"
+  },
+  {
+   "id": "bxb_048",
+   "tag": "islamabad",
+   "r": {
+    "ur": "رکو منے، راستہ بھول گئے ہو!",
+    "ro": "Ruko munna, rasta bhool gaye ho!",
+    "en": "Stop munna, you've forgotten the way!"
+   },
+   "b": {
+    "ur": "سب سیکٹر ایک جیسے ہیں، میں نہیں، سیکٹر بھولا ہے!",
+    "ro": "Sab sector ek jaise hain, main nahi, sector bhoola hai!",
+    "en": "All sectors look alike, I didn't forget, the sector did!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxb_049",
+   "tag": "gaming-reels",
+   "r": {
+    "ur": "رکو جانو، کتنی دیر سے بھاگ رہے ہو!",
+    "ro": "Ruko jaanu, kitni der se bhaag rahe ho!",
+    "en": "Stop darling, how long have you been running!"
+   },
+   "b": {
+    "ur": "بس ایک ریل کی دیر ہے، پھر اگلی، پھر اگلی!",
+    "ro": "Bas ek reel ki der hai, phir agli, phir agli!",
+    "en": "Just one reel's time, then the next, then the next!"
+   },
+   "idea": "30"
+  },
+  {
+   "id": "bxb_050",
+   "tag": "gaming-reels",
+   "r": {
+    "ur": "رک جاؤ استاد، ڈنر کا وقت ہے!",
+    "ro": "Ruk jao ustaad, dinner ka waqt hai!",
+    "en": "Stop ustaad, it's dinner time!"
+   },
+   "b": {
+    "ur": "گیم میں چکن ڈنر مل گیا، گھر میں تو دال ہے!",
+    "ro": "Game mein chicken dinner mil gaya, ghar mein to daal hai!",
+    "en": "Got chicken dinner in the game, at home it's daal!"
+   },
+   "idea": "31"
+  },
+  {
+   "id": "bxb_051",
+   "tag": "gaming-reels",
+   "r": {
+    "ur": "رکو شیر جوان، فون نیچے رکھو!",
+    "ro": "Ruko sher-jawan, phone neeche rakho!",
+    "en": "Stop lion-boy, put the phone down!"
+   },
+   "b": {
+    "ur": "رکھ دیا تھا، ہاتھ نے خود اٹھا لیا!",
+    "ro": "Rakh diya tha, haath ne khud utha liya!",
+    "en": "I did, my hand picked it up by itself!"
+   },
+   "idea": "35"
+  },
+  {
+   "id": "bxb_052",
+   "tag": "gaming-reels",
+   "r": {
+    "ur": "رکو بیٹا جی، تمہاری ٹیم کہاں ہے؟",
+    "ro": "Ruko beta ji, tumhari team kahan hai?",
+    "en": "Stop beta ji, where's your team?"
+   },
+   "b": {
+    "ur": "ٹیم نے مجھے ہی اڑا دیا، بائیک میں ہی محفوظ ہوں!",
+    "ro": "Team ne mujhe hi uda diya, bike mein hi safe hoon!",
+    "en": "My own team blew me up, I'm safe only on the bike!"
+   },
+   "idea": "37"
+  },
+  {
+   "id": "bxb_053",
+   "tag": "gaming-reels",
+   "r": {
+    "ur": "رک جاؤ شہزادے، زندگی میں دھیان دو!",
+    "ro": "Ruk jao shehzaday, zindagi mein dhyan do!",
+    "en": "Stop prince, focus on real life!"
+   },
+   "b": {
+    "ur": "زندگی میں ریسپان نہیں ہوتا، اسی لیے بھاگ رہا ہوں!",
+    "ro": "Zindagi mein respawn nahi hota, isliye bhaag raha hoon!",
+    "en": "Real life has no respawn, that's why I'm running!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxb_054",
+   "tag": "gaming-reels",
+   "r": {
+    "ur": "رکو میرے لال، لابی سے باہر آؤ!",
+    "ro": "Ruko mere lal, lobby se bahar aao!",
+    "en": "Stop my boy, come out of the lobby!"
+   },
+   "b": {
+    "ur": "باہر بہت لیگ ہے، اندر کا پنگ بہتر ہے!",
+    "ro": "Bahar bohat lag hai, andar ka ping behtar hai!",
+    "en": "Outside has too much lag, inside has better ping!"
+   },
+   "idea": "27"
+  },
+  {
+   "id": "bxb_055",
+   "tag": "gaming-reels",
+   "r": {
+    "ur": "رکو جانو، بھاگتے ہوئے سیلفی مت لو!",
+    "ro": "Ruko jaanu, bhaagte hue selfie mat lo!",
+    "en": "Stop darling, no selfies while running!"
+   },
+   "b": {
+    "ur": "ریل ہے رینجر صاحب، آپ بیک گراؤنڈ میں ڈانس کریں!",
+    "ro": "Reel hai ranger sahab, aap background mein dance karo!",
+    "en": "It's a reel, sir, dance in the background!"
+   },
+   "idea": "34"
+  },
+  {
+   "id": "bxb_056",
+   "tag": "gaming-reels",
+   "r": {
+    "ur": "رک جا منے، تم وائرل ہو گئے!",
+    "ro": "Ruk ja munna, tum viral ho gaye!",
+    "en": "Stop munna, you've gone viral!"
+   },
+   "b": {
+    "ur": "آپ ہی میرے سب سے تیز فین ہیں، جو پیچھے بھاگ رہے ہیں!",
+    "ro": "Aap hi mere sab se tez fan hain, jo peeche bhaag rahe hain!",
+    "en": "You're my fastest fan, the one running behind me!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxb_057",
+   "tag": "gym",
+   "r": {
+    "ur": "رکو شیر جوان، تھوڑی کسرت ہی کر لو!",
+    "ro": "Ruko sher-jawan, thori kasrat hi kar lo!",
+    "en": "Stop lion-boy, do a little exercise!"
+   },
+   "b": {
+    "ur": "پیر سے پکا، اور پیر ہمیشہ اگلے ہفتے آتا ہے!",
+    "ro": "Monday se pakka, aur Monday hamesha agle hafte aata hai!",
+    "en": "From Monday for sure, and Monday always comes next week!"
+   },
+   "idea": "123"
+  },
+  {
+   "id": "bxb_058",
+   "tag": "gym",
+   "r": {
+    "ur": "رک جاؤ استاد، صحت کے لیے دوڑو!",
+    "ro": "Ruk jao ustaad, sehat ke liye dauro!",
+    "en": "Stop ustaad, run for your health!"
+   },
+   "b": {
+    "ur": "پاؤں تھک گئے، اسی لیے تو بائیک لی ہے!",
+    "ro": "Pair thak gaye, isiliye to bike li hai!",
+    "en": "My legs got tired, that's why I bought the bike!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxb_059",
+   "tag": "gym",
+   "r": {
+    "ur": "رکو میرے لال، پروٹین شیک پی لو!",
+    "ro": "Ruko mere lal, protein shake pi lo!",
+    "en": "Stop my boy, drink a protein shake!"
+   },
+   "b": {
+    "ur": "میری پروٹین تو سموسے میں ہے، رینجر صاحب!",
+    "ro": "Meri protein to samose mein hai, ranger sahab!",
+    "en": "My protein is in samosas, sir!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxb_060",
+   "tag": "gym",
+   "r": {
+    "ur": "رک جاؤ چھوٹو، جم کب جاؤ گے؟",
+    "ro": "Ruk jao chhotu, gym kab jaoge?",
+    "en": "Stop chhotu, when will you go to the gym?"
+   },
+   "b": {
+    "ur": "جم والوں کا بھلا ہو، اسی لیے ممبرشپ لی ہے!",
+    "ro": "Gym walon ka bhala ho, isliye membership li hai!",
+    "en": "To help the gym owners, that's why I got a membership!"
+   },
+   "idea": "124"
+  },
+  {
+   "id": "bxb_061",
+   "tag": "gym",
+   "r": {
+    "ur": "رکو بھائی جان، کسرت سے بھاگ رہے ہو؟",
+    "ro": "Ruko bhai-jaan, kasrat se bhaag rahe ho?",
+    "en": "Stop brother, running away from exercise?"
+   },
+   "b": {
+    "ur": "نہیں، صوفے کی گریویٹی سے، بہت زور سے کھینچتی ہے!",
+    "ro": "Nahi, sofa ki gravity se, bohat zor se kheenchti hai!",
+    "en": "No, from the sofa's gravity, it pulls hard!"
+   },
+   "idea": "128"
+  },
+  {
+   "id": "bxb_062",
+   "tag": "school",
+   "r": {
+    "ur": "رکو بیٹا جی، پیپر کیسا ہوا؟",
+    "ro": "Ruko beta ji, paper kaisa hua?",
+    "en": "Stop beta ji, how was the paper?"
+   },
+   "b": {
+    "ur": "وہی آیا جو میں نے نہیں پڑھا تھا!",
+    "ro": "Wohi aaya jo maine nahi parha tha!",
+    "en": "Exactly what I hadn't studied came!"
+   },
+   "idea": "47"
+  },
+  {
+   "id": "bxb_063",
+   "tag": "school",
+   "r": {
+    "ur": "رکو جانو، ہوم ورک کہاں ہے؟",
+    "ro": "Ruko jaanu, homework kahan hai?",
+    "en": "Stop darling, where's the homework?"
+   },
+   "b": {
+    "ur": "میرے خیالوں میں، بہت اچھا ہے!",
+    "ro": "Mere khayalon mein, bohat achha hai!",
+    "en": "In my imagination, it's excellent!"
+   },
+   "idea": "53"
+  },
+  {
+   "id": "bxb_064",
+   "tag": "school",
+   "r": {
+    "ur": "رکو شیر جوان، کلاس میں سوتے ہو؟",
+    "ro": "Ruko sher-jawan, class mein sote ho?",
+    "en": "Stop lion-boy, you sleep in class?"
+   },
+   "b": {
+    "ur": "انرجی سیونگ موڈ، رینجر صاحب، بیٹری لو تھی!",
+    "ro": "Energy saving mode, ranger sahab, battery low thi!",
+    "en": "Energy saving mode, sir, battery was low!"
+   },
+   "idea": "58"
+  },
+  {
+   "id": "bxb_065",
+   "tag": "school",
+   "r": {
+    "ur": "رکو استاد، میتھس میں فیل ہو گئے؟",
+    "ro": "Ruko ustaad, maths mein fail ho gaye?",
+    "en": "Stop ustaad, you failed maths?"
+   },
+   "b": {
+    "ur": "ایکس ڈھونڈتے ڈھونڈتے عمر گزر گئی، ایکس ابھی بھی گم ہے!",
+    "ro": "X dhoondte dhoondte umr guzar gayi, X abhi bhi gum hai!",
+    "en": "Spent my life finding X, X is still missing!"
+   },
+   "idea": "52"
+  },
+  {
+   "id": "bxb_066",
+   "tag": "chai",
+   "r": {
+    "ur": "رکو بیٹا جی، تھوڑی سی چائے لے لو!",
+    "ro": "Ruko beta ji, thori si chai le lo!",
+    "en": "Stop beta ji, have a little tea!"
+   },
+   "b": {
+    "ur": "تھوڑی سی؟ امی والی تھوڑی سی، پورا پتیلا!",
+    "ro": "Thori si? Ammi wali thori si, poora patila!",
+    "en": "A little? Mum's little, a whole pot!"
+   },
+   "idea": "70"
+  },
+  {
+   "id": "bxb_067",
+   "tag": "chai",
+   "r": {
+    "ur": "رکو چھوٹو، صبح کی چائے تو پی لو!",
+    "ro": "Ruko chhotu, subah ki chai to pi lo!",
+    "en": "Stop chhotu, at least drink your morning tea!"
+   },
+   "b": {
+    "ur": "وہ میری زندگی کی لوڈنگ اسکرین ہے، ابھی لوڈ ہو رہی ہے!",
+    "ro": "Wo meri zindagi ki loading screen hai, abhi load ho rahi hai!",
+    "en": "It's my life's loading screen, still loading!"
+   },
+   "idea": "107"
+  },
+  {
+   "id": "bxb_068",
+   "tag": "shayari",
+   "r": {
+    "ur": "رکو جانو، کچھ شعر ہی سنا دو!",
+    "ro": "Ruko jaanu, kuch shair hi suna do!",
+    "en": "Stop darling, at least recite a couplet!"
+   },
+   "b": {
+    "ur": "تیرے انتظار میں، بریانی ٹھنڈی ہو گئی، رینجر صاحب!",
+    "ro": "Tere intezaar mein, biryani thandi ho gayi, ranger sahab!",
+    "en": "Waiting for you, the biryani went cold, sir!"
+   },
+   "idea": "140"
+  },
+  {
+   "id": "bxb_069",
+   "tag": "shayari",
+   "r": {
+    "ur": "رکو استاد، دل پر دستک ہوئی؟",
+    "ro": "Ruko ustaad, dil par dastak hui?",
+    "en": "Stop ustaad, did your heart get a knock?"
+   },
+   "b": {
+    "ur": "دستک؟ امی ہیں: کھانا تیار ہے! بائیک گھر کی طرف!",
+    "ro": "Dastak? Ammi hain: khana tayyar hai! Bike ghar ki taraf!",
+    "en": "A knock? It's mum: dinner's ready! Bike toward home!"
+   },
+   "idea": "139"
+  },
+  {
+   "id": "bxb_070",
+   "tag": "shayari",
+   "r": {
+    "ur": "رکو منے، تم تو چاند تارے توڑ لاتے!",
+    "ro": "Ruko munna, tum to chaand taare tod laate!",
+    "en": "Stop munna, you'd bring down the moon and stars!"
+   },
+   "b": {
+    "ur": "سیڑھی بہت چھوٹی ہے، رینجر صاحب!",
+    "ro": "Seedhi bohat chhoti hai, ranger sahab!",
+    "en": "The ladder is too short, sir!"
+   },
+   "idea": "141"
+  },
+  {
+   "id": "bxb_071",
+   "tag": "punjabi",
+   "r": {
+    "ur": "اوئے بیٹا جی، لیٹ کیوں؟",
+    "ro": "Oye beta ji, late kyun?",
+    "en": "Hey beta ji, why late?"
+   },
+   "b": {
+    "ur": "بائیک نے چھٹی لی تھی، آج بھاگ کے آ رہا ہوں!",
+    "ro": "Bike ne chhutti li thi, aaj bhaag ke aa raha hoon!",
+    "en": "The bike took a day off, so I ran here!"
+   },
+   "idea": "148"
+  },
+  {
+   "id": "bxb_072",
+   "tag": "misc",
+   "r": {
+    "ur": "رکو منے، اسکول لیٹ کیوں؟",
+    "ro": "Ruko munna, school late kyun?",
+    "en": "Stop munna, why late for school?"
+   },
+   "b": {
+    "ur": "گھڑی کا کام ہی ہے سب کو لیٹ دکھانا!",
+    "ro": "Ghari ka kaam hi hai sab ko late dikhana!",
+    "en": "The clock's job is to show everyone late!"
+   },
+   "idea": "175"
+  },
+  {
+   "id": "bxb_073",
+   "tag": "misc",
+   "r": {
+    "ur": "رکو بھائی جان، میٹنگ ہے، بیٹھک میں آؤ!",
+    "ro": "Ruko bhai-jaan, meeting hai, baithak mein aao!",
+    "en": "Stop brother, there's a meeting, come in!"
+   },
+   "b": {
+    "ur": "یہ میٹنگ ای میل پر بھی ہو سکتی تھی، میں چلا!",
+    "ro": "Ye meeting email par bhi ho sakti thi, main chala!",
+    "en": "This meeting could've been an email, I'm off!"
+   },
+   "idea": "44"
+  },
+  {
+   "id": "bxb_074",
+   "tag": "misc",
+   "r": {
+    "ur": "رک جانو، فیملی گروپ میں آؤ!",
+    "ro": "Ruk jaanu, family group mein aao!",
+    "en": "Stop darling, come to the family group!"
+   },
+   "b": {
+    "ur": "چچا نے پھر وہی پرانا جوک بھیجا ہے، بائیک بہتر ہے!",
+    "ro": "Chacha ne phir wohi purana joke bheja hai, bike behtar hai!",
+    "en": "Uncle sent the same old joke again, bike is better!"
+   },
+   "idea": "81"
+  },
+  {
+   "id": "bxb_075",
+   "tag": "misc",
+   "r": {
+    "ur": "رکو منے، عیدی کا حساب دو!",
+    "ro": "Ruko munna, eidi ka hisaab do!",
+    "en": "Stop munna, account for your eidi!"
+   },
+   "b": {
+    "ur": "امی کے پاس محفوظ ہے، ان سے ہی پوچھو!",
+    "ro": "Ammi ke paas mehfooz hai, unse hi poochho!",
+    "en": "Mum keeps it safe, ask her!"
+   },
+   "idea": "132"
+  },
+  {
+   "id": "bxb_076",
+   "tag": "misc",
+   "r": {
+    "ur": "رکو چھوٹو، شیر خرما گرم ہے!",
+    "ro": "Ruko chhotu, sheer khurma garam hai!",
+    "en": "Stop chhotu, the sheer khurma is hot!"
+   },
+   "b": {
+    "ur": "تیسری بار گرم ہوا ہے، مہمان کا شکریہ!",
+    "ro": "Teesri baar garam hua hai, mehmaan ka shukriya!",
+    "en": "Reheated a third time, thanks to the guests!"
+   },
+   "idea": "131"
+  },
+  {
+   "id": "bxb_077",
+   "tag": "misc",
+   "r": {
+    "ur": "رکو چھوٹو، سگنل توڑ دیا تم نے!",
+    "ro": "Ruko chhotu, signal tor diya tumne!",
+    "en": "Stop chhotu, you jumped the signal!"
+   },
+   "b": {
+    "ur": "میرے فون کا سگنل تو ہمیشہ ٹوٹا رہتا ہے!",
+    "ro": "Mere phone ka signal to hamesha toota rehta hai!",
+    "en": "My phone's signal is always broken!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxb_078",
+   "tag": "misc",
+   "r": {
+    "ur": "رک جاؤ جانو، چالان کا فارم بھر دو!",
+    "ro": "Ruk jao jaanu, challan ka form bhar do!",
+    "en": "Stop darling, fill in the fine form!"
+   },
+   "b": {
+    "ur": "فارم بھرنے میں تو عمر گزر جاتی ہے، بائیک ہی ٹھیک!",
+    "ro": "Form bharne mein to umr guzar jati hai, bike hi theek!",
+    "en": "Filling forms takes a lifetime, the bike is better!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxb_079",
+   "tag": "misc",
+   "r": {
+    "ur": "رکو جانو، بس پانچ منٹ!",
+    "ro": "Ruko jaanu, bas paanch minute!",
+    "en": "Stop darling, just five minutes!"
+   },
+   "b": {
+    "ur": "میرے پانچ منٹ اور آپ کے پانچ منٹ میں دو گھنٹے کا فرق!",
+    "ro": "Mere paanch minute aur aapke paanch minute mein do ghante ka farq!",
+    "en": "My five minutes and yours differ by two hours!"
+   },
+   "idea": "129"
+  },
+  {
+   "id": "bxb_080",
+   "tag": "misc",
+   "r": {
+    "ur": "رکو منے، اتنا شور؟ سائلنسر کہاں ہے؟",
+    "ro": "Ruko munna, itna shor? Silencer kahan hai?",
+    "en": "Munna, stop, so loud? Where's the silencer?"
+   },
+   "b": {
+    "ur": "میکینک نے تو سائلنسر لگایا تھا، شور نے بات نہیں مانی!",
+    "ro": "Mechanic ne to silencer lagaya tha, shor ne baat nahi maani!",
+    "en": "The mechanic fitted it, the noise didn't listen!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxb_081",
+   "tag": "misc",
+   "r": {
+    "ur": "رکو شیر جوان، درزی سے سوٹ لے آؤ!",
+    "ro": "Ruko sher-jawan, darzi se suit le aao!",
+    "en": "Stop lion-boy, go pick up your suit from the tailor!"
+   },
+   "b": {
+    "ur": "درزی نے کہا کل، اور کل کبھی نہیں آتا!",
+    "ro": "Darzi ne kaha kal, aur kal kabhi nahi aata!",
+    "en": "The tailor said tomorrow, and tomorrow never comes!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxb_082",
+   "tag": "misc",
+   "r": {
+    "ur": "رکو بیٹا جی، کزن کی شادی ہے!",
+    "ro": "Ruko beta ji, cousin ki shaadi hai!",
+    "en": "Stop beta ji, your cousin's wedding!"
+   },
+   "b": {
+    "ur": "اب ہماری باری کا اعلان ہوگا، میں بھاگ رہا ہوں!",
+    "ro": "Ab humari baari ka ailaan hoga, main bhaag raha hoon!",
+    "en": "Now they'll announce my turn, I'm running!"
+   },
+   "idea": "92"
+  },
+  {
+   "id": "bxb_083",
+   "tag": "misc",
+   "r": {
+    "ur": "رکو چھوٹو، تم ڈیلیوری بوائے ہو کیا؟",
+    "ro": "Ruko chhotu, tum delivery boy ho kya?",
+    "en": "Stop chhotu, are you a delivery boy?"
+   },
+   "b": {
+    "ur": "نہیں جی، میں ڈیلیوری چارجز ہوں، سب پریشان ہو جاتے ہیں!",
+    "ro": "Nahi ji, main delivery charges hoon, sab pareshan ho jaate hain!",
+    "en": "No, I'm the delivery charges, everyone gets upset!"
+   },
+   "idea": "181"
+  },
+  {
+   "id": "bxb_084",
+   "tag": "misc",
+   "r": {
+    "ur": "رکو جانو، گول گپے والا بلا رہا ہے!",
+    "ro": "Ruko jaanu, gol gappay wala bula raha hai!",
+    "en": "Stop darling, the golgappa man is calling!"
+   },
+   "b": {
+    "ur": "پچھلی بار بس ایک بولا تھا، پندرہ ہو گئے!",
+    "ro": "Pichli baar bas ek bola tha, pandrah ho gaye!",
+    "en": "Last time I said just one, it became fifteen!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxb_085",
+   "tag": "misc",
+   "r": {
+    "ur": "رکو بھائی جان، گھر چلو، فریج میں کھانا ہے!",
+    "ro": "Ruko bhai-jaan, ghar chalo, fridge mein khana hai!",
+    "en": "Stop brother, come home, the fridge has food!"
+   },
+   "b": {
+    "ur": "فریج میں صرف روشنی ہے، وہ بھی دروازہ کھول کر!",
+    "ro": "Fridge mein sirf roshni hai, wo bhi darwaza khol kar!",
+    "en": "The fridge has only light, and only when opened!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxb_086",
+   "tag": "misc",
+   "r": {
+    "ur": "رکو استاد، صبح جلدی اٹھ جاؤ!",
+    "ro": "Ruko ustaad, subah jaldi uth jao!",
+    "en": "Stop ustaad, wake up early!"
+   },
+   "b": {
+    "ur": "الارم بجتا ہے، اور نیند اسے سنوز کر کے جیت جاتی ہے!",
+    "ro": "Alarm bajta hai, aur neend usay snooze karke jeet jati hai!",
+    "en": "The alarm rings, and sleep snoozes it and wins!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxb_087",
+   "tag": "misc",
+   "r": {
+    "ur": "رکو منے، زیبرا کراسنگ پر بائیک مت چلاؤ!",
+    "ro": "Ruko munna, zebra crossing par bike mat chalao!",
+    "en": "Stop munna, don't ride on the zebra crossing!"
+   },
+   "b": {
+    "ur": "زیبرا تو چڑیا گھر میں ہوتا ہے، یہاں صرف لکیریں ہیں!",
+    "ro": "Zebra to chidiya ghar mein hota hai, yahan sirf lakeerein hain!",
+    "en": "Zebras live in the zoo, here are only stripes!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxb_088",
+   "tag": "misc",
+   "r": {
+    "ur": "رکو منے، پیٹرول کے پیسے ہیں؟",
+    "ro": "Ruko munna, petrol ke paise hain?",
+    "en": "Stop munna, do you have money for petrol?"
+   },
+   "b": {
+    "ur": "امی سے مانگے تو پہلے حساب، پھر چائے، پیٹرول پھر کبھی!",
+    "ro": "Ammi se maange to pehle hisaab, phir chai, petrol phir kabhi!",
+    "en": "Asked mum: first accounts, then tea, petrol later!"
+   },
+   "idea": "69"
+  },
+  {
+   "id": "bxb_089",
+   "tag": "misc",
+   "r": {
+    "ur": "رکو بیٹا جی، ایک سیلفی رینجر کے ساتھ!",
+    "ro": "Ruko beta ji, ek selfie ranger ke saath!",
+    "en": "Stop beta ji, one selfie with the ranger!"
+   },
+   "b": {
+    "ur": "سیلفی میں آپ پیچھے رہیں گے، فوٹو ہی ایسی آئے گی!",
+    "ro": "Selfie mein aap peeche rahenge, photo hi aisi aayegi!",
+    "en": "You'll be behind in the selfie, that's how it'll turn out!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxb_090",
+   "tag": "misc",
+   "r": {
+    "ur": "رکو استاد، مجھ سے دوستی کر لو!",
+    "ro": "Ruko ustaad, mujhse dosti kar lo!",
+    "en": "Stop ustaad, be my friend!"
+   },
+   "b": {
+    "ur": "دوستی پکی، رینجر صاحب، بس تھوڑا فاصلہ رکھتے ہیں!",
+    "ro": "Dosti pakki, ranger sahab, bas thora fasla rakhte hain!",
+    "en": "Friends for sure, sir, just keeping a little distance!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_001",
+   "tag": "helmet",
+   "r": {
+    "ur": "چھوٹو، ہیلمٹ کہاں ہے؟",
+    "ro": "Chhotu, helmet kahan hai?",
+    "en": "Chhotu, where is your helmet?"
+   },
+   "b": {
+    "ur": "گھر پر آرام کر رہا ہے، تھک گیا تھا!",
+    "ro": "Ghar pe aaram kar raha hai, thak gaya tha!",
+    "en": "It is resting at home, it got tired!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_002",
+   "tag": "helmet",
+   "r": {
+    "ur": "منے، سر پر کچھ تو پہن لے!",
+    "ro": "Munna, sar pe kuch to pehen le!",
+    "en": "Munna, wear something on your head!"
+   },
+   "b": {
+    "ur": "مارگلہ کی ہوا نے بال سیٹ کیے ہیں!",
+    "ro": "Margalla ki hawa ne baal set kiye hain!",
+    "en": "The Margalla breeze already styled my hair!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_003",
+   "tag": "helmet",
+   "r": {
+    "ur": "یہ ہیلمٹ ہے یا دیگچی، استاد؟",
+    "ro": "Ye helmet hai ya degchi, ustaad?",
+    "en": "Is this a helmet or a cooking pot, ustaad?"
+   },
+   "b": {
+    "ur": "دیکھنے میں دیگچی، کام میں ہیلمٹ، بس!",
+    "ro": "Dekhne mein degchi, kaam mein helmet, bas!",
+    "en": "Looks like a pot, works like a helmet, that is all!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_004",
+   "tag": "helmet",
+   "r": {
+    "ur": "اسٹریپ تو باندھ لے، شیر جوان!",
+    "ro": "Strap to bandh le, sher-jawan!",
+    "en": "At least fasten the strap, lion-heart!"
+   },
+   "b": {
+    "ur": "ہیلمٹ آزاد رہنا چاہتا ہے، رینجر صاحب!",
+    "ro": "Helmet azaad rehna chahta hai, ranger sahab!",
+    "en": "The helmet wants to be free, ranger sahab!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_005",
+   "tag": "helmet",
+   "r": {
+    "ur": "بیٹا جی، پیچھے والے کا ہیلمٹ کہاں؟",
+    "ro": "Beta ji, peeche wale ka helmet kahan?",
+    "en": "Beta ji, where is the passenger's helmet?"
+   },
+   "b": {
+    "ur": "وہ بہادر ہے، اسے صرف ہیئر اسٹائل کا ڈر ہے!",
+    "ro": "Wo bahadur hai, usay sirf hairstyle ka darr hai!",
+    "en": "He is brave, he only fears for his hairstyle!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_006",
+   "tag": "helmet",
+   "r": {
+    "ur": "کیپ کو ہیلمٹ کہتا ہے، شہزادے؟",
+    "ro": "Cap ko helmet kehta hai, shehzaday?",
+    "en": "You call a cap a helmet, shehzaday?"
+   },
+   "b": {
+    "ur": "یہ ہیلمٹ کی چھوٹی بہن ہے، عزت کریں!",
+    "ro": "Ye helmet ki chhoti behen hai, izzat karein!",
+    "en": "It is the helmet's little sister, show respect!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_007",
+   "tag": "challan",
+   "r": {
+    "ur": "میرے لال، چالان کاٹ دوں؟",
+    "ro": "Mere lal, challan kaat doon?",
+    "en": "My dear, shall I write the ticket?"
+   },
+   "b": {
+    "ur": "پہلے سیلفی، پھر چالان، ترتیب سے!",
+    "ro": "Pehle selfie, phir challan, tarteeb se!",
+    "en": "Selfie first, ticket after, in order!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_008",
+   "tag": "challan",
+   "r": {
+    "ur": "جانو، یہ تیرا تیسرا چالان ہے!",
+    "ro": "Jaanu, ye tera teesra challan hai!",
+    "en": "Jaanu, this is your third ticket!"
+   },
+   "b": {
+    "ur": "ریگولر کسٹمر ہوں، ڈسکاؤنٹ بنتا ہے!",
+    "ro": "Regular customer hun, discount banta hai!",
+    "en": "I am a regular customer, I deserve a discount!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_009",
+   "tag": "challan",
+   "r": {
+    "ur": "چالان آن لائن آئے گا، استاد!",
+    "ro": "Challan online aayega, ustaad!",
+    "en": "The ticket will come online, ustaad!"
+   },
+   "b": {
+    "ur": "میرا وائی فائی صرف دامنِ کوہ پر چلتا ہے!",
+    "ro": "Mera WiFi sirf Daman-e-Koh pe chalta hai!",
+    "en": "My WiFi only works up on Daman-e-Koh!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_010",
+   "tag": "challan",
+   "r": {
+    "ur": "رسید لے جا، چھوٹو!",
+    "ro": "Rasid le ja, chhotu!",
+    "en": "Take the receipt, chhotu!"
+   },
+   "b": {
+    "ur": "فریم کروا کے ڈرائنگ روم میں لگاؤں گا!",
+    "ro": "Frame karwa ke drawing room mein lagaunga!",
+    "en": "I will frame it for the drawing room!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_011",
+   "tag": "challan",
+   "r": {
+    "ur": "چالان بھرنا پڑے گا، منے!",
+    "ro": "Challan bharna paray ga, munna!",
+    "en": "You will have to pay, munna!"
+   },
+   "b": {
+    "ur": "دس قسطیں کر دیں، آسان والی!",
+    "ro": "Das kistein kar dein, aasaan wali!",
+    "en": "Make it ten easy instalments!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_012",
+   "tag": "challan",
+   "r": {
+    "ur": "بیٹا جی، اتنے چالان کیوں جمع کیے؟",
+    "ro": "Beta ji, itne challan kyun jama kiye?",
+    "en": "Beta ji, why collect so many tickets?"
+   },
+   "b": {
+    "ur": "سیٹ پورا کرنا ہے، صرف آپ کا باقی ہے!",
+    "ro": "Set poora karna hai, sirf aap ka baaqi hai!",
+    "en": "Completing the set, only yours is missing!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_013",
+   "tag": "kaghzat",
+   "r": {
+    "ur": "کاغذات دکھا، شیر جوان!",
+    "ro": "Kaghzat dikha, sher-jawan!",
+    "en": "Show your papers, lion-heart!"
+   },
+   "b": {
+    "ur": "سب کاغذات دل میں ہیں، دیکھنا چاہیں؟",
+    "ro": "Sab kaghzat dil mein hain, dekhna chahein?",
+    "en": "All my papers are in my heart, want to see?"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_014",
+   "tag": "kaghzat",
+   "r": {
+    "ur": "لائسنس کہاں ہے، شہزادے؟",
+    "ro": "Licence kahan hai, shehzaday?",
+    "en": "Where is your licence, shehzaday?"
+   },
+   "b": {
+    "ur": "والٹ میں، والٹ گھر میں، گھر دور ہے!",
+    "ro": "Wallet mein, wallet ghar mein, ghar door hai!",
+    "en": "In the wallet, wallet at home, home is far!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_015",
+   "tag": "kaghzat",
+   "r": {
+    "ur": "بائیک کی بک دکھا، استاد!",
+    "ro": "Bike ki book dikha, ustaad!",
+    "en": "Show the bike's book, ustaad!"
+   },
+   "b": {
+    "ur": "بائیک کی کہانی مجھے زبانی یاد ہے!",
+    "ro": "Bike ki kahani mujhe zubani yaad hai!",
+    "en": "I know the bike's story by heart, listen!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_016",
+   "tag": "petrol",
+   "r": {
+    "ur": "اتنی تیز کیوں، چھوٹو؟",
+    "ro": "Itni tez kyun, chhotu?",
+    "en": "Why so fast, chhotu?"
+   },
+   "b": {
+    "ur": "پیٹرول مہنگا ہے، جلدی پہنچ کے بچاؤں گا!",
+    "ro": "Petrol mehenga hai, jaldi pohanch ke bachaunga!",
+    "en": "Petrol is costly, I will arrive fast and save it!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_017",
+   "tag": "petrol",
+   "r": {
+    "ur": "منے، پیٹرول ختم ہونے والا ہے، رک!",
+    "ro": "Munna, petrol khatam hone wala hai, ruk!",
+    "en": "Munna, you are about to run out of petrol!"
+   },
+   "b": {
+    "ur": "آپ کی سانس مجھ سے پہلے ختم ہو گی!",
+    "ro": "Aap ka saans mujh se pehle khatam hoga!",
+    "en": "Your breath will run out before my petrol!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_018",
+   "tag": "petrol",
+   "r": {
+    "ur": "ریزرو میں چل رہا ہے، جانو!",
+    "ro": "Reserve mein chal raha hai, jaanu!",
+    "en": "You are running on reserve, jaanu!"
+   },
+   "b": {
+    "ur": "بائیک ریزرو پر، میں بھروسے پر!",
+    "ro": "Bike reserve pe, main bharose pe!",
+    "en": "Bike on reserve, me on confidence!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_019",
+   "tag": "wheelie",
+   "r": {
+    "ur": "ایک پہیے پر کیوں، استاد؟",
+    "ro": "Aik pahiye pe kyun, ustaad?",
+    "en": "Why on one wheel, ustaad?"
+   },
+   "b": {
+    "ur": "دوسرا پہیہ شرمیلا ہے، سامنے نہیں آتا!",
+    "ro": "Doosra pahiya sharmila hai, samne nahi aata!",
+    "en": "The other wheel is shy, it will not come out!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_020",
+   "tag": "wheelie",
+   "r": {
+    "ur": "وہیلی بند کر، میرے لال!",
+    "ro": "Wheelie band kar, mere lal!",
+    "en": "Stop the wheelie, my dear!"
+   },
+   "b": {
+    "ur": "سر، یہ وہیلی نہیں، بائیک کی سلامی ہے!",
+    "ro": "Sir, ye wheelie nahi, bike ki salaami hai!",
+    "en": "Sir, not a wheelie, it is the bike saluting!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_021",
+   "tag": "wheelie",
+   "r": {
+    "ur": "بیٹا جی، ایک پہیے پر گر جاؤ گے!",
+    "ro": "Beta ji, ek pahiye pe gir jaoge!",
+    "en": "Beta ji, you will fall on one wheel!"
+   },
+   "b": {
+    "ur": "دو پر گرا تھا، اب تجربہ ہے!",
+    "ro": "Do pe gira tha, ab experience hai!",
+    "en": "I fell on two, now I have experience!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_022",
+   "tag": "signal",
+   "r": {
+    "ur": "سگنل لال تھا، چھوٹو!",
+    "ro": "Signal laal tha, chhotu!",
+    "en": "The signal was red, chhotu!"
+   },
+   "b": {
+    "ur": "لال بتی نے آنکھ ماری، مجھے لگا اشارہ ہے!",
+    "ro": "Laal batti ne aankh maari, mujhe laga ishara hai!",
+    "en": "The red light winked, I thought it was a hint!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_023",
+   "tag": "signal",
+   "r": {
+    "ur": "سگنل پر رکا کیوں نہیں، شہزادے؟",
+    "ro": "Signal pe ruka kyun nahi, shehzaday?",
+    "en": "Why did you not stop at the signal?"
+   },
+   "b": {
+    "ur": "رکا تھا، سر، مگر بائیک نہیں رکی!",
+    "ro": "Ruka tha, sir, magar bike nahi ruki!",
+    "en": "I stopped, sir, but the bike did not!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_024",
+   "tag": "signal",
+   "r": {
+    "ur": "گرین ہونے تک رک جا، منے!",
+    "ro": "Green hone tak ruk ja, munna!",
+    "en": "Wait until green, munna!"
+   },
+   "b": {
+    "ur": "انتظار سے مجھے نیند آتی ہے، سر!",
+    "ro": "Intezar se mujhe neend aati hai, sir!",
+    "en": "Waiting makes me sleepy, sir!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_025",
+   "tag": "wrongway",
+   "r": {
+    "ur": "الٹی طرف کیوں، استاد؟",
+    "ro": "Ulti taraf kyun, ustaad?",
+    "en": "Why the wrong way, ustaad?"
+   },
+   "b": {
+    "ur": "سب سیدھے جا رہے ہیں، کسی کو الٹا بھی جانا ہے!",
+    "ro": "Sab seedhe ja rahe hain, kisi ko ulta bhi jana hai!",
+    "en": "Everyone goes straight, someone must go backwards too!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_026",
+   "tag": "wrongway",
+   "r": {
+    "ur": "یہ ون وے ہے، جانو!",
+    "ro": "Ye one-way hai, jaanu!",
+    "en": "This is a one-way, jaanu!"
+   },
+   "b": {
+    "ur": "میں اکیلا ہوں، تو ون وے ٹھیک ہے!",
+    "ro": "Main akela hun, to one-way theek hai!",
+    "en": "I am just one person, so one-way is fine!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_027",
+   "tag": "wrongway",
+   "r": {
+    "ur": "واپس جا، بیٹا جی، الٹی روڈ ہے!",
+    "ro": "Wapas ja, beta ji, ulti road hai!",
+    "en": "Go back, beta ji, wrong road!"
+   },
+   "b": {
+    "ur": "واپس گیا تو آپ پکڑ لیں گے!",
+    "ro": "Wapas gaya to aap pakar lein ge!",
+    "en": "If I go back you will catch me!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_028",
+   "tag": "rickshaw",
+   "r": {
+    "ur": "رکشے سے آگے مت نکل، چھوٹو!",
+    "ro": "Rickshaw se aage mat nikal, chhotu!",
+    "en": "Do not overtake the rickshaw, chhotu!"
+   },
+   "b": {
+    "ur": "رکشے نے خود کہا، نکل جاؤ بیٹا!",
+    "ro": "Rickshaw ne khud kaha, nikal jao beta!",
+    "en": "The rickshaw itself said, go ahead beta!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_029",
+   "tag": "rickshaw",
+   "r": {
+    "ur": "سوزوکی کے پیچھے چھپ رہا ہے، منے؟",
+    "ro": "Suzuki ke peeche chhup raha hai, munna?",
+    "en": "Hiding behind the Suzuki, munna?"
+   },
+   "b": {
+    "ur": "سوزوکی میری باڈی گارڈ ہے، سر!",
+    "ro": "Suzuki meri bodyguard hai, sir!",
+    "en": "The Suzuki is my bodyguard, sir!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_030",
+   "tag": "rickshaw",
+   "r": {
+    "ur": "رکشوں کے بیچ سے کیوں، شیر جوان؟",
+    "ro": "Rickshawon ke beech se kyun, sher-jawan?",
+    "en": "Why between the rickshaws, lion-heart?"
+   },
+   "b": {
+    "ur": "گیپ تھا، سر، بائیک نے خود گھس کر دیکھا!",
+    "ro": "Gap tha, sir, bike ne khud ghus kar dekha!",
+    "en": "There was a gap, the bike squeezed in to check!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_031",
+   "tag": "cd70",
+   "r": {
+    "ur": "یہ سی ڈی ستر ہے یا میلہ، استاد؟",
+    "ro": "Ye CD-70 hai ya mela, ustaad?",
+    "en": "Is this a CD-70 or a fair, ustaad?"
+   },
+   "b": {
+    "ur": "فیملی پیکج ہے، سر، ایک کے ساتھ چار فری!",
+    "ro": "Family package hai, sir, ek ke saath chaar free!",
+    "en": "Family package, sir, buy one get four free!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_032",
+   "tag": "cd70",
+   "r": {
+    "ur": "پرانی بائیک پر اتنا ناز، میرے لال؟",
+    "ro": "Purani bike pe itna naaz, mere lal?",
+    "en": "So proud of an old bike, my dear?"
+   },
+   "b": {
+    "ur": "پرانی نہیں سر، ونٹیج! اور تیز بھی!",
+    "ro": "Purani nahi sir, vintage! Aur tez bhi!",
+    "en": "Not old sir, vintage! And fast too!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_033",
+   "tag": "cd70",
+   "r": {
+    "ur": "شہزادے، بائیک کا آئینہ کہاں ہے؟",
+    "ro": "Shehzaday, bike ka aaina kahan hai?",
+    "en": "Shehzaday, where is the bike's mirror?"
+   },
+   "b": {
+    "ur": "پیچھے دیکھنا منع ہے، آگے دیکھتا ہوں!",
+    "ro": "Peeche dekhna mana hai, aage dekhta hun!",
+    "en": "Looking back is banned, I look ahead!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_034",
+   "tag": "cd70",
+   "r": {
+    "ur": "انڈیکیٹر کیوں نہیں، جانو؟",
+    "ro": "Indicator kyun nahi, jaanu?",
+    "en": "Why no indicator, jaanu?"
+   },
+   "b": {
+    "ur": "دل صاف ہے سر، انڈیکیٹر کی کیا ضرورت!",
+    "ro": "Dil saaf hai sir, indicator ki kya zaroorat!",
+    "en": "My heart is clear sir, who needs indicators!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_035",
+   "tag": "excuse",
+   "r": {
+    "ur": "اتنی جلدی کہاں، چھوٹو؟",
+    "ro": "Itni jaldi kahan, chhotu?",
+    "en": "Where in such a hurry, chhotu?"
+   },
+   "b": {
+    "ur": "سموسے گرم ہیں، ٹھنڈے ہو جائیں گے!",
+    "ro": "Samose garam hain, thande ho jayenge!",
+    "en": "The samosas are hot, they will go cold!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_036",
+   "tag": "excuse",
+   "r": {
+    "ur": "بھاگ کیوں رہا ہے، منے؟",
+    "ro": "Bhaag kyun raha hai, munna?",
+    "en": "Why are you running, munna?"
+   },
+   "b": {
+    "ur": "ڈاکٹر نے کہا ہے، روز تھوڑا بھاگو!",
+    "ro": "Doctor ne kaha hai, roz thoda bhaago!",
+    "en": "Doctor said, run a little every day!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_037",
+   "tag": "excuse",
+   "r": {
+    "ur": "بیٹا جی، رک کے بات تو کر!",
+    "ro": "Beta ji, ruk ke baat to kar!",
+    "en": "Beta ji, stop and talk!"
+   },
+   "b": {
+    "ur": "میری بائیک کو بریک لگانا آتا ہی نہیں!",
+    "ro": "Meri bike ko brake lagana aata hi nahi!",
+    "en": "My bike never learned how to brake!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_038",
+   "tag": "excuse",
+   "r": {
+    "ur": "کہاں بھاگ رہا ہے، استاد؟",
+    "ro": "Kahan bhaag raha hai, ustaad?",
+    "en": "Where are you running, ustaad?"
+   },
+   "b": {
+    "ur": "اسکول کی گھنٹی بج گئی، سر!",
+    "ro": "School ki ghanti baj gayi, sir!",
+    "en": "The school bell rang, sir!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_039",
+   "tag": "excuse",
+   "r": {
+    "ur": "رک جا، شیر جوان، بس ایک سوال!",
+    "ro": "Ruk ja, sher-jawan, bas ek sawal!",
+    "en": "Stop, lion-heart, just one question!"
+   },
+   "b": {
+    "ur": "جواب بھی ایک ہی ہے، نہیں رک رہا!",
+    "ro": "Jawab bhi ek hi hai, \"nahi ruk raha\"!",
+    "en": "The answer is also one, I am not stopping!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_040",
+   "tag": "excuse",
+   "r": {
+    "ur": "چھوٹو، بتا تو، کیوں بھاگ رہا ہے؟",
+    "ro": "Chhotu, bata to, kyun bhaag raha hai?",
+    "en": "Chhotu, tell me, why are you running?"
+   },
+   "b": {
+    "ur": "آپ دوڑتے ہیں تو مجھے بھی شوق ہوا!",
+    "ro": "Aap daudte hain to mujhe bhi shauq hua!",
+    "en": "You run, so I got the hobby too!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_041",
+   "tag": "literal",
+   "r": {
+    "ur": "اسپیڈ کم کر، بیٹا جی!",
+    "ro": "Speed kam kar, beta ji!",
+    "en": "Reduce your speed, beta ji!"
+   },
+   "b": {
+    "ur": "کر دی، سر! ایک سو بیس سے ایک سو انیس!",
+    "ro": "Kar di, sir! Ek sau bees se ek sau unnees!",
+    "en": "Done sir! From 120 to 119!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_042",
+   "tag": "literal",
+   "r": {
+    "ur": "میرے ساتھ چل، جانو!",
+    "ro": "Mere saath chal, jaanu!",
+    "en": "Come along with me, jaanu!"
+   },
+   "b": {
+    "ur": "چلتا ہوں، سر، بس آپ پیچھے پیچھے آئیں!",
+    "ro": "Chalta hun, sir, bas aap peeche peeche aayein!",
+    "en": "Coming, sir, you just follow behind me!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_043",
+   "tag": "literal",
+   "r": {
+    "ur": "ذرا ٹھہر جا، میرے لال!",
+    "ro": "Zara thehr ja, mere lal!",
+    "en": "Wait a little, my dear!"
+   },
+   "b": {
+    "ur": "ذرا ٹھہرا، سر! اب چلتا ہوں!",
+    "ro": "Zara thehra, sir! Ab chalta hun!",
+    "en": "Waited a little, sir! Now I go!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_044",
+   "tag": "literal",
+   "r": {
+    "ur": "سیدھی بات کر، استاد!",
+    "ro": "Seedhi baat kar, ustaad!",
+    "en": "Speak straight, ustaad!"
+   },
+   "b": {
+    "ur": "سیدھا ہی تو جا رہا ہوں، سر، دیکھیں!",
+    "ro": "Seedha hi to ja raha hun, sir, dekhein!",
+    "en": "I am going straight, sir, look!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_045",
+   "tag": "literal",
+   "r": {
+    "ur": "ذرا سائیڈ پر آ، شہزادے!",
+    "ro": "Zara side pe aa, shehzaday!",
+    "en": "Come to the side, shehzaday!"
+   },
+   "b": {
+    "ur": "آ گیا، سر! اب آپ بھی سائیڈ پر آئیں!",
+    "ro": "Aa gaya, sir! Ab aap bhi side pe aayein!",
+    "en": "I came, sir! Now you come to the side!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_046",
+   "tag": "ranger",
+   "r": {
+    "ur": "میری ٹوپی گر گئی، منے، رک!",
+    "ro": "Meri topi gir gayi, munna, ruk!",
+    "en": "My cap fell, munna, stop!"
+   },
+   "b": {
+    "ur": "پہلے ٹوپی، پھر مجھے، ترجیح بتائیں!",
+    "ro": "Pehle topi, phir mujhe, priority batayein!",
+    "en": "First the cap, then me, tell me your priority!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_047",
+   "tag": "ranger",
+   "r": {
+    "ur": "سیٹی سنی، چھوٹو؟ سیٹی بجائی تھی!",
+    "ro": "Seeti suni, chhotu? Seeti bajayi thi!",
+    "en": "Heard the whistle, chhotu?"
+   },
+   "b": {
+    "ur": "ہاں سر، مجھے لگا رکشے کا ہارن ہے!",
+    "ro": "Haan sir, mujhe laga rickshaw ka horn hai!",
+    "en": "Yes sir, I thought it was a rickshaw horn!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_048",
+   "tag": "ranger",
+   "r": {
+    "ur": "چھوٹو، رک، میری سیٹی سن تو لے!",
+    "ro": "Chhotu, ruk, meri seeti sun to le!",
+    "en": "Chhotu, stop, listen to my whistle!"
+   },
+   "b": {
+    "ur": "سیٹی اچھی ہے، سر، اب گانا بھی سنائیں!",
+    "ro": "Seeti achhi hai, sir, ab gaana bhi sunayein!",
+    "en": "Nice whistle sir, now sing a song too!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_049",
+   "tag": "ranger",
+   "r": {
+    "ur": "میرے جوتے تنگ ہیں، استاد، رک جا!",
+    "ro": "Mere joote tang hain, ustaad, ruk ja!",
+    "en": "My shoes are tight, ustaad, stop!"
+   },
+   "b": {
+    "ur": "سینڈل پہن کر آئیں، ریس برابر ہو گی!",
+    "ro": "Sandal pehen kar aayein, race barabar hogi!",
+    "en": "Come in sandals, the race will be fair!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_050",
+   "tag": "ranger",
+   "r": {
+    "ur": "لیس کھل گئی، شیر جوان، رک!",
+    "ro": "Lace khul gayi, sher-jawan, ruk!",
+    "en": "My lace came undone, lion-heart, stop!"
+   },
+   "b": {
+    "ur": "باندھ لیں، ہم فنش لائن پر ملتے ہیں!",
+    "ro": "Baandh lein, hum finish line pe milte hain!",
+    "en": "Tie it, we will meet at the finish line!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_051",
+   "tag": "ranger",
+   "r": {
+    "ur": "چائے کا وقت ہے، چھوٹو، رک جا!",
+    "ro": "Chai ka waqt hai, chhotu, ruk ja!",
+    "en": "It is tea time, chhotu, stop!"
+   },
+   "b": {
+    "ur": "میرے لیے بھی منگوا لیں، راستے میں ہوں!",
+    "ro": "Mere liye bhi mangwa lein, raste mein hun!",
+    "en": "Order mine too, I am on the way!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_052",
+   "tag": "ranger",
+   "r": {
+    "ur": "بیٹا جی، ایک سموسہ تیرا، ایک میرا!",
+    "ro": "Beta ji, ek samosa tera, ek mera!",
+    "en": "Beta ji, one samosa yours, one mine!"
+   },
+   "b": {
+    "ur": "سموسے سے نہیں، سر، میں صرف آپ سے بھاگ رہا ہوں!",
+    "ro": "Samose se nahi, sir, main sirf aap se bhaag raha hun!",
+    "en": "Not from the samosa sir, only from you!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_053",
+   "tag": "ranger",
+   "r": {
+    "ur": "سموسہ ٹھنڈا ہو رہا ہے، جانو!",
+    "ro": "Samosa thanda ho raha hai, jaanu!",
+    "en": "The samosa is getting cold, jaanu!"
+   },
+   "b": {
+    "ur": "آپ سموسے کو دوڑائیے، میں بائیک کو!",
+    "ro": "Aap samose ko daudiye, main bike ko!",
+    "en": "You chase the samosa, I will chase the bike!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_054",
+   "tag": "breath",
+   "r": {
+    "ur": "رک جا، استاد... ہاں... سانس پھول گئی!",
+    "ro": "Ruk ja, ustaad... haan... saans phool gayi!",
+    "en": "Stop, ustaad... huff... I am out of breath!"
+   },
+   "b": {
+    "ur": "سر، سانس ادھار چاہیے تو بتائیں!",
+    "ro": "Sir, saans udhaar chahiye to batayein!",
+    "en": "Sir, if you need to borrow breath, say so!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_055",
+   "tag": "breath",
+   "r": {
+    "ur": "چھوٹو، ایک منٹ... پانی تو پلا!",
+    "ro": "Chhotu, ek minute... pani to pila!",
+    "en": "Chhotu, one minute... give me some water!"
+   },
+   "b": {
+    "ur": "بوتل پیچھے رکھی ہے، آ کے لے لیں!",
+    "ro": "Bottle peeche rakhi hai, aa ke le lein!",
+    "en": "The bottle is at the back, come and take it!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_056",
+   "tag": "breath",
+   "r": {
+    "ur": "میرے لال، میں تھک گیا، رک جاؤ!",
+    "ro": "Mere lal, main thak gaya, ruk jao!",
+    "en": "My dear, I am tired, please stop!"
+   },
+   "b": {
+    "ur": "سر، آپ تھک گئے، بائیک نہیں تھکی!",
+    "ro": "Sir, aap thak gaye, bike nahi thaki!",
+    "en": "You are tired sir, the bike is not!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_057",
+   "tag": "places",
+   "r": {
+    "ur": "فیصل ایونیو پر اتنی تیز، چھوٹو؟",
+    "ro": "Faisal Avenue pe itni tez, chhotu?",
+    "en": "So fast on Faisal Avenue, chhotu?"
+   },
+   "b": {
+    "ur": "فیصل نام ہے، فیصلہ بھی جلدی کرتا ہوں!",
+    "ro": "Faisal naam hai, faisla bhi jaldi karta hun!",
+    "en": "With a name like Faisal, I decide fast too!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_058",
+   "tag": "places",
+   "r": {
+    "ur": "میٹرو کی لین میں کیوں، استاد؟",
+    "ro": "Metro ki lane mein kyun, ustaad?",
+    "en": "Why in the Metro lane, ustaad?"
+   },
+   "b": {
+    "ur": "میٹرو بس کو ریس میں ہرا رہا ہوں!",
+    "ro": "Metro bus ko race mein hara raha hun!",
+    "en": "I am beating the Metro bus in a race!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_059",
+   "tag": "places",
+   "r": {
+    "ur": "میرے لال، میٹرو بس پیچھے آ رہی ہے!",
+    "ro": "Mere lal, Metro bus peeche aa rahi hai!",
+    "en": "My dear, the Metro bus is coming behind you!"
+   },
+   "b": {
+    "ur": "اسے بولیں، سائیڈ دے، میں گزر رہا ہوں!",
+    "ro": "Usay bolein, side de, main guzar raha hun!",
+    "en": "Tell it to give way, I am passing!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_060",
+   "tag": "places",
+   "r": {
+    "ur": "بلیو ایریا میں رکنا منع ہے، جانو!",
+    "ro": "Blue Area mein rukna mana hai, jaanu!",
+    "en": "No stopping in Blue Area, jaanu!"
+   },
+   "b": {
+    "ur": "رکا نہیں، سر، پارکنگ کا کرایہ مہنگا ہے!",
+    "ro": "Ruka nahi, sir, parking ka kiraya mehenga hai!",
+    "en": "Did not stop sir, parking is expensive!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_061",
+   "tag": "places",
+   "r": {
+    "ur": "ڈی چوک گھوم کے آ گیا، شہزادے!",
+    "ro": "D-Chowk ghoom ke aa gaya, shehzaday!",
+    "en": "You went round D-Chowk and came back!"
+   },
+   "b": {
+    "ur": "ایک راؤنڈ اور، سر، مجھے چوک پسند آیا!",
+    "ro": "Ek round aur, sir, mujhe chowk pasand aaya!",
+    "en": "One more round sir, I liked the chowk!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_062",
+   "tag": "places",
+   "r": {
+    "ur": "مارگلہ کی طرف کہاں، شیر جوان؟",
+    "ro": "Margalla ki taraf kahan, sher-jawan?",
+    "en": "Where towards Margalla, lion-heart?"
+   },
+   "b": {
+    "ur": "ہائیک پر جا رہا ہوں، بائیک پر!",
+    "ro": "Hike pe ja raha hun, bike pe!",
+    "en": "Going on a hike, on a bike!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_063",
+   "tag": "places",
+   "r": {
+    "ur": "دامنِ کوہ کتنا دور ہے، چھوٹو؟",
+    "ro": "Daman-e-Koh kitna door hai, chhotu?",
+    "en": "How far is Daman-e-Koh, chhotu?"
+   },
+   "b": {
+    "ur": "آپ کے ساتھ کل تک، میرے ساتھ دس منٹ!",
+    "ro": "Aap ke saath kal tak, mere saath das minute!",
+    "en": "With you by tomorrow, with me ten minutes!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_064",
+   "tag": "places",
+   "r": {
+    "ur": "سینٹورس کے آگے کہاں، منے؟",
+    "ro": "Centaurus ke aage kahan, munna?",
+    "en": "Where past Centaurus, munna?"
+   },
+   "b": {
+    "ur": "لفٹ سے نہیں، بائیک سے اوپر جانا ہے!",
+    "ro": "Lift se nahi, bike se upar jana hai!",
+    "en": "Not by lift, I am going up on the bike!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_065",
+   "tag": "places",
+   "r": {
+    "ur": "مونومنٹ کے گرد چکر، استاد؟",
+    "ro": "Monument ke gird chakkar, ustaad?",
+    "en": "Circling the Monument, ustaad?"
+   },
+   "b": {
+    "ur": "پھول کے گرد بھنورا ہوں میں!",
+    "ro": "Phool ke gird bhanwara hun main!",
+    "en": "I am a bee around the flower!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_066",
+   "tag": "misc",
+   "r": {
+    "ur": "نام نوٹ کر لیا، چھوٹو!",
+    "ro": "Naam note kar liya, chhotu!",
+    "en": "I noted your name, chhotu!"
+   },
+   "b": {
+    "ur": "اسپیلنگ ٹھیک لکھنا، سر، ہیرو!",
+    "ro": "Spelling theek likhna, sir, \"Hero\"!",
+    "en": "Spell it right sir, H-E-R-O!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_067",
+   "tag": "misc",
+   "r": {
+    "ur": "بائیک کس کی ہے، شہزادے؟",
+    "ro": "Bike kis ki hai, shehzaday?",
+    "en": "Whose bike is this, shehzaday?"
+   },
+   "b": {
+    "ur": "ابو کی، اور ابو کو بتانا نہیں!",
+    "ro": "Abbu ki, aur abbu ko batana nahi!",
+    "en": "Dad's, and do not tell dad!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_068",
+   "tag": "misc",
+   "r": {
+    "ur": "ابو کو بلاؤں، چھوٹو؟",
+    "ro": "Abbu ko bulaun, chhotu?",
+    "en": "Shall I call your dad, chhotu?"
+   },
+   "b": {
+    "ur": "ابو کو بھی ایک راؤنڈ چاہیے، بلائیں!",
+    "ro": "Abbu ko bhi ek round chahiye, bulayein!",
+    "en": "Dad also wants a round, call him!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_069",
+   "tag": "misc",
+   "r": {
+    "ur": "ہارن بجانا بند کر، منے!",
+    "ro": "Horn bajana band kar, munna!",
+    "en": "Stop honking, munna!"
+   },
+   "b": {
+    "ur": "یہ ہارن نہیں، بائیک کا گانا ہے!",
+    "ro": "Ye horn nahi, bike ka gaana hai!",
+    "en": "It is not a horn, it is the bike's song!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_070",
+   "tag": "misc",
+   "r": {
+    "ur": "سائلنسر واپس لگا، استاد!",
+    "ro": "Silencer wapas laga, ustaad!",
+    "en": "Put the silencer back, ustaad!"
+   },
+   "b": {
+    "ur": "سر، وہ تو خود ڈر کے بھاگ گیا!",
+    "ro": "Sir, wo to khud dar ke bhaag gaya!",
+    "en": "Sir, it got scared and ran away itself!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_071",
+   "tag": "misc",
+   "r": {
+    "ur": "لائٹ کیوں بند ہے، جانو؟",
+    "ro": "Light kyun band hai, jaanu?",
+    "en": "Why is the light off, jaanu?"
+   },
+   "b": {
+    "ur": "دن ہے، سر، بجلی بچا رہا ہوں!",
+    "ro": "Din hai, sir, bijli bacha raha hun!",
+    "en": "It is daytime sir, I am saving electricity!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_072",
+   "tag": "misc",
+   "r": {
+    "ur": "نمبر پلیٹ کہاں گئی، چھوٹو؟",
+    "ro": "Number plate kahan gayi, chhotu?",
+    "en": "Where did the number plate go, chhotu?"
+   },
+   "b": {
+    "ur": "وہ شرمیلی ہے، پیچھے چھپ گئی!",
+    "ro": "Wo sharmeeli hai, peeche chhup gayi!",
+    "en": "She is shy, she hid at the back!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_073",
+   "tag": "misc",
+   "r": {
+    "ur": "تین سواری کیوں، شہزادے؟",
+    "ro": "Teen sawari kyun, shehzaday?",
+    "en": "Why three on a bike, shehzaday?"
+   },
+   "b": {
+    "ur": "تیسرا دوست نہیں، سر، اسکول بیگ ہے!",
+    "ro": "Teesra dost nahi, sir, school bag hai!",
+    "en": "The third is no friend sir, just my school bag!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_074",
+   "tag": "misc",
+   "r": {
+    "ur": "پیچھے کون بیٹھا ہے، استاد؟",
+    "ro": "Peeche kaun baitha hai, ustaad?",
+    "en": "Who is sitting behind you, ustaad?"
+   },
+   "b": {
+    "ur": "میرا سایہ، سر، فری میں آ گیا!",
+    "ro": "Mera saya, sir, free mein aa gaya!",
+    "en": "My shadow sir, came along free!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_075",
+   "tag": "misc",
+   "r": {
+    "ur": "مرر ٹوٹا ہوا ہے، جانو!",
+    "ro": "Mirror toota hua hai, jaanu!",
+    "en": "Your mirror is broken, jaanu!"
+   },
+   "b": {
+    "ur": "ٹوٹا نہیں، سر، اب ابسٹریکٹ آرٹ ہے!",
+    "ro": "Toota nahi, sir, ab abstract art hai!",
+    "en": "Not broken sir, it is abstract art now!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_076",
+   "tag": "misc",
+   "r": {
+    "ur": "بائیک پر اسٹیکر کیا ہے، منے؟",
+    "ro": "Bike pe sticker kya hai, munna?",
+    "en": "What is the sticker on your bike, munna?"
+   },
+   "b": {
+    "ur": "مجھے مت دیکھو لکھا ہے، آپ دیکھتے کیوں ہیں!",
+    "ro": "\"Mujhe mat dekho\" likha hai, aap dekhte kyun hain!",
+    "en": "It says do not look at me, why are you looking!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_077",
+   "tag": "misc",
+   "r": {
+    "ur": "شیر جوان، زگ زیگ مت کر!",
+    "ro": "Sher-jawan, zig-zag mat kar!",
+    "en": "Lion-heart, stop zig-zagging!"
+   },
+   "b": {
+    "ur": "سیدھی روڈ سے بور ہو گیا تھا، سر!",
+    "ro": "Seedhi road se bore ho gaya tha, sir!",
+    "en": "Got bored of the straight road sir!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_078",
+   "tag": "misc",
+   "r": {
+    "ur": "فٹ پاتھ پر کیوں، استاد؟",
+    "ro": "Footpath pe kyun, ustaad?",
+    "en": "Why on the footpath, ustaad?"
+   },
+   "b": {
+    "ur": "فٹ پاتھ خالی تھا، سر، بیکار جا رہا تھا!",
+    "ro": "Footpath khali tha, sir, bekaar ja raha tha!",
+    "en": "The footpath was empty, going to waste sir!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_079",
+   "tag": "misc",
+   "r": {
+    "ur": "زیبرا کراسنگ پر کیوں، چھوٹو؟",
+    "ro": "Zebra crossing pe kyun, chhotu?",
+    "en": "Why on the zebra crossing, chhotu?"
+   },
+   "b": {
+    "ur": "زیبرا کو لفٹ دے رہا تھا، سر!",
+    "ro": "Zebra ko lift de raha tha, sir!",
+    "en": "I was giving the zebra a lift, sir!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_080",
+   "tag": "misc",
+   "r": {
+    "ur": "اسپیڈ بریکر پر اچھل کیوں، منے؟",
+    "ro": "Speed breaker pe uchhal kyun, munna?",
+    "en": "Why jump over speed breakers, munna?"
+   },
+   "b": {
+    "ur": "بائیک کو ایکسرسائز کروا رہا ہوں!",
+    "ro": "Bike ko exercise karwa raha hun!",
+    "en": "Giving the bike some exercise!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_081",
+   "tag": "misc",
+   "r": {
+    "ur": "اسپیڈ لمٹ چالیس ہے، بیٹا جی!",
+    "ro": "Speed limit chalis hai, beta ji!",
+    "en": "The speed limit is forty, beta ji!"
+   },
+   "b": {
+    "ur": "میرا چالیس، بائیک کا چالیس، باقی ہوا کا!",
+    "ro": "Mera chalis, bike ka chalis, baaqi hawa ka!",
+    "en": "Mine forty, bike's forty, the rest is the wind's!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_082",
+   "tag": "misc",
+   "r": {
+    "ur": "روڈ پر گڑھے ہیں، استاد، سنبھل!",
+    "ro": "Road pe gaddhe hain, ustaad, sambhal!",
+    "en": "There are potholes, ustaad, careful!"
+   },
+   "b": {
+    "ur": "گڑھے میرے دوست ہیں، روز ملتے ہیں!",
+    "ro": "Gaddhe mere dost hain, roz milte hain!",
+    "en": "Potholes are my friends, we meet daily!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_083",
+   "tag": "misc",
+   "r": {
+    "ur": "بارش میں کہاں، چھوٹو؟",
+    "ro": "Baarish mein kahan, chhotu?",
+    "en": "Where in the rain, chhotu?"
+   },
+   "b": {
+    "ur": "بائیک کو نہلا رہا ہوں، فری واش!",
+    "ro": "Bike ko nehla raha hun, free wash!",
+    "en": "Giving the bike a bath, free wash!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_084",
+   "tag": "misc",
+   "r": {
+    "ur": "دھند میں دکھتا نہیں، منے!",
+    "ro": "Dhund mein dikhta nahi, munna!",
+    "en": "You cannot see in the fog, munna!"
+   },
+   "b": {
+    "ur": "آپ کی سیٹی سن کے راستہ ملتا ہے!",
+    "ro": "Aap ki seeti sun ke rasta milta hai!",
+    "en": "Your whistle shows me the way!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_085",
+   "tag": "misc",
+   "r": {
+    "ur": "ٹائر میں ہوا کم ہے، جانو!",
+    "ro": "Tyre mein hawa kam hai, jaanu!",
+    "en": "The tyre is low on air, jaanu!"
+   },
+   "b": {
+    "ur": "ہوا میرے دماغ میں زیادہ ہے، سر!",
+    "ro": "Hawa mere dimagh mein zyada hai, sir!",
+    "en": "I have more air in my head, sir!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_086",
+   "tag": "misc",
+   "r": {
+    "ur": "بریک کیوں نہیں دباتا، استاد؟",
+    "ro": "Brake kyun nahi dabata, ustaad?",
+    "en": "Why do you not press the brake, ustaad?"
+   },
+   "b": {
+    "ur": "بریک نے چھٹی لی ہے، سر!",
+    "ro": "Brake ne chhutti li hai, sir!",
+    "en": "The brake took a day off, sir!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_087",
+   "tag": "misc",
+   "r": {
+    "ur": "شیر جوان، بائیک کا نام کیا ہے؟",
+    "ro": "Sher-jawan, bike ka naam kya hai?",
+    "en": "Lion-heart, what is the bike's name?"
+   },
+   "b": {
+    "ur": "بجلی، سر، مگر بل نہیں آتا!",
+    "ro": "Bijli, sir, magar bill nahi aata!",
+    "en": "Bijli, sir, but no bill comes!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_088",
+   "tag": "misc",
+   "r": {
+    "ur": "میرے ساتھ تھانے چلو، چھوٹو!",
+    "ro": "Mere saath thane chalo, chhotu!",
+    "en": "Come to the station with me, chhotu!"
+   },
+   "b": {
+    "ur": "وہاں وائی فائی ہے؟ تو سوچ لوں!",
+    "ro": "Wahan WiFi hai? To soch lun!",
+    "en": "Is there WiFi? Then I will think!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_089",
+   "tag": "misc",
+   "r": {
+    "ur": "منے، ایک سیلفی میرے ساتھ!",
+    "ro": "Munna, ek selfie mere saath!",
+    "en": "Munna, one selfie with me!"
+   },
+   "b": {
+    "ur": "پیچھے سے لیں، سر، آپ میرے پیچھے ہیں!",
+    "ro": "Peeche se lein, sir, aap mere peeche hain!",
+    "en": "Take it from behind, you are behind me anyway!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_090",
+   "tag": "misc",
+   "r": {
+    "ur": "بیٹا جی، میں تجھے پکڑ لوں گا!",
+    "ro": "Beta ji, main tujhe pakar loonga!",
+    "en": "Beta ji, I will catch you!"
+   },
+   "b": {
+    "ur": "میں فاسٹ فوڈ ہوں، سر، پکڑا نہیں جاتا!",
+    "ro": "Main fast food hun, sir, pakra nahi jata!",
+    "en": "I am fast food sir, cannot be caught!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_091",
+   "tag": "bargain",
+   "r": {
+    "ur": "رکنے کا کیا لو گے، چھوٹو؟",
+    "ro": "Rukne ka kya loge, chhotu?",
+    "en": "What will it cost to make you stop?"
+   },
+   "b": {
+    "ur": "ایک آئس کریم اور ایک چھٹی!",
+    "ro": "Ek ice-cream aur ek chhutti!",
+    "en": "One ice-cream and one holiday!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_092",
+   "tag": "bargain",
+   "r": {
+    "ur": "رک جا، منے، آئس کریم دوں گا!",
+    "ro": "Ruk ja, munna, ice-cream dunga!",
+    "en": "Stop, munna, I will buy ice-cream!"
+   },
+   "b": {
+    "ur": "دو دیں، ایک میری بائیک کی بھی!",
+    "ro": "Do dein, ek meri bike ki bhi!",
+    "en": "Buy two, one for my bike too!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_093",
+   "tag": "bargain",
+   "r": {
+    "ur": "ایک چالان معاف، رک جا، استاد!",
+    "ro": "Ek challan maaf, ruk ja, ustaad!",
+    "en": "One ticket forgiven, stop, ustaad!"
+   },
+   "b": {
+    "ur": "دو معاف کریں، تو میں سوچوں!",
+    "ro": "Do maaf karein, to main sochun!",
+    "en": "Forgive two and I will think!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_094",
+   "tag": "bargain",
+   "r": {
+    "ur": "جانو، رک جاؤ، میں تمہارا فین ہوں!",
+    "ro": "Jaanu, ruk jao, main tumhara fan hun!",
+    "en": "Jaanu, stop, I am your fan!"
+   },
+   "b": {
+    "ur": "فین ہیں تو آٹوگراف بھاگ کے لیں!",
+    "ro": "Fan hain to autograph bhaag ke lein!",
+    "en": "If you are a fan, take the autograph running!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_095",
+   "tag": "bargain",
+   "r": {
+    "ur": "میرے شیر، تم تو بہت تیز ہو!",
+    "ro": "Mere sher, tum to bohat tez ho!",
+    "en": "My lion, you are very quick!"
+   },
+   "b": {
+    "ur": "شکریہ سر، آپ بھی بہت... کوشش کرتے ہیں!",
+    "ro": "Shukriya sir, aap bhi bohat... koshish karte hain!",
+    "en": "Thanks sir, you also... try very hard!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_096",
+   "tag": "misc",
+   "r": {
+    "ur": "چھوٹو، تیرا ٹائر پھٹ گیا!",
+    "ro": "Chhotu, tera tyre phat gaya!",
+    "en": "Chhotu, your tyre burst!"
+   },
+   "b": {
+    "ur": "پھٹا نہیں، بائیک کی ہنسی نکل گئی!",
+    "ro": "Phata nahi, bike ki hansi nikal gayi!",
+    "en": "Not burst, the bike just burst out laughing!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_097",
+   "tag": "misc",
+   "r": {
+    "ur": "دھواں نکل رہا ہے، استاد!",
+    "ro": "Dhuan nikal raha hai, ustaad!",
+    "en": "Smoke is coming out, ustaad!"
+   },
+   "b": {
+    "ur": "وہ بائیک کی چائے کا دھواں ہے، سر!",
+    "ro": "Wo bike ki chai ka dhuan hai, sir!",
+    "en": "That is steam from the bike's tea, sir!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_098",
+   "tag": "misc",
+   "r": {
+    "ur": "منے، اتنی تیز، کہیں آگ لگی ہے؟",
+    "ro": "Munna, itni tez, kahin aag lagi hai?",
+    "en": "Munna, so fast, is something on fire?"
+   },
+   "b": {
+    "ur": "آگ نہیں، سر، گول گپوں کی سیل لگی ہے!",
+    "ro": "Aag nahi, sir, golgappon ki sale lagi hai!",
+    "en": "No fire sir, golgappa sale is on!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_099",
+   "tag": "misc",
+   "r": {
+    "ur": "چھوٹو، میں کل بھی آؤں گا!",
+    "ro": "Chhotu, main kal bhi aaunga!",
+    "en": "Chhotu, I will come tomorrow too!"
+   },
+   "b": {
+    "ur": "کل دوسری روڈ پر دوڑ لگائیں گے، سر!",
+    "ro": "Kal doosri road pe daud lagayenge, sir!",
+    "en": "Tomorrow we will race on another road!"
+   },
+   "idea": "original"
+  },
+  {
+   "id": "bxc_100",
+   "tag": "misc",
+   "r": {
+    "ur": "منے، کل چالان پکا ہے!",
+    "ro": "Munna, kal challan pakka hai!",
+    "en": "Munna, tomorrow the ticket is certain!"
+   },
+   "b": {
+    "ur": "کل کا کل دیکھیں گے، آج بائیک کا دن ہے!",
+    "ro": "Kal ka kal dekhein ge, aaj bike ka din hai!",
+    "en": "Tomorrow's tomorrow, today is bike day!"
+   },
+   "idea": "original"
+  }
+ ],
+ "calls": [
+  {
+   "id": "bc_01",
+   "ur": "منے، رک جا، سانس پھول گئی!",
+   "ro": "Munna, ruk ja, saans phool gayi!",
+   "en": "Munna, stop, I am out of breath!"
+  },
+  {
+   "id": "bc_02",
+   "ur": "شیر جوان، ایک منٹ، صرف ایک!",
+   "ro": "Sher-jawan, ek minute, sirf ek!",
+   "en": "Lion-heart, one minute, just one!"
+  },
+  {
+   "id": "bc_03",
+   "ur": "شہزادے، مہربانی کرو، ٹھہرو!",
+   "ro": "Shehzaday, meherbani karo, thehro!",
+   "en": "Shehzaday, be kind, wait!"
+  },
+  {
+   "id": "bc_04",
+   "ur": "چھوٹو، جوتے تنگ ہیں، رک!",
+   "ro": "Chhotu, joote tang hain, ruk!",
+   "en": "Chhotu, my shoes pinch, stop!"
+  },
+  {
+   "id": "bc_05",
+   "ur": "بیٹا جی، آئس کریم میری طرف سے!",
+   "ro": "Beta ji, ice-cream meri taraf se!",
+   "en": "Beta ji, ice-cream is on me!"
+  },
+  {
+   "id": "bc_06",
+   "ur": "استاد، آج کا چالان معاف!",
+   "ro": "Ustaad, aaj ka challan maaf!",
+   "en": "Ustaad, today's ticket is forgiven!"
+  },
+  {
+   "id": "bc_07",
+   "ur": "میرے لال، رک جاؤ، پانی پلاؤ!",
+   "ro": "Mere lal, ruk jao, pani pilao!",
+   "en": "My dear, stop, give me some water!"
+  },
+  {
+   "id": "bc_08",
+   "ur": "جانو، اتنا ظلم نہ کرو!",
+   "ro": "Jaanu, itna zulm na karo!",
+   "en": "Jaanu, do not be so cruel!"
+  },
+  {
+   "id": "bc_09",
+   "ur": "اوئے چھوٹو، میری ٹوپی گر گئی!",
+   "ro": "Oye chhotu, meri topi gir gayi!",
+   "en": "Oye chhotu, my cap fell!"
+  },
+  {
+   "id": "bc_10",
+   "ur": "چھوٹو، میری سیٹی تو سن لے!",
+   "ro": "Chhotu, meri seeti to sun le!",
+   "en": "Chhotu, at least hear my whistle!"
+  },
+  {
+   "id": "bc_11",
+   "ur": "استاد، میں تمہارا فین ہوں، رکو!",
+   "ro": "Ustaad, main tumhara fan hun, ruko!",
+   "en": "Ustaad, I am your fan, stop!"
+  },
+  {
+   "id": "bc_12",
+   "ur": "بیٹا جی، آگے راستہ بند ہے!",
+   "ro": "Beta ji, aage rasta band hai!",
+   "en": "Beta ji, the road is closed ahead!"
+  },
+  {
+   "id": "bc_13",
+   "ur": "شیر جوان، بائیک کو آرام دو!",
+   "ro": "Sher-jawan, bike ko aaram do!",
+   "en": "Lion-heart, let the bike rest!"
+  },
+  {
+   "id": "bc_14",
+   "ur": "شہزادے، چائے ٹھنڈی ہو رہی ہے!",
+   "ro": "Shehzaday, chai thandi ho rahi hai!",
+   "en": "Shehzaday, the tea is getting cold!"
+  },
+  {
+   "id": "bc_15",
+   "ur": "منے، آدھا چالان، رک جا!",
+   "ro": "Munna, aadha challan, ruk ja!",
+   "en": "Munna, half a ticket, just stop!"
+  },
+  {
+   "id": "bc_16",
+   "ur": "چھوٹو، سموسہ تیرا، رک جاؤ!",
+   "ro": "Chhotu, samosa tera, ruk jao!",
+   "en": "Chhotu, the samosa is yours, stop!"
+  },
+  {
+   "id": "bc_17",
+   "ur": "استاد، میری ڈیوٹی ختم ہونے دو!",
+   "ro": "Ustaad, meri duty khatam hone do!",
+   "en": "Ustaad, let my duty end first!"
+  },
+  {
+   "id": "bc_18",
+   "ur": "میرے لال، ہیلمٹ تو پہن لے!",
+   "ro": "Mere lal, helmet to pehen le!",
+   "en": "My dear, at least wear a helmet!"
+  },
+  {
+   "id": "bc_19",
+   "ur": "جانو، اسپیڈ کم، صحت زیادہ!",
+   "ro": "Jaanu, speed kam, sehat zyada!",
+   "en": "Jaanu, less speed, more health!"
+  },
+  {
+   "id": "bc_20",
+   "ur": "بیٹا جی، میٹرو بھی تھک گئی!",
+   "ro": "Beta ji, Metro bhi thak gayi!",
+   "en": "Beta ji, even the Metro got tired!"
+  },
+  {
+   "id": "bc_21",
+   "ur": "منے، مجھے بھی بٹھا لے، تھک گیا!",
+   "ro": "Munna, mujhe bhi bitha le, thak gaya!",
+   "en": "Munna, give me a ride, I am tired!"
+  },
+  {
+   "id": "bc_22",
+   "ur": "چھوٹو، میں ہار مانتا ہوں، رکو!",
+   "ro": "Chhotu, main haar maanta hun, ruko!",
+   "en": "Chhotu, I give up, stop!"
+  },
+  {
+   "id": "bc_23",
+   "ur": "شہزادے، کیمرہ دیکھ رہا ہے!",
+   "ro": "Shehzaday, camera dekh raha hai!",
+   "en": "Shehzaday, the camera is watching!"
+  },
+  {
+   "id": "bc_24",
+   "ur": "شیر جوان، بس ایک سیلفی، پھر جاؤ!",
+   "ro": "Sher-jawan, bas ek selfie, phir jao!",
+   "en": "Lion-heart, one selfie, then go!"
+  },
+  {
+   "id": "bc_25",
+   "ur": "استاد، تمہارا نام کیا ہے؟",
+   "ro": "Ustaad, tumhara naam kya hai?",
+   "en": "Ustaad, what is your name?"
+  },
+  {
+   "id": "bc_26",
+   "ur": "اوئے منے، سگنل لال ہے!",
+   "ro": "Oye munna, signal laal hai!",
+   "en": "Oye munna, the signal is red!"
+  },
+  {
+   "id": "bc_27",
+   "ur": "بیٹا جی، آگے گڑھا ہے!",
+   "ro": "Beta ji, aage gaddha hai!",
+   "en": "Beta ji, pothole ahead!"
+  },
+  {
+   "id": "bc_28",
+   "ur": "میرے لال، ایک دفعہ تو رک!",
+   "ro": "Mere lal, ek dafa to ruk!",
+   "en": "My dear, stop just once!"
+  },
+  {
+   "id": "bc_29",
+   "ur": "جانو، میں جوتے اتار دوں؟",
+   "ro": "Jaanu, main joote utaar doon?",
+   "en": "Jaanu, shall I take my shoes off?"
+  },
+  {
+   "id": "bc_30",
+   "ur": "چھوٹو، میری ٹانگ جواب دے گئی!",
+   "ro": "Chhotu, meri tang jawab de gayi!",
+   "en": "Chhotu, my leg gave up!"
+  },
+  {
+   "id": "bc_31",
+   "ur": "منے، چالان نہیں، صرف ہیلو!",
+   "ro": "Munna, challan nahi, sirf hello!",
+   "en": "Munna, no ticket, just hello!"
+  },
+  {
+   "id": "bc_32",
+   "ur": "استاد، تم جیتے، میں ہارا!",
+   "ro": "Ustaad, tum jeete, main haara!",
+   "en": "Ustaad, you won, I lost!"
+  },
+  {
+   "id": "bc_33",
+   "ur": "چھوٹو، بائیک کی ٹنکی دیکھ لو!",
+   "ro": "Chhotu, bike ki tanki dekh lo!",
+   "en": "Chhotu, check the bike's tank!"
+  },
+  {
+   "id": "bc_34",
+   "ur": "شیر جوان، مارگلہ دور ہے، رکو!",
+   "ro": "Sher-jawan, Margalla door hai, ruko!",
+   "en": "Lion-heart, Margalla is far, stop!"
+  },
+  {
+   "id": "bc_35",
+   "ur": "منے، مجھ سے تیز تو ہوا بھی نہیں!",
+   "ro": "Munna, mujhse tez to hawa bhi nahi!",
+   "en": "Munna, not even the wind is faster than you!"
+  },
+  {
+   "id": "bc_36",
+   "ur": "اوئے استاد، امی بلا رہی ہیں!",
+   "ro": "Oye ustaad, ammi bula rahi hain!",
+   "en": "Oye ustaad, your mother is calling!"
+  },
+  {
+   "id": "bc_37",
+   "ur": "بیٹا جی، کچھ نہیں کہوں گا، رکو!",
+   "ro": "Beta ji, kuch nahi kahunga, ruko!",
+   "en": "Beta ji, I will say nothing, stop!"
+  },
+  {
+   "id": "bc_38",
+   "ur": "جانو، ملنے آیا ہوں، پکڑنے نہیں!",
+   "ro": "Jaanu, milne aaya hun, pakarne nahi!",
+   "en": "Jaanu, I came to meet, not catch!"
+  },
+  {
+   "id": "bc_39",
+   "ur": "میرے لال، بائیک تیز، دل چھوٹا!",
+   "ro": "Mere lal, bike tez, dil chhota!",
+   "en": "My dear, fast bike, small heart!"
+  },
+  {
+   "id": "bc_40",
+   "ur": "چھوٹو، میرے جوتے کو انتظار ہے!",
+   "ro": "Chhotu, mere joote ko intezar hai!",
+   "en": "Chhotu, my shoes are waiting for you!"
+  },
+  {
+   "id": "bc_41",
+   "ur": "منے، آج کے لیے بس کرو!",
+   "ro": "Munna, aaj ke liye bas karo!",
+   "en": "Munna, enough for today!"
+  },
+  {
+   "id": "bc_42",
+   "ur": "استاد، ایک وہیلی دکھا کے رکو!",
+   "ro": "Ustaad, ek wheelie dikha ke ruko!",
+   "en": "Ustaad, show one wheelie, then stop!"
+  },
+  {
+   "id": "bc_43",
+   "ur": "شیر جوان، میں بھی بیٹھ جاؤں؟",
+   "ro": "Sher-jawan, main bhi baith jaun?",
+   "en": "Lion-heart, may I hop on too?"
+  },
+  {
+   "id": "bc_44",
+   "ur": "بیٹا جی، رکشے والے ہنس رہے ہیں!",
+   "ro": "Beta ji, rickshaw wale hans rahe hain!",
+   "en": "Beta ji, the rickshaw drivers are laughing!"
+  },
+  {
+   "id": "bc_45",
+   "ur": "چھوٹو، میری ٹوپی اٹھا دو!",
+   "ro": "Chhotu, meri topi utha do!",
+   "en": "Chhotu, pick up my cap!"
+  },
+  {
+   "id": "bc_46",
+   "ur": "میرے شیر، رک جا، شاباش دینی ہے!",
+   "ro": "Mere sher, ruk ja, shabash dena hai!",
+   "en": "My lion, stop, I want to praise you!"
+  },
+  {
+   "id": "bc_47",
+   "ur": "جانو، ناشتہ میری طرف سے!",
+   "ro": "Jaanu, naashta meri taraf se!",
+   "en": "Jaanu, breakfast is on me!"
+  },
+  {
+   "id": "bc_48",
+   "ur": "منے، پیٹرول پمپ تک چلتے ہیں!",
+   "ro": "Munna, petrol pump tak chalte hain!",
+   "en": "Munna, let us walk to the petrol pump!"
+  },
+  {
+   "id": "bc_49",
+   "ur": "استاد، میرا سانس کا کارڈ ختم!",
+   "ro": "Ustaad, mera saans ka card khatam!",
+   "en": "Ustaad, my breath balance is finished!"
+  },
+  {
+   "id": "bc_50",
+   "ur": "بیٹا جی، میرے لیے ایک چکر!",
+   "ro": "Beta ji, mere liye ek chakkar!",
+   "en": "Beta ji, one round for me!"
+  },
+  {
+   "id": "bc_51",
+   "ur": "شہزادے، ڈی چوک پر ملتے ہیں!",
+   "ro": "Shehzaday, D-Chowk pe milte hain!",
+   "en": "Shehzaday, meet you at D-Chowk!"
+  },
+  {
+   "id": "bc_52",
+   "ur": "شیر جوان، دھوپ تیز ہے، رکو!",
+   "ro": "Sher-jawan, dhoop tez hai, ruko!",
+   "en": "Lion-heart, the sun is harsh, stop!"
+  },
+  {
+   "id": "bc_53",
+   "ur": "منے، ایک کولڈ ڈرنک، ایک چالان!",
+   "ro": "Munna, ek cold drink, ek challan!",
+   "en": "Munna, one cold drink, one ticket!"
+  },
+  {
+   "id": "bc_54",
+   "ur": "میرے لال، مجھے بھی دھوپ لگ رہی!",
+   "ro": "Mere lal, mujhe bhi dhoop lag rahi!",
+   "en": "My dear, I am feeling the sun too!"
+  },
+  {
+   "id": "bc_55",
+   "ur": "استاد، تم تو بجلی ہو، رکو!",
+   "ro": "Ustaad, tum to bijli ho, ruko!",
+   "en": "Ustaad, you are lightning, stop!"
+  },
+  {
+   "id": "bc_56",
+   "ur": "جانو، ایک ہاتھ دو، میں بھی آؤں!",
+   "ro": "Jaanu, ek haath do, main bhi aaun!",
+   "en": "Jaanu, give me a hand, I will come too!"
+  },
+  {
+   "id": "bc_57",
+   "ur": "چھوٹو، رک جا، میں گر جاؤں گا!",
+   "ro": "Chhotu, ruk ja, main gir jaunga!",
+   "en": "Chhotu, stop, I will fall!"
+  },
+  {
+   "id": "bc_58",
+   "ur": "چھوٹو، ایک اور چکر، پھر رک جانا!",
+   "ro": "Chhotu, ek aur chakkar, phir ruk jana!",
+   "en": "Chhotu, one more round, then stop!"
+  },
+  {
+   "id": "bc_59",
+   "ur": "منے، میرے لیے بھی ہیلمٹ لانا!",
+   "ro": "Munna, mere liye bhi helmet laana!",
+   "en": "Munna, bring a helmet for me too!"
+  },
+  {
+   "id": "bc_60",
+   "ur": "استاد، تھوڑا آہستہ، میں بوڑھا ہوں!",
+   "ro": "Ustaad, thora aahista, main boorha hun!",
+   "en": "Ustaad, slower please, I am old!"
+  }
+ ]
+}

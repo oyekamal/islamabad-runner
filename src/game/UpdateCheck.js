@@ -20,7 +20,11 @@ export class UpdateCheck {
   constructor(ui) {
     this.ui = ui;
     this.installReady = false;
+    this.info = null;          // last getAppUpdateInfo() that said an update exists
   }
+
+  /** Home-screen strip state: 'none' | 'available' | 'downloading' | 'ready' (see UI._updateStripHtml). */
+  _set(state) { this.ui.setUpdateState?.(state); }
 
   /** Call once, shortly after boot. Never throws — a failed check just means no update this run. */
   async checkOnLaunch() {
@@ -33,7 +37,9 @@ export class UpdateCheck {
         await AppUpdate.performImmediateUpdate();   // blocks until the user updates or cancels
         return;
       }
-      if (info.flexibleUpdateAllowed) await this._startFlexible();
+      // Tell the player first; the download starts when they tap Update (startNow), not behind their back.
+      this.info = info;
+      if (info.flexibleUpdateAllowed || info.immediateUpdateAllowed) this._set('available');
     } catch (e) { /* dev server, web build, iOS, or Play Store unreachable — nothing to do */ }
   }
 
@@ -44,11 +50,20 @@ export class UpdateCheck {
         // finished (nothing to prompt). Mixing these up would fire the "restart" toast too early.
         if (state.installStatus === FlexibleUpdateInstallStatus.DOWNLOADED) {
           this.installReady = true;
-          this.ui.toastUpdateReady?.();
+          this._set('ready');
         }
       });
+      this._set('downloading');
       await AppUpdate.startFlexibleUpdate();
-    } catch (e) { /* user declined, or the store call failed — fine, no update this session */ }
+    } catch (e) { this._set(this.installReady ? 'ready' : 'available'); /* user declined, or the store call failed — offer again */ }
+  }
+
+  /** Player tapped "Update" on the home-screen strip. */
+  async startNow() {
+    try {
+      if (this.info?.flexibleUpdateAllowed !== false) await this._startFlexible();
+      else if (this.info?.immediateUpdateAllowed) await AppUpdate.performImmediateUpdate();
+    } catch (e) { this._set('available'); }
   }
 
   /** "Check for updates" row in Settings. Returns a short status string for the UI to show. */

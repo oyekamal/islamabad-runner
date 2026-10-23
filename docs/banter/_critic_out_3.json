@@ -1,0 +1,358 @@
+[
+ {
+  "id": "bxc_076",
+  "tier": "A",
+  "reason": "Rickshaw-sticker flip, instant surprise when heard.",
+  "fix": null
+ },
+ {
+  "id": "bxb_062",
+  "tier": "B",
+  "reason": "Relatable exam gag, familiar but lands.",
+  "fix": null
+ },
+ {
+  "id": "bxc_009",
+  "tier": "B",
+  "reason": "Daman-e-Koh WiFi is a good local image, setup is slightly forced.",
+  "fix": null
+ },
+ {
+  "id": "bxc_045",
+  "tier": "B",
+  "reason": "Turn-the-tables works but is mild.",
+  "fix": null
+ },
+ {
+  "id": "bxb_019",
+  "tier": "A",
+  "reason": "Ammi's chappal aim from outside the room is a real repeatable image.",
+  "fix": null
+ },
+ {
+  "id": "bxa_029",
+  "tier": "B",
+  "reason": "Shoelace deflection is neat but a known trope.",
+  "fix": null
+ },
+ {
+  "id": "bxb_046",
+  "tier": "C",
+  "reason": "Predictable pass-the-blame reply.",
+  "fix": null
+ },
+ {
+  "id": "bxa_058",
+  "tier": "A",
+  "reason": "Naqal ko bhi aqal chahiye is a proper turn.",
+  "fix": null
+ },
+ {
+  "id": "bxb_033",
+  "tier": "B",
+  "reason": "Last-suck mango stone is cute and visual.",
+  "fix": null
+ },
+ {
+  "id": "bxc_093",
+  "tier": "DROP",
+  "reason": "Haggling over forgiven tickets reads as bribery-style bargaining.",
+  "fix": null
+ },
+ {
+  "id": "bxc_015",
+  "tier": "C",
+  "reason": "Reply does not connect to the question, punchline is vague.",
+  "fix": null
+ },
+ {
+  "id": "bxb_083",
+  "tier": "A",
+  "reason": "Delivery charges as a person is a sharp modern surprise.",
+  "fix": {
+   "b": {
+    "ur": "نہیں جی، میں ڈیلیوری چارجز ہوں، دیکھ کر سب پریشان ہو جاتے ہیں!",
+    "ro": "Nahi ji, main delivery charges hoon, dekh kar sab pareshan ho jaate hain!"
+   }
+  }
+ },
+ {
+  "id": "bxa_055",
+  "tier": "A",
+  "reason": "Ammi's five minutes is universally recognised and the question back lands.",
+  "fix": null
+ },
+ {
+  "id": "bxc_088",
+  "tier": "B",
+  "reason": "WiFi at the station is a fair callback joke, a bit stock.",
+  "fix": null
+ },
+ {
+  "id": "bxa_010",
+  "tier": "B",
+  "reason": "Tonight will be long is a decent exam-night turn.",
+  "fix": null
+ },
+ {
+  "id": "bxc_006",
+  "tier": "B",
+  "reason": "Cap as helmet's little sister is charming when heard.",
+  "fix": null
+ },
+ {
+  "id": "bxc_025",
+  "tier": "C",
+  "reason": "Philosophy is predictable and flat.",
+  "fix": null
+ },
+ {
+  "id": "bxc_058",
+  "tier": "C",
+  "reason": "Race-the-bus is obvious and low surprise.",
+  "fix": null
+ },
+ {
+  "id": "bxa_082",
+  "tier": "B",
+  "reason": "Road is crooked is a classic deflection that still works.",
+  "fix": null
+ },
+ {
+  "id": "bxb_073",
+  "tier": "B",
+  "reason": "Meeting-could-be-an-email is a known meme, fine but adult-flavoured.",
+  "fix": null
+ },
+ {
+  "id": "bxa_059",
+  "tier": "B",
+  "reason": "Looking is free is cheeky and clear.",
+  "fix": null
+ },
+ {
+  "id": "bxb_078",
+  "tier": "C",
+  "reason": "Form-filling punchline is generic.",
+  "fix": null
+ },
+ {
+  "id": "bxa_041",
+  "tier": "A",
+  "reason": "Pothole as an old friend met daily is a genuinely Pakistani laugh.",
+  "fix": null
+ },
+ {
+  "id": "bxa_054",
+  "tier": "A",
+  "reason": "Monday school beats outrunning the ranger, strong rule-of-contrast ending.",
+  "fix": null
+ },
+ {
+  "id": "bxb_084",
+  "tier": "A",
+  "reason": "One golgappa becoming fifteen is instantly repeatable.",
+  "fix": null
+ },
+ {
+  "id": "bxb_039",
+  "tier": "B",
+  "reason": "Live commentary is fun, a bit wordy for audio.",
+  "fix": null
+ },
+ {
+  "id": "bxc_011",
+  "tier": "B",
+  "reason": "Easy instalments is a decent shop-culture joke.",
+  "fix": null
+ },
+ {
+  "id": "bxb_052",
+  "tier": "DROP",
+  "reason": "Blown-up team line is confusing and touches violence.",
+  "fix": null
+ },
+ {
+  "id": "bxb_013",
+  "tier": "B",
+  "reason": "Abbu's voice reaches here is warm and relatable.",
+  "fix": null
+ },
+ {
+  "id": "bxb_011",
+  "tier": "B",
+  "reason": "Neighbour's WiFi hello is mildly funny, slightly cheeky about freeloading.",
+  "fix": null
+ },
+ {
+  "id": "bxa_056",
+  "tier": "B",
+  "reason": "Running to pakora smell is cute but not a hard punchline.",
+  "fix": null
+ },
+ {
+  "id": "bxa_044",
+  "tier": "B",
+  "reason": "Name in register means homework is a good kid logic.",
+  "fix": null
+ },
+ {
+  "id": "bxb_009",
+  "tier": "B",
+  "reason": "Net dies at payment is relatable, slightly long.",
+  "fix": null
+ },
+ {
+  "id": "bxa_080",
+  "tier": "B",
+  "reason": "Petrol-to-next-chowk is a decent tag.",
+  "fix": null
+ },
+ {
+  "id": "bxa_070",
+  "tier": "B",
+  "reason": "No early waking is relatable if predictable.",
+  "fix": {
+   "b": {
+    "ur": "ایسا کام جس میں صبح اٹھنا نہ پڑے!",
+    "ro": "Aisa kaam jis mein subah uthna na pare!"
+   }
+  }
+ },
+ {
+  "id": "bxc_044",
+  "tier": "B",
+  "reason": "Seedha pun is simple but works aloud.",
+  "fix": null
+ },
+ {
+  "id": "bxc_039",
+  "tier": "C",
+  "reason": "Same-answer reply is flat and obvious.",
+  "fix": null
+ },
+ {
+  "id": "bxa_011",
+  "tier": "B",
+  "reason": "Signal only on the roof is a good local detail.",
+  "fix": null
+ },
+ {
+  "id": "bxa_043",
+  "tier": "C",
+  "reason": "Ask the bike is weak and the grammar muddled.",
+  "fix": {
+   "b": {
+    "ur": "بائیک مجھ سے بڑی ہے، عمر خود اسی سے پوچھ لیں!",
+    "ro": "Bike mujh se badi hai, umar khud usi se poochh len!"
+   }
+  }
+ },
+ {
+  "id": "bxb_066",
+  "tier": "B",
+  "reason": "Ammi's little tea as a whole pot is a good exaggeration.",
+  "fix": null
+ },
+ {
+  "id": "bxb_037",
+  "tier": "A",
+  "reason": "Chacha claiming he played that shot is a very recognisable punchline.",
+  "fix": null
+ },
+ {
+  "id": "bxa_063",
+  "tier": "B",
+  "reason": "Likes before hero is a modern teen beat.",
+  "fix": null
+ },
+ {
+  "id": "bxc_091",
+  "tier": "DROP",
+  "reason": "Ranger asking what it costs to stop reads as bribery.",
+  "fix": null
+ },
+ {
+  "id": "bxb_030",
+  "tier": "C",
+  "reason": "Raita-versus-biryani is a non sequitur.",
+  "fix": {
+   "b": {
+    "ur": "پیزا کے ساتھ رائتا نہیں ہوتا، بریانی ہی ٹھیک ہے!",
+    "ro": "Pizza ke saath raita nahi hota, biryani hi theek hai!"
+   }
+  }
+ },
+ {
+  "id": "bxc_060",
+  "tier": "B",
+  "reason": "Parking is expensive is a cheeky excuse that lands.",
+  "fix": null
+ },
+ {
+  "id": "bxb_055",
+  "tier": "A",
+  "reason": "Ranger as background dancer in his reel is a sharp image.",
+  "fix": null
+ },
+ {
+  "id": "bxb_006",
+  "tier": "B",
+  "reason": "Generator can't hear is relatable but known.",
+  "fix": null
+ },
+ {
+  "id": "bxa_027",
+  "tier": "B",
+  "reason": "Bell has rung is a decent flip.",
+  "fix": null
+ },
+ {
+  "id": "bxa_079",
+  "tier": "A",
+  "reason": "You stop and I go is a clean surprise reversal.",
+  "fix": null
+ },
+ {
+  "id": "bxb_018",
+  "tier": "A",
+  "reason": "Nothing happened means everything happened is painfully recognisable.",
+  "fix": null
+ },
+ {
+  "id": "bxa_012",
+  "tier": "A",
+  "reason": "Homework buffering at ninety-nine percent is instantly funny aloud.",
+  "fix": null
+ },
+ {
+  "id": "bxa_032",
+  "tier": "B",
+  "reason": "Free trainer is cheeky and fine.",
+  "fix": null
+ },
+ {
+  "id": "bxa_047",
+  "tier": "B",
+  "reason": "Advice lasts longer than a ticket is a good grumble.",
+  "fix": null
+ },
+ {
+  "id": "bxa_045",
+  "tier": "B",
+  "reason": "Off-key whistle is playful.",
+  "fix": null
+ },
+ {
+  "id": "bxc_008",
+  "tier": "A",
+  "reason": "Regular customer discount on tickets is a crisp absurd turn.",
+  "fix": null
+ },
+ {
+  "id": "bxc_023",
+  "tier": "B",
+  "reason": "Bike did not stop is a decent pun on stopping.",
+  "fix": null
+ }
+]

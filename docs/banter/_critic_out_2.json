@@ -1,0 +1,347 @@
+[
+ {
+  "id": "bxa_040",
+  "tier": "A",
+  "reason": "reverse gear sold for pakoras is a real surprise.",
+  "fix": null
+ },
+ {
+  "id": "bxc_037",
+  "tier": "C",
+  "reason": "predictable excuse with no turn.",
+  "fix": null
+ },
+ {
+  "id": "bxb_070",
+  "tier": "A",
+  "reason": "ladder reply is an unexpected pivot.",
+  "fix": null
+ },
+ {
+  "id": "bxb_023",
+  "tier": "A",
+  "reason": "rishta fear is instantly relatable.",
+  "fix": null
+ },
+ {
+  "id": "bxc_096",
+  "tier": "C",
+  "reason": "pun is forced.",
+  "fix": null
+ },
+ {
+  "id": "bxa_050",
+  "tier": "C",
+  "reason": "\"pehli baar?\" is confusing when heard.",
+  "fix": null
+ },
+ {
+  "id": "bxa_023",
+  "tier": "A",
+  "reason": "Google ignoring the wall lands cleanly.",
+  "fix": null
+ },
+ {
+  "id": "bxb_016",
+  "tier": "A",
+  "reason": "AC bill callback to the proverb is sharp.",
+  "fix": null
+ },
+ {
+  "id": "bxc_030",
+  "tier": "C",
+  "reason": "flat, bike checking the gap is weak.",
+  "fix": null
+ },
+ {
+  "id": "bxc_021",
+  "tier": "B",
+  "reason": "decent self-deprecating twist.",
+  "fix": null
+ },
+ {
+  "id": "bxb_028",
+  "tier": "B",
+  "reason": "relatable wedding order.",
+  "fix": null
+ },
+ {
+  "id": "bxb_071",
+  "tier": "C",
+  "reason": "logic hole, he arrives by bike anyway.",
+  "fix": null
+ },
+ {
+  "id": "bxc_078",
+  "tier": "B",
+  "reason": "footpath going to waste is fair.",
+  "fix": null
+ },
+ {
+  "id": "bxc_069",
+  "tier": "C",
+  "reason": "bike song is generic.",
+  "fix": null
+ },
+ {
+  "id": "bxb_077",
+  "tier": "B",
+  "reason": "signal pun works by ear.",
+  "fix": null
+ },
+ {
+  "id": "bxb_086",
+  "tier": "B",
+  "reason": "relatable but familiar.",
+  "fix": null
+ },
+ {
+  "id": "bxb_014",
+  "tier": "B",
+  "reason": "fine dad-hypocrisy beat.",
+  "fix": null
+ },
+ {
+  "id": "bxc_074",
+  "tier": "B",
+  "reason": "free shadow is mild but cute.",
+  "fix": null
+ },
+ {
+  "id": "bxb_007",
+  "tier": "C",
+  "reason": "ranger line is nonsense and punchline is a utility grumble.",
+  "fix": null
+ },
+ {
+  "id": "bxa_052",
+  "tier": "B",
+  "reason": "reel comparison is current but expected.",
+  "fix": null
+ },
+ {
+  "id": "bxb_010",
+  "tier": "A",
+  "reason": "coverage area line is a crisp familiar-turned-fresh punch.",
+  "fix": null
+ },
+ {
+  "id": "bxa_084",
+  "tier": "B",
+  "reason": "gossip jab is okay.",
+  "fix": null
+ },
+ {
+  "id": "bxb_080",
+  "tier": "B",
+  "reason": "noise not listening is mild.",
+  "fix": null
+ },
+ {
+  "id": "bxa_069",
+  "tier": "A",
+  "reason": "mother chasing you is a real turn.",
+  "fix": null
+ },
+ {
+  "id": "bxb_061",
+  "tier": "A",
+  "reason": "sofa gravity is a genuine surprise.",
+  "fix": null
+ },
+ {
+  "id": "bxa_002",
+  "tier": "B",
+  "reason": "meter on leave is fine.",
+  "fix": null
+ },
+ {
+  "id": "bxa_022",
+  "tier": "A",
+  "reason": "phone running me inverts well.",
+  "fix": null
+ },
+ {
+  "id": "bxb_017",
+  "tier": "A",
+  "reason": "full-name dread is universal but ranger line must set it up.",
+  "fix": {
+   "r": {
+    "ur": "رکو بیٹا جی، امی نے پورے نام سے بلایا ہے!",
+    "ro": "Ruko beta ji, ammi ne poore naam se bulaya hai!"
+   },
+   "b": {
+    "ur": "پورے نام سے؟ پھر تو میں سیدھا شہر سے باہر بھاگوں!",
+    "ro": "Poore naam se? Phir to main seedha sheher se bahar bhaagoon!"
+   }
+  }
+ },
+ {
+  "id": "bxc_051",
+  "tier": "B",
+  "reason": "small but warm.",
+  "fix": null
+ },
+ {
+  "id": "bxc_001",
+  "tier": "B",
+  "reason": "helmet resting is cute.",
+  "fix": null
+ },
+ {
+  "id": "bxc_071",
+  "tier": "C",
+  "reason": "obvious and daytime logic is thin.",
+  "fix": null
+ },
+ {
+  "id": "bxb_067",
+  "tier": "C",
+  "reason": "loading screen metaphor muddled by ear.",
+  "fix": null
+ },
+ {
+  "id": "bxa_089",
+  "tier": "A",
+  "reason": "energy-saving mode is a clean surprise.",
+  "fix": null
+ },
+ {
+  "id": "bxc_100",
+  "tier": "C",
+  "reason": "stock phrase.",
+  "fix": null
+ },
+ {
+  "id": "bxb_032",
+  "tier": "B",
+  "reason": "mango friend is relatable.",
+  "fix": null
+ },
+ {
+  "id": "bxc_057",
+  "tier": "C",
+  "reason": "name pun is out of nowhere.",
+  "fix": null
+ },
+ {
+  "id": "bxc_012",
+  "tier": "B",
+  "reason": "collecting the set is decent.",
+  "fix": null
+ },
+ {
+  "id": "bxb_082",
+  "tier": "B",
+  "reason": "wedding rishta fear is ok.",
+  "fix": null
+ },
+ {
+  "id": "bxc_022",
+  "tier": "B",
+  "reason": "winking light is cute.",
+  "fix": null
+ },
+ {
+  "id": "bxa_019",
+  "tier": "A",
+  "reason": "rush to arrive late is a real inversion.",
+  "fix": null
+ },
+ {
+  "id": "bxa_088",
+  "tier": "C",
+  "reason": "repeats the abbu electricity bill gag.",
+  "fix": null
+ },
+ {
+  "id": "bxa_021",
+  "tier": "B",
+  "reason": "horn revenge is fun.",
+  "fix": null
+ },
+ {
+  "id": "bxc_077",
+  "tier": "C",
+  "reason": "predictable.",
+  "fix": null
+ },
+ {
+  "id": "bxb_060",
+  "tier": "B",
+  "reason": "gym owners helped is a known joke.",
+  "fix": null
+ },
+ {
+  "id": "bxb_047",
+  "tier": "A",
+  "reason": "Murree Road locals will repeat it.",
+  "fix": null
+ },
+ {
+  "id": "bxa_016",
+  "tier": "B",
+  "reason": "ranger panting gag works.",
+  "fix": null
+ },
+ {
+  "id": "bxc_097",
+  "tier": "C",
+  "reason": "forced chai image.",
+  "fix": null
+ },
+ {
+  "id": "bxb_059",
+  "tier": "B",
+  "reason": "samosa protein is relatable.",
+  "fix": null
+ },
+ {
+  "id": "bxb_054",
+  "tier": "B",
+  "reason": "gamer lag/ping line is niche.",
+  "fix": null
+ },
+ {
+  "id": "bxa_037",
+  "tier": "B",
+  "reason": "jab lands but mean-ish.",
+  "fix": null
+ },
+ {
+  "id": "bxb_053",
+  "tier": "A",
+  "reason": "respawn line is sharp.",
+  "fix": null
+ },
+ {
+  "id": "bxc_024",
+  "tier": "C",
+  "reason": "flat.",
+  "fix": null
+ },
+ {
+  "id": "bxc_038",
+  "tier": "C",
+  "reason": "flat.",
+  "fix": null
+ },
+ {
+  "id": "bxc_043",
+  "tier": "C",
+  "reason": "echo gag is weak.",
+  "fix": null
+ },
+ {
+  "id": "bxa_030",
+  "tier": "B",
+  "reason": "dhakka reversal is fine.",
+  "fix": null
+ },
+ {
+  "id": "bxa_025",
+  "tier": "B",
+  "reason": "out-of-breath uncle is ok.",
+  "fix": null
+ }
+]

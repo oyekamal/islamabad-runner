@@ -237,6 +237,8 @@ export class UI {
     this.game = game;
     game.on('tapToPlay', () => this.startFromMenu());
     game.on('hud', (d) => this.updateHUD(d));
+    game.on('banter', (d) => this.showBanter(d));
+    game.on('banterHide', () => this.hideBanter());
     game.on('coins', () => {});
     game.on('powerup', ({ kind, duration }) => { this.toast(PU_NAME[kind].toUpperCase() + '!'); this._ensureBar(kind, duration); });
     game.on('powerupEnd', (k) => this._removeBar(k));
@@ -334,12 +336,13 @@ export class UI {
         <span class="pill"><i class="ico coin">$</i>${fmt(s.coins)}</span>
         <span class="pill"><i class="ico key">⚷</i>${s.keys}</span>
         <span class="spacer"></span>
-        ${this._weatherBadgeHtml()}
         <button class="icon-btn" data-act="settings" aria-label="Settings">⚙</button>
       </div>
+      ${this._updateStripHtml()}
       <div class="center" data-act="play">
         <div class="logo fade-in"><span class="l1">ISLAMABAD</span><span class="l2">RUNNER</span></div>
         <div class="high">Best: ${fmt(s.highScore)} pts · ${fmt(s.bestDistance)} m</div>
+        ${this._weatherBadgeHtml()}
         <div class="spacer"></div>
         <div class="tap-to-play">TAP TO PLAY</div>
         <div class="char-name"><span class="char-label">Rider</span> ${char.name}</div>
@@ -373,6 +376,8 @@ export class UI {
       else if (act === 'records') this.showRecords();
       else if (act === 'settings') this.showSettings();
       else if (act === 'edit-name') this.showNameEditor();
+      else if (act === 'update-now') { this.setUpdateState('downloading'); this.updates?.startNow(); }
+      else if (act === 'update-restart') this.updates?.completeInstall();
       else if (act === 'toggle-headstart') { if (s.headstarts > 0) { this.prerun.headstart = !this.prerun.headstart; this.showMenu(); } else this.showShop('items'); }
       else if (act === 'toggle-booster') { if (s.scoreBoosters > 0) { this.prerun.booster = !this.prerun.booster; this.showMenu(); } else this.showShop('items'); }
     });
@@ -558,14 +563,30 @@ export class UI {
   /** Persistent, dismissible banner shown once a background update has finished downloading.
    *  Deliberately not a self-dismissing toast: this should stay put until the player acts, since
    *  it can appear mid-menu-browsing and easy to miss otherwise. */
-  toastUpdateReady() {
-    if (this.root.querySelector('.update-banner')) return;   // don't stack duplicates
-    const el = h(`<div class="update-banner"><span>Update ready</span><button class="btn small" data-act="restart">Restart</button><button class="icon-btn" data-act="dismiss">✕</button></div>`);
-    el.addEventListener('click', (e) => {
-      if (e.target.closest('[data-act="restart"]')) this.updates?.completeInstall();
-      if (e.target.closest('[data-act="dismiss"]')) el.remove();
-    });
-    this.root.appendChild(el);
+  /** Caption bubble for the ranger/rider banter (Banter.js). One bubble at a time, replaced line by line. */
+  showBanter({ who, text }) {
+    this.hideBanter();
+    const el = h(`<div class="banter ${who}" role="status"><i>${who === 'ranger' ? 'RANGER' : 'RIDER'}</i><span>${escHtml(text)}</span></div>`);
+    (this.hud || this.root).appendChild(el);
+    this._banterEl = el;
+  }
+  hideBanter() { if (this._banterEl) { this._banterEl.remove(); this._banterEl = null; } }
+
+  toastUpdateReady() { this.setUpdateState('ready'); }
+
+  /** Play Store update state for the home-screen strip: 'none' | 'available' | 'downloading' | 'ready'. */
+  setUpdateState(state) {
+    this.updateState = state;
+    if (this.root.querySelector('#menu') && !this.root.querySelector('.name-input')) this.showMenu();
+  }
+
+  _updateStripHtml() {
+    switch (this.updateState) {
+      case 'available': return '<button class="update-strip" data-act="update-now"><span>⬆ New version available</span><b>Update</b></button>';
+      case 'downloading': return '<div class="update-strip busy"><span>⬇ Downloading update…</span></div>';
+      case 'ready': return '<button class="update-strip ready" data-act="update-restart"><span>✔ Update ready</span><b>Restart</b></button>';
+      default: return '';
+    }
   }
 
   toast(text, cls = '') {

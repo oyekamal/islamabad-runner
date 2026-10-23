@@ -13,6 +13,9 @@ const MIN_GAP = 1.8;        // seconds between ANY two voice lines, so they punc
 // few seconds), so the frequent ones need their own, longer gap or they turn into chatter.
 const TRIGGER_GAP = { powerup: 6, closeCall: 5, dizzy: 6, turbo: 4, milestone: 0, highScore: 0, death: 0, revive: 0, rpsWin: 0, rpsLose: 0 };
 const BASE = 'voice/';
+const BN_BASE = 'voice/bn/';   // ranger/rider banter clips (tools/voice-banter.py)
+// lines that must never be swallowed by a banter exchange or the MIN_GAP: they are the run's big moments
+const HIGH = new Set(['death', 'revive', 'highScore', 'rpsWin', 'rpsLose', 'milestone']);
 
 export class Voice {
   constructor(audio, settings) {
@@ -42,7 +45,7 @@ export class Voice {
   async _load(id) {
     if (this.buffers.has(id) || this.missing.has(id)) return this.buffers.get(id) || null;
     try {
-      const res = await fetch(`${BASE}${id}.webm`);
+      const res = await fetch(`${/^b[xc]_?/.test(id) ? BN_BASE : BASE}${id}.webm`);
       if (!res.ok) { this.missing.add(id); return null; }
       const buf = await this.audio.ctx.decodeAudioData(await res.arrayBuffer());
       this.buffers.set(id, buf);
@@ -60,7 +63,7 @@ export class Voice {
     const lines = VOICE_LINES[trigger];
     if (!lines || !lines.length) return false;
     const now = this.audio.ctx.currentTime;
-    if (now - this._lastAt < MIN_GAP) return false;
+    if (now - this._lastAt < MIN_GAP && !HIGH.has(trigger)) return false;
     if (now - (this._lastPer.get(trigger) ?? -Infinity) < (TRIGGER_GAP[trigger] || 0)) return false;
 
     const i = this._pick(trigger, lines.length);
@@ -71,6 +74,32 @@ export class Voice {
     if (buf) this._playBuffer(buf);
     else { this._load(line.id); this._fallback(trigger); }   // fetch for next time, stinger for now
     return true;
+  }
+
+  /** Fetch banter clips ahead of time (the next exchange) so they are decoded by the time they are needed. */
+  prefetch(ids) { if (this.audio && this.audio.ctx) for (const id of ids) this._load(id); }
+
+  /** Banter line: plays clip `id` (ranger/rider). Returns its length in seconds. Missing clip -> a short procedural
+   *  mumble and a reading-time estimate, so captions still work with no audio files at all. */
+  playLine(id, text, who) {
+    const words = Math.max(1, String(text).trim().split(/\s+/).length);
+    let dur = Math.max(1.0, words * 0.34);
+    if (!this.enabled) return dur;
+    const buf = this.buffers.get(id);
+    if (buf) { this._playBuffer(buf); dur = buf.duration; }
+    else { this._load(id); this._mumble(who, words); }
+    this._lastAt = this.audio.ctx.currentTime + dur;     // ordinary stingers stay quiet until the line is over (+MIN_GAP)
+    return dur;
+  }
+
+  /** Cartoon mumble standing in for a missing banter clip: ranger low and gruff, rider high and quick. */
+  _mumble(who, words) {
+    const a = this.audio, ctx = a.ctx, t = ctx.currentTime;
+    const base = who === 'ranger' ? 150 : 330, n = Math.min(9, words + 1);
+    for (let i = 0; i < n; i++) {
+      const f = base * (1 + 0.35 * Math.sin(i * 1.9 + words));
+      a._osc('sawtooth', f, t + i * 0.26, 0.2, 0.07, f * 1.2);
+    }
   }
 
   /** Random variant that is never the same as the one before it (needs >= 2 variants to matter). */

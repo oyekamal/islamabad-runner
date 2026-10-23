@@ -1,0 +1,382 @@
+[
+ {
+  "id": "bxa_003",
+  "tier": "A",
+  "reason": "Exam-results comparison is instantly relatable and the turn lands when heard.",
+  "fix": null
+ },
+ {
+  "id": "bxa_028",
+  "tier": "C",
+  "reason": "\"Phoonk den\" is ambiguous aloud and the breath insult is mild and muddled.",
+  "fix": null
+ },
+ {
+  "id": "bxb_031",
+  "tier": "B",
+  "reason": "Mango logic is pleasant but predictable; ranger calling a teen jaanu is off.",
+  "fix": {
+   "r": {
+    "ur": "رکو بیٹا، قمیض پر آم کا داغ ہے!",
+    "ro": "Ruko beta, qameez par aam ka daagh hai!"
+   }
+  }
+ },
+ {
+  "id": "bxb_004",
+  "tier": "DROP",
+  "reason": "Matchbox-before-candle is a non sequitur that does not answer the ranger.",
+  "fix": null
+ },
+ {
+  "id": "bxa_083",
+  "tier": "B",
+  "reason": "Natural AC is a decent cheeky line but a familiar one.",
+  "fix": null
+ },
+ {
+  "id": "bxc_046",
+  "tier": "C",
+  "reason": "Priority talk is office-speak with no surprise.",
+  "fix": null
+ },
+ {
+  "id": "bxb_040",
+  "tier": "B",
+  "reason": "Margalla monkey is good local colour, punchline is a touch wordy.",
+  "fix": null
+ },
+ {
+  "id": "bxb_041",
+  "tier": "C",
+  "reason": "Murree snow logic does not connect to the jacket line.",
+  "fix": null
+ },
+ {
+  "id": "bxc_050",
+  "tier": "C",
+  "reason": "Predictable taunt, no twist.",
+  "fix": null
+ },
+ {
+  "id": "bxc_005",
+  "tier": "B",
+  "reason": "Hairstyle-fear passenger is a smile, though it plays down helmets.",
+  "fix": null
+ },
+ {
+  "id": "bxc_086",
+  "tier": "C",
+  "reason": "Brake took a day off is flat and models no-brake riding for kids.",
+  "fix": null
+ },
+ {
+  "id": "bxc_016",
+  "tier": "B",
+  "reason": "Saving petrol by speeding is a neat twist but short of a belly laugh.",
+  "fix": null
+ },
+ {
+  "id": "bxb_064",
+  "tier": "A",
+  "reason": "Battery-low energy-saving mode is a sharp, repeatable modern punchline.",
+  "fix": null
+ },
+ {
+  "id": "bxc_099",
+  "tier": "C",
+  "reason": "Flat sign-off with no surprise.",
+  "fix": null
+ },
+ {
+  "id": "bxc_031",
+  "tier": "A",
+  "reason": "Buy one get four free on a CD-70 is a vivid, instantly repeatable image.",
+  "fix": null
+ },
+ {
+  "id": "bxc_082",
+  "tier": "B",
+  "reason": "Pothole friends is warm but expected.",
+  "fix": null
+ },
+ {
+  "id": "bxa_015",
+  "tier": "C",
+  "reason": "\"The one who wasn't seen\" is confusing when heard.",
+  "fix": null
+ },
+ {
+  "id": "bxc_052",
+  "tier": "B",
+  "reason": "Fine dodge, but the joke is explained rather than surprising.",
+  "fix": null
+ },
+ {
+  "id": "bxa_014",
+  "tier": "A",
+  "reason": "Hunting for the boti in the biryani is a true Pakistani punchline.",
+  "fix": null
+ },
+ {
+  "id": "bxb_048",
+  "tier": "A",
+  "reason": "Blaming the sector for being forgotten is a great Islamabad-specific twist.",
+  "fix": {
+   "b": {
+    "ur": "میں نہیں بھولا، سیکٹر خود بھول گیا ہے!",
+    "ro": "Main nahi bhoola, sector khud bhool gaya hai!"
+   }
+  }
+ },
+ {
+  "id": "bxb_005",
+  "tier": "B",
+  "reason": "Mosquito concert is a fun image but unconnected to the setup.",
+  "fix": null
+ },
+ {
+  "id": "bxc_041",
+  "tier": "A",
+  "reason": "120 to 119 is a clean, snappy literal-compliance gag.",
+  "fix": null
+ },
+ {
+  "id": "bxc_063",
+  "tier": "C",
+  "reason": "Question and reply do not click; ranger line is confusing.",
+  "fix": null
+ },
+ {
+  "id": "bxa_001",
+  "tier": "B",
+  "reason": "Dizzy helmet is a cute personification, slightly forced.",
+  "fix": null
+ },
+ {
+  "id": "bxc_042",
+  "tier": "C",
+  "reason": "No joke, just compliance.",
+  "fix": null
+ },
+ {
+  "id": "bxb_043",
+  "tier": "C",
+  "reason": "Rickshaw-driver rhyme is muddled when read aloud.",
+  "fix": null
+ },
+ {
+  "id": "bxb_008",
+  "tier": "B",
+  "reason": "Buffering is a known meme but still lands with teens.",
+  "fix": null
+ },
+ {
+  "id": "bxc_085",
+  "tier": "B",
+  "reason": "Self-roast about air in head is a small smile; jaanu removed.",
+  "fix": {
+   "r": {
+    "ur": "ٹائر میں ہوا کم ہے، بیٹا!",
+    "ro": "Tyre mein hawa kam hai, beta!"
+   }
+  }
+ },
+ {
+  "id": "bxc_013",
+  "tier": "C",
+  "reason": "Papers in my heart is a worn-out filmi line.",
+  "fix": null
+ },
+ {
+  "id": "bxc_033",
+  "tier": "B",
+  "reason": "Looking back is banned has a nice cheeky logic.",
+  "fix": null
+ },
+ {
+  "id": "bxc_098",
+  "tier": "A",
+  "reason": "Golgappa sale instead of fire is a proper surprise punchline.",
+  "fix": null
+ },
+ {
+  "id": "bxb_029",
+  "tier": "C",
+  "reason": "Big-small samosa reply does not follow the setup and confuses.",
+  "fix": null
+ },
+ {
+  "id": "bxc_061",
+  "tier": "C",
+  "reason": "Liking the chowk is thin wordplay.",
+  "fix": null
+ },
+ {
+  "id": "bxc_049",
+  "tier": "C",
+  "reason": "Sandals fairness is a weak reply.",
+  "fix": null
+ },
+ {
+  "id": "bxa_018",
+  "tier": "B",
+  "reason": "Catch dropping in the wind is a decent cricket pun; jaanu removed.",
+  "fix": {
+   "r": {
+    "ur": "ٹھہر جا بیٹا! آج تو پکڑ کر رہوں گا!",
+    "ro": "Thehar ja beta! Aaj to pakar kar rahunga!"
+   }
+  }
+ },
+ {
+  "id": "bxa_090",
+  "tier": "B",
+  "reason": "Keeping the ranger company is a cute reversal, slightly long.",
+  "fix": null
+ },
+ {
+  "id": "bxc_072",
+  "tier": "B",
+  "reason": "Shy number plate is silly in a kid-friendly way.",
+  "fix": null
+ },
+ {
+  "id": "bxb_036",
+  "tier": "B",
+  "reason": "Gully-cricket umpire logic is a smile, not a shock.",
+  "fix": null
+ },
+ {
+  "id": "bxb_042",
+  "tier": "C",
+  "reason": "Curved crowd is abstract and does not land aloud.",
+  "fix": null
+ },
+ {
+  "id": "bxc_079",
+  "tier": "B",
+  "reason": "Giving the zebra a lift is absurd and kid-friendly.",
+  "fix": null
+ },
+ {
+  "id": "bxc_034",
+  "tier": "B",
+  "reason": "Clear heart needs no indicator is an ok idiom twist; jaanu removed.",
+  "fix": {
+   "r": {
+    "ur": "انڈیکیٹر کیوں نہیں، بیٹا؟",
+    "ro": "Indicator kyun nahi, beta?"
+   }
+  }
+ },
+ {
+  "id": "bxb_089",
+  "tier": "C",
+  "reason": "Selfie reply is confusing when heard.",
+  "fix": null
+ },
+ {
+  "id": "bxb_003",
+  "tier": "B",
+  "reason": "One percent battery last breath is relatable; jaanu removed.",
+  "fix": {
+   "r": {
+    "ur": "رک جاؤ بیٹا، فون مجھے دو!",
+    "ro": "Ruk jao beta, phone mujhe do!"
+   },
+   "b": {
+    "ur": "ایک پرسنٹ پر ہے، رینجر صاحب، بس آخری ہچکی لے رہا ہے!",
+    "ro": "Ek percent par hai, ranger sahab, bas aakhri hichki le raha hai!"
+   }
+  }
+ },
+ {
+  "id": "bxc_019",
+  "tier": "B",
+  "reason": "Shy wheel is cute but glorifies wheelies.",
+  "fix": null
+ },
+ {
+  "id": "bxa_053",
+  "tier": "A",
+  "reason": "Silent because it is Dad is a true-to-life teen punchline.",
+  "fix": null
+ },
+ {
+  "id": "bxc_003",
+  "tier": "A",
+  "reason": "Looks like a pot, works like a helmet is a funny, picturable line.",
+  "fix": null
+ },
+ {
+  "id": "bxb_074",
+  "tier": "B",
+  "reason": "Uncle's old joke is relatable; jaanu removed.",
+  "fix": {
+   "r": {
+    "ur": "رک جا بیٹا، فیملی گروپ میں آؤ!",
+    "ro": "Ruk ja beta, family group mein aao!"
+   }
+  }
+ },
+ {
+  "id": "bxb_085",
+  "tier": "A",
+  "reason": "Fridge with only light is a classic relatable zinger.",
+  "fix": null
+ },
+ {
+  "id": "bxc_081",
+  "tier": "C",
+  "reason": "Wind's share is a muddled count.",
+  "fix": null
+ },
+ {
+  "id": "bxa_035",
+  "tier": "A",
+  "reason": "Asking when guests are leaving is a perfectly cheeky teen truth.",
+  "fix": null
+ },
+ {
+  "id": "bxc_070",
+  "tier": "B",
+  "reason": "Scared silencer is mildly funny.",
+  "fix": null
+ },
+ {
+  "id": "bxa_064",
+  "tier": "A",
+  "reason": "Electricity-bill maths is a sharp topical swerve every Pakistani gets.",
+  "fix": null
+ },
+ {
+  "id": "bxa_036",
+  "tier": "B",
+  "reason": "Only volume is loud is a cheerful, solid gag.",
+  "fix": null
+ },
+ {
+  "id": "bxb_020",
+  "tier": "B",
+  "reason": "Aunty network is relatable but marriage-bio-data for a teen is borderline.",
+  "fix": null
+ },
+ {
+  "id": "bxc_095",
+  "tier": "A",
+  "reason": "The pause before \"try very hard\" is a lovely polite roast aloud.",
+  "fix": {
+   "b": {
+    "ur": "شکریہ سر، آپ بھی... بہت کوشش کرتے ہیں!",
+    "ro": "Shukriya sir, aap bhi... bohat koshish karte hain!"
+   }
+  }
+ },
+ {
+  "id": "bxb_076",
+  "tier": "C",
+  "reason": "Reheated sheer khurma and the guest line are confusing aloud.",
+  "fix": null
+ }
+]

@@ -1,0 +1,353 @@
+[
+ {
+  "id": "bxa_071",
+  "tier": "B",
+  "reason": "Solid kid logic, but cartoon-as-emergency is predictable.",
+  "fix": null
+ },
+ {
+  "id": "bxc_066",
+  "tier": "C",
+  "reason": "HERO spelling gag only works when read, not heard.",
+  "fix": null
+ },
+ {
+  "id": "bxa_005",
+  "tier": "A",
+  "reason": "Bike stopping for papay is a true surprise payoff and sounds great aloud.",
+  "fix": null
+ },
+ {
+  "id": "bxa_065",
+  "tier": "A",
+  "reason": "Forgetting in order to forget again is a clean, repeatable twist.",
+  "fix": null
+ },
+ {
+  "id": "bxc_010",
+  "tier": "B",
+  "reason": "Framing the ticket is a decent flip but familiar.",
+  "fix": null
+ },
+ {
+  "id": "bxb_050",
+  "tier": "A",
+  "reason": "PUBG chicken dinner versus daal is instantly relatable to teens.",
+  "fix": null
+ },
+ {
+  "id": "bxb_090",
+  "tier": "A",
+  "reason": "Friends but keep your distance is a sharp reversal.",
+  "fix": null
+ },
+ {
+  "id": "bxc_053",
+  "tier": "C",
+  "reason": "Chasing the samosa is a confused, flat comparison.",
+  "fix": null
+ },
+ {
+  "id": "bxc_075",
+  "tier": "B",
+  "reason": "Abstract art is a smile but expected.",
+  "fix": null
+ },
+ {
+  "id": "bxb_065",
+  "tier": "A",
+  "reason": "Missing X is old but lands instantly when heard.",
+  "fix": null
+ },
+ {
+  "id": "bxb_022",
+  "tier": "B",
+  "reason": "Filter joke is fine, setup with aunty is muddled.",
+  "fix": null
+ },
+ {
+  "id": "bxc_062",
+  "tier": "B",
+  "reason": "Hike/bike pun works aloud but is light.",
+  "fix": {
+   "b": {
+    "ur": "ہائیکنگ پر جا رہا ہوں، بائیک پر!",
+    "ro": "Hiking pe ja raha hun, bike pe!"
+   }
+  }
+ },
+ {
+  "id": "bxc_018",
+  "tier": "A",
+  "reason": "Bike on reserve, me on bharosa is tight and quotable.",
+  "fix": null
+ },
+ {
+  "id": "bxa_061",
+  "tier": "B",
+  "reason": "Kulfi melting is good but the line is ungrammatical.",
+  "fix": {
+   "b": {
+    "ur": "قلفی پگھل جائے گی، آپ مجھے پکڑتے پکڑتے!",
+    "ro": "Kulfi pighal jayegi, aap mujhe pakartay pakartay!"
+   }
+  }
+ },
+ {
+  "id": "bxc_054",
+  "tier": "B",
+  "reason": "Lending breath is decent but ellipsis line is awkward for TTS.",
+  "fix": {
+   "r": {
+    "ur": "رک جا استاد، ہاں ہاں، سانس پھول گئی!",
+    "ro": "Ruk ja ustaad, haan haan, saans phool gayi!"
+   }
+  }
+ },
+ {
+  "id": "bxa_013",
+  "tier": "A",
+  "reason": "Abbu wisdom turned against the ranger is a proper punchline.",
+  "fix": null
+ },
+ {
+  "id": "bxb_015",
+  "tier": "B",
+  "reason": "Snow in Islamabad exaggeration is okay, a bit stretched.",
+  "fix": null
+ },
+ {
+  "id": "bxb_056",
+  "tier": "A",
+  "reason": "Fastest fan chasing behind is a clean flip.",
+  "fix": null
+ },
+ {
+  "id": "bxa_008",
+  "tier": "C",
+  "reason": "Cooling the ranger temper with tea is a soft, telegraphed turn.",
+  "fix": null
+ },
+ {
+  "id": "bxc_032",
+  "tier": "B",
+  "reason": "Vintage rebrand is familiar but lands.",
+  "fix": null
+ },
+ {
+  "id": "bxc_002",
+  "tier": "DROP",
+  "reason": "Hair-over-helmet joke makes riding without head protection look cool, kid-unsafe.",
+  "fix": null
+ },
+ {
+  "id": "bxa_087",
+  "tier": "A",
+  "reason": "Someone else pays the bijli bill is a true Pakistani laugh.",
+  "fix": null
+ },
+ {
+  "id": "bxb_072",
+  "tier": "B",
+  "reason": "Clock blame is mild but fine.",
+  "fix": null
+ },
+ {
+  "id": "bxa_048",
+  "tier": "A",
+  "reason": "Selfie while slipping out behind him is a good visual surprise.",
+  "fix": null
+ },
+ {
+  "id": "bxc_067",
+  "tier": "B",
+  "reason": "Do not tell dad is cute but predictable.",
+  "fix": null
+ },
+ {
+  "id": "bxc_028",
+  "tier": "C",
+  "reason": "Rickshaw giving permission is random.",
+  "fix": null
+ },
+ {
+  "id": "bxa_046",
+  "tier": "B",
+  "reason": "Same price new sticker is sharp, but half-ticket forgiveness edges on a bribe setup.",
+  "fix": null
+ },
+ {
+  "id": "bxb_002",
+  "tier": "A",
+  "reason": "Plugging in the iron the moment light returns is a very specific surprise.",
+  "fix": null
+ },
+ {
+  "id": "bxa_072",
+  "tier": "B",
+  "reason": "Empty notebooks is a smile, small.",
+  "fix": null
+ },
+ {
+  "id": "bxc_027",
+  "tier": "B",
+  "reason": "Cornered logic is okay, predictable.",
+  "fix": null
+ },
+ {
+  "id": "bxa_034",
+  "tier": "A",
+  "reason": "Wedding biryani never being left over is a true observation said fast.",
+  "fix": null
+ },
+ {
+  "id": "bxc_092",
+  "tier": "C",
+  "reason": "Ice cream for the bike is a weak stretch.",
+  "fix": null
+ },
+ {
+  "id": "bxa_006",
+  "tier": "B",
+  "reason": "Chaunsa demand is good but brakes tag is generic.",
+  "fix": null
+ },
+ {
+  "id": "bxc_026",
+  "tier": "B",
+  "reason": "One-way logic is a mild pun.",
+  "fix": null
+ },
+ {
+  "id": "bxb_081",
+  "tier": "B",
+  "reason": "Darzi kal is relatable, delivered a bit philosophically.",
+  "fix": null
+ },
+ {
+  "id": "bxc_036",
+  "tier": "C",
+  "reason": "Doctor said run is predictable.",
+  "fix": null
+ },
+ {
+  "id": "bxb_088",
+  "tier": "DROP",
+  "reason": "Reply is a muddle of ammi, hisaab, chai, petrol and has no punchline.",
+  "fix": null
+ },
+ {
+  "id": "bxc_089",
+  "tier": "DROP",
+  "reason": "Weaker duplicate of the selfie joke in bxa_048.",
+  "fix": null
+ },
+ {
+  "id": "bxa_039",
+  "tier": "A",
+  "reason": "Potholes as playground is shared pain with a clean turn.",
+  "fix": null
+ },
+ {
+  "id": "bxc_065",
+  "tier": "C",
+  "reason": "Bee around flower is poetic, not funny.",
+  "fix": null
+ },
+ {
+  "id": "bxc_007",
+  "tier": "B",
+  "reason": "Selfie first in order is cute.",
+  "fix": null
+ },
+ {
+  "id": "bxb_058",
+  "tier": "B",
+  "reason": "Legs tired so bought bike is a fair smile.",
+  "fix": null
+ },
+ {
+  "id": "bxc_059",
+  "tier": "C",
+  "reason": "Telling the bus to give way is flat.",
+  "fix": null
+ },
+ {
+  "id": "bxb_027",
+  "tier": "B",
+  "reason": "Diet after biryani is familiar but warm.",
+  "fix": null
+ },
+ {
+  "id": "bxc_090",
+  "tier": "A",
+  "reason": "Fast food cannot be caught is a surprise pun that works aloud.",
+  "fix": null
+ },
+ {
+  "id": "bxb_069",
+  "tier": "DROP",
+  "reason": "Dil ki dastak setup and ammi reveal are confusing when heard.",
+  "fix": null
+ },
+ {
+  "id": "bxb_051",
+  "tier": "B",
+  "reason": "Hand picking up the phone is a decent excuse gag.",
+  "fix": null
+ },
+ {
+  "id": "bxc_064",
+  "tier": "C",
+  "reason": "Centaurus lift line is obscure and flat.",
+  "fix": null
+ },
+ {
+  "id": "bxc_029",
+  "tier": "C",
+  "reason": "Suzuki bodyguard is random.",
+  "fix": null
+ },
+ {
+  "id": "bxb_049",
+  "tier": "B",
+  "reason": "Reel time is a good modern touch, a little loose.",
+  "fix": null
+ },
+ {
+  "id": "bxc_040",
+  "tier": "C",
+  "reason": "Hobby from chasing is flat.",
+  "fix": null
+ },
+ {
+  "id": "bxa_026",
+  "tier": "B",
+  "reason": "Sleepy bike is cute, predictable.",
+  "fix": null
+ },
+ {
+  "id": "bxa_031",
+  "tier": "B",
+  "reason": "Counting on is playful but obvious.",
+  "fix": null
+ },
+ {
+  "id": "bxc_035",
+  "tier": "C",
+  "reason": "Samosas going cold is a non-sequitur.",
+  "fix": null
+ },
+ {
+  "id": "bxc_080",
+  "tier": "C",
+  "reason": "Bike exercise is thin.",
+  "fix": null
+ },
+ {
+  "id": "bxa_038",
+  "tier": "B",
+  "reason": "Going home to eat is a neat deflation.",
+  "fix": null
+ }
+]

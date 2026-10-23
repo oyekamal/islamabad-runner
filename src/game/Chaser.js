@@ -28,6 +28,7 @@ export class Chaser {
     this.dist = CHASER.startDist;
     this.targetDist = CHASER.farDist;
     this.nearTimer = 0;
+    this.teaseOn = false;      // banter: jog into frame (visible, still well behind) without a stumble
     this.x = 0;
     this.y = 0;
     this._play('Idle');
@@ -45,7 +46,11 @@ export class Chaser {
     this.b.current.time = 0.25;   // offset the strides
   }
 
+  /** Banter on/off: while on the rangers keep a visible 4.8 m behind the rider (a stumble still overrides this). */
+  tease(on) { this.teaseOn = !!on; }
+
   reset() {
+    this.teaseOn = false;
     this.dist = CHASER.startDist;
     this.targetDist = CHASER.farDist;
     this.nearTimer = 0;
@@ -68,9 +73,13 @@ export class Chaser {
 
   catchPlayer() { this.targetDist = 2.4; this.dist = Math.min(this.dist, 5); this._play('Run'); }
 
-  update(dt, player, speed, running) {
-    if (running) {
+  update(dt, player, speed, running, menu = false) {
+    if (menu) {
+      // home screen: the rangers lurk well BEHIND the rider (they used to stand beside/in front of him and hid him)
+      this.dist += (8.2 - this.dist) * Math.min(1, dt * 3);
+    } else if (running) {
       if (this.nearTimer > 0) { this.nearTimer -= dt; if (this.nearTimer <= 0) this.targetDist = CHASER.farDist; }
+      if (this.nearTimer <= 0) this.targetDist = this.teaseOn ? 4.8 : CHASER.farDist;
       const k = this.targetDist > this.dist ? 0.9 : 2.2;
       this.dist += (this.targetDist - this.dist) * Math.min(1, dt * k);
     } else if (player.dead) {
@@ -93,6 +102,6 @@ export class Chaser {
     if (this.b.current) this.b.current.timeScale = ts * 1.05;
     // only drawn once they are close enough to read (clean-running rangers at farDist sat as half-heads
     // at the bottom corners); no floor-level blob under a jetpacking rider
-    this.group.visible = this.dist < 5.5 && !player.flying;   // only when genuinely closing in
+    this.group.visible = menu || (this.dist < 5.5 && !player.flying);   // only when genuinely closing in (or lurking behind the rider on the home screen)
   }
 }

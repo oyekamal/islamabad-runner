@@ -38,7 +38,9 @@ export class Track {
    *  plate can only be read near the middle of the frame, so the mast stands at the kerb, the board is scaled up,
    *  lifted just clear of the camera's eye line and toed in toward the rider. `yc` = world height of the plate centre
    *  (the origin is sunk to match), `yaw` = rad toward the road centre. Debug override: `?bb=x,yc,yaw,scale`. */
-  static BILLBOARD = { x: 4.8, yc: 9.4, yaw: 0.40, scale: 2.4 };
+  // yc 11.6 (was 9.4): the plate's lowest lip was 4.8 m over all three lanes, so a jetpacking rider (top ~6.2 m) flew through
+  // the board. Now >= 7.0 m, 0.8 m above the rider's top; tools/qa/billboard-probe.mjs guards it, board-read-probe still passes.
+  static BILLBOARD = { x: 4.8, yc: 11.6, yaw: 0.40, scale: 2.4 };
 
   constructor(assets, scene, game) {
     this.assets = assets;

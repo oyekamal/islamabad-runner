@@ -1,0 +1,362 @@
+[
+ {
+  "id": "bxa_042",
+  "tier": "A",
+  "reason": "Real surprise: the confession comes dressed as the answer.",
+  "fix": null
+ },
+ {
+  "id": "bxb_087",
+  "tier": "B",
+  "reason": "Zebras in the zoo is a kid-logic smile.",
+  "fix": null
+ },
+ {
+  "id": "bxc_073",
+  "tier": "B",
+  "reason": "School bag as third rider is a clean little twist.",
+  "fix": null
+ },
+ {
+  "id": "bxc_084",
+  "tier": "C",
+  "reason": "Flattery with no surprise.",
+  "fix": null
+ },
+ {
+  "id": "bxa_086",
+  "tier": "A",
+  "reason": "Shame lagging behind the bike is a clean, repeatable line.",
+  "fix": null
+ },
+ {
+  "id": "bxc_087",
+  "tier": "B",
+  "reason": "Bijli with no bill is relatable.",
+  "fix": null
+ },
+ {
+  "id": "bxc_048",
+  "tier": "C",
+  "reason": "Asking for a song is flat and predictable.",
+  "fix": null
+ },
+ {
+  "id": "bxb_035",
+  "tier": "B",
+  "reason": "Ball went by itself is a classic kid excuse.",
+  "fix": null
+ },
+ {
+  "id": "bxa_067",
+  "tier": "B",
+  "reason": "Cheap airline via bike is solid but predictable.",
+  "fix": null
+ },
+ {
+  "id": "bxa_068",
+  "tier": "A",
+  "reason": "Wifi as the reason to surrender is a perfect teen twist.",
+  "fix": null
+ },
+ {
+  "id": "bxb_026",
+  "tier": "B",
+  "reason": "Potato vanishing first is true biryani humour.",
+  "fix": null
+ },
+ {
+  "id": "bxc_004",
+  "tier": "B",
+  "reason": "Free-spirited helmet is a cute personification.",
+  "fix": null
+ },
+ {
+  "id": "bxa_085",
+  "tier": "B",
+  "reason": "Colour buried under dust is gentle and true.",
+  "fix": null
+ },
+ {
+  "id": "bxa_033",
+  "tier": "A",
+  "reason": "Shy bike dodging cameras is a fresh personification.",
+  "fix": null
+ },
+ {
+  "id": "bxa_004",
+  "tier": "A",
+  "reason": "Both lights off is a sharp, instantly relatable turn.",
+  "fix": null
+ },
+ {
+  "id": "bxb_024",
+  "tier": "A",
+  "reason": "Matchmaking aunty is very Pakistani, but the ranger line must set it up.",
+  "fix": {
+   "r": {
+    "ur": "رکو میرے لال، محلے کی آنٹی تمہارا پوچھ رہی تھیں!",
+    "ro": "Ruko mere lal, mohallay ki aunty tumhara poochh rahi thin!"
+   },
+   "b": {
+    "ur": "اسی لیے تو بھاگ رہا ہوں، تین رشتے ساتھ لائی ہوں گی!",
+    "ro": "Isi liye to bhaag raha hoon, teen rishtay saath layi hongi!"
+   }
+  }
+ },
+ {
+  "id": "bxb_068",
+  "tier": "B",
+  "reason": "Cold biryani as a couplet works; punctuation needs rhythm.",
+  "fix": {
+   "b": {
+    "ur": "تیرے انتظار میں... بریانی ٹھنڈی ہو گئی، رینجر صاحب!",
+    "ro": "Tere intezaar mein... biryani thandi ho gayi, ranger sahab!"
+   }
+  }
+ },
+ {
+  "id": "bxa_009",
+  "tier": "A",
+  "reason": "Petrol fleeing at the rate is a true-to-life groan-laugh.",
+  "fix": null
+ },
+ {
+  "id": "bxa_062",
+  "tier": "A",
+  "reason": "Turning the prize into a challan he hands back lands cleanly.",
+  "fix": null
+ },
+ {
+  "id": "bxa_051",
+  "tier": "B",
+  "reason": "Trains never on time is fair but a familiar comparison.",
+  "fix": null
+ },
+ {
+  "id": "bxa_007",
+  "tier": "B",
+  "reason": "Metro full is true and smiles, not a surprise.",
+  "fix": null
+ },
+ {
+  "id": "bxa_066",
+  "tier": "A",
+  "reason": "Recruiting the ranger into the lie is a real surprise.",
+  "fix": null
+ },
+ {
+  "id": "bxc_055",
+  "tier": "C",
+  "reason": "Flat and the water ask is unclear.",
+  "fix": null
+ },
+ {
+  "id": "bxc_017",
+  "tier": "C",
+  "reason": "Breath-before-petrol is a predictable taunt; saans is feminine.",
+  "fix": {
+   "b": {
+    "ur": "آپ کی سانس مجھ سے پہلے ختم ہو گی!",
+    "ro": "Aap ki saans mujh se pehle khatam hogi!"
+   }
+  }
+ },
+ {
+  "id": "bxa_076",
+  "tier": "A",
+  "reason": "Offering the ranger overtime inverts the chase well.",
+  "fix": null
+ },
+ {
+  "id": "bxb_044",
+  "tier": "C",
+  "reason": "Saddar except your way out is garbled when heard.",
+  "fix": null
+ },
+ {
+  "id": "bxa_060",
+  "tier": "B",
+  "reason": "Waiting for a real zebra is a fair, slightly dated gag.",
+  "fix": null
+ },
+ {
+  "id": "bxb_021",
+  "tier": "B",
+  "reason": "Even petrol on credit is a decent broke-teen line.",
+  "fix": null
+ },
+ {
+  "id": "bxb_075",
+  "tier": "B",
+  "reason": "Mum keeps my eidi is a universal, mild smile.",
+  "fix": null
+ },
+ {
+  "id": "bxb_012",
+  "tier": "B",
+  "reason": "Two minutes equals two hours is relatable.",
+  "fix": null
+ },
+ {
+  "id": "bxb_079",
+  "tier": "C",
+  "reason": "Near duplicate of bxb_012 with a clumsier line.",
+  "fix": null
+ },
+ {
+  "id": "bxb_001",
+  "tier": "B",
+  "reason": "Light from a load-shedding area is a fair pun.",
+  "fix": null
+ },
+ {
+  "id": "bxa_073",
+  "tier": "A",
+  "reason": "Treating the threat as a dinner invitation is a genuine reversal.",
+  "fix": null
+ },
+ {
+  "id": "bxc_047",
+  "tier": "B",
+  "reason": "Mistaking the whistle for a rickshaw horn is believable.",
+  "fix": null
+ },
+ {
+  "id": "bxa_024",
+  "tier": "B",
+  "reason": "Logic trick is fine but expected.",
+  "fix": null
+ },
+ {
+  "id": "bxb_063",
+  "tier": "B",
+  "reason": "Excellent homework in imagination is a decent kid line.",
+  "fix": null
+ },
+ {
+  "id": "bxc_056",
+  "tier": "C",
+  "reason": "Obvious comeback with no twist.",
+  "fix": null
+ },
+ {
+  "id": "bxc_014",
+  "tier": "B",
+  "reason": "Wallet, home, far is a decent chain.",
+  "fix": null
+ },
+ {
+  "id": "bxc_068",
+  "tier": "C",
+  "reason": "Dad wanting a round is unclear and flat.",
+  "fix": null
+ },
+ {
+  "id": "bxa_074",
+  "tier": "A",
+  "reason": "Brake on strike is a crisp, local, quotable image.",
+  "fix": null
+ },
+ {
+  "id": "bxb_045",
+  "tier": "B",
+  "reason": "Bike turning to the pakora vendor is a nice image.",
+  "fix": null
+ },
+ {
+  "id": "bxc_020",
+  "tier": "B",
+  "reason": "Bike saluting is a cheeky reframe.",
+  "fix": null
+ },
+ {
+  "id": "bxa_077",
+  "tier": "A",
+  "reason": "Literal-minded one second is short, hearable and sticks.",
+  "fix": null
+ },
+ {
+  "id": "bxa_081",
+  "tier": "B",
+  "reason": "Ticketing yourself is a decent twist on a weak setup.",
+  "fix": null
+ },
+ {
+  "id": "bxb_038",
+  "tier": "C",
+  "reason": "Punchline does not answer the setup and is muddled to hear.",
+  "fix": null
+ },
+ {
+  "id": "bxa_017",
+  "tier": "B",
+  "reason": "Nobody getting him out is a solid cricket-fan line.",
+  "fix": null
+ },
+ {
+  "id": "bxc_094",
+  "tier": "C",
+  "reason": "Autograph on the run is thin.",
+  "fix": null
+ },
+ {
+  "id": "bxc_083",
+  "tier": "B",
+  "reason": "Free wash is a good rainy-day quip.",
+  "fix": null
+ },
+ {
+  "id": "bxb_057",
+  "tier": "A",
+  "reason": "Monday procrastination is relatable; Urdu pir is ambiguous for TTS so use somwar.",
+  "fix": {
+   "b": {
+    "ur": "سوموار سے پکا، اور سوموار ہمیشہ اگلے ہفتے آتا ہے!",
+    "ro": "Somwar se pakka, aur Somwar hamesha agle hafte aata hai!"
+   }
+  }
+ },
+ {
+  "id": "bxa_075",
+  "tier": "B",
+  "reason": "Empty footpath logic is decent street humour.",
+  "fix": null
+ },
+ {
+  "id": "bxa_057",
+  "tier": "DROP",
+  "reason": "Ranger offering phone credit to stop him reads as a bribe.",
+  "fix": null
+ },
+ {
+  "id": "bxb_025",
+  "tier": "B",
+  "reason": "Bike turning back for biryani is cute but expected.",
+  "fix": null
+ },
+ {
+  "id": "bxb_034",
+  "tier": "C",
+  "reason": "Heart not full is a stock line with no surprise.",
+  "fix": null
+ },
+ {
+  "id": "bxa_020",
+  "tier": "C",
+  "reason": "The riddle answer ten is confusing when heard.",
+  "fix": null
+ },
+ {
+  "id": "bxa_049",
+  "tier": "B",
+  "reason": "Twelfth man carrying water is a good cricket aside.",
+  "fix": null
+ },
+ {
+  "id": "bxa_078",
+  "tier": "B",
+  "reason": "Ranger held to his promise is a neat turnaround.",
+  "fix": null
+ }
+]
