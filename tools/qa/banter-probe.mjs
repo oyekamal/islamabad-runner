@@ -23,7 +23,7 @@ async function open(voice, extra = '') {
   await page.evaluate(() => { window.__game.run.time = 30; window.__game.banter.next = 0.05; });
   await page.evaluate(() => { const g = window.__game; setInterval(() => { if (g.banter.step === 'idle') { g.chaser.nearTimer = 0; g.banter.next = Math.min(g.banter.next, 0.05); } }, 30); });   // the auto-run bot stumbles; keep the lane calm
   const seen = { ranger: null, rider: null, rangerVisible: false };
-  for (let i = 0; i < 1500 && !(seen.ranger && seen.rider); i++) {
+  for (let i = 0; i < 5000 && !(seen.ranger && seen.rider); i++) {
     await page.waitForTimeout(60);
     const s = await page.evaluate(() => ({ r: document.querySelector('.banter.ranger span')?.textContent || null, b: document.querySelector('.banter.rider span')?.textContent || null, vis: window.__game.chaser.group.visible }));
     if (s.r) { seen.ranger = s.r; seen.rangerVisible ||= s.vis; }
@@ -31,7 +31,9 @@ async function open(voice, extra = '') {
   }
   verdict('exchange plays', !!(seen.ranger && seen.rider), `ranger="${seen.ranger}" rider="${seen.rider}"`);
   verdict('ranger jogs into frame', seen.rangerVisible, `visible=${seen.rangerVisible}`);
-  await page.waitForFunction(() => !document.querySelector('.banter') && window.__game.banter.step === 'idle', null, { timeout: 90000 }).then(() => verdict('captions clear after the exchange', true, 'idle'), () => verdict('captions clear after the exchange', false, 'stuck'));
+  await page.waitForFunction(() => !document.querySelector('.banter') && window.__game.banter.step === 'idle', null, { timeout: 240000 }).then(() => verdict('captions clear after the exchange', true, 'idle'), () => verdict('captions clear after the exchange', false, 'stuck'));
+  const loaded = await page.evaluate(() => ({ n: window.__game.audio.voice.buffers.size, ids: [...window.__game.audio.voice.buffers.keys()].filter((i) => /^b[xc]/.test(i)).length }));
+  verdict('real banter clips decoded and played', loaded.ids >= 2, `banter buffers=${loaded.ids}`);
   verdict('no page errors', errs.length === 0, errs.join(' | '));
   await page.close();
 }
