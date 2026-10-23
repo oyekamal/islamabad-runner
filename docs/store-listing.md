@@ -37,6 +37,15 @@ FEATURES
 - `feature-graphic-1024x500.png` – feature graphic
 - `screenshots/` – phone screenshots (generate with `node tools/play.js`)
 
+## What's new in 1.6.0 (versionCode 10)
+- NEW: Ranger vs rider banter. The ranger chases you shouting cheeky stop-calls, you shout back with a joke. Over a hundred Urdu exchanges, voiced, never repeating until you have heard them all.
+- NEW: Update notice on the home screen with a one-tap Update button.
+- Faster start: the run now begins at a brisk pace instead of crawling.
+- Home screen fixed on small phones: coins, keys, weather and settings all fit.
+- Billboards sit higher so the jetpack flies clear of them.
+
+(Play "What's new" text, max 500 chars: "NEW: ranger vs rider banter! The ranger chases you with cheeky stop-calls and you shout back jokes: 100+ voiced Urdu exchanges that don't repeat until you've heard them all. NEW: update notice on the home screen. Faster start speed. Home screen fixed for small phones. Billboards raised so the jetpack flies clear.")
+
 ## What's new in 1.5.0 (versionCode 8)
 - NEW: Try your luck! Caught by the police? Play rock-paper-scissors against Ranger sahab. Win and you ride on for free.
 - NEW: Live Islamabad news on the roadside billboards (headlines in English and Urdu), with friendly evergreen signs when you are offline.
