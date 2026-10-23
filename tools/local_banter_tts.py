@@ -17,8 +17,11 @@ for rp in OUT.glob('report_[0-9]*.json'):
 for rp in OUT.glob('report_L*.json'):
     done |= {r['id'] for r in json.loads(rp.read_text()) if r['ok']}
 lines = [l for l in json.loads((ROOT / 'docs/banter/tts_lines.json').read_text()) if l['id'] not in done]
+pid = lambda i: i[:-2] + ('_b' if i.endswith('_r') else '_r')
+lines.sort(key=lambda l: 0 if pid(l['id']) in done else 1)   # finish half-voiced exchanges first
 lim = int(sys.argv[sys.argv.index('--limit') + 1]) if '--limit' in sys.argv else len(lines)
 lines = lines[:lim]; print(len(lines), 'lines to make', flush=True)
+torch.set_num_threads(10)
 dev = 'cpu' if '--cpu' in sys.argv or not torch.cuda.is_available() else 'cuda'
 for who, st in (('ranger', -4.0), ('rider', +2.5)):
     y, r0 = librosa.load(str(ROOT / f'shots/voice_ref/{who}.wav'), sr=24000)
