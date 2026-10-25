@@ -16,10 +16,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'public' / 'voice' / 'bn'
-VOICES = {'ranger': os.environ.get('RANGER_VOICE', 'tbNmrxvBSFe1YOyXX3mh'),   # rahul: native Urdu diction
-          'rider':  os.environ.get('RIDER_VOICE',  'dtb2DcRUiZX01F9bvBi0')}   # rian: young, energetic
+VOICES = {'ranger': os.environ.get('RANGER_VOICE', 'tbNmrxvBSFe1YOyXX3mh'),   # rahul: older, native Urdu diction (Kamal picked, 2026-10-25)
+          'rider':  os.environ.get('RIDER_VOICE',  'aPfeouerZvEVukwmLSP0')}   # haseeb: young, excited Hindi/Urdu radio voice (Kamal picked, 2026-10-25)
 # short v3 audio tags: every tag character is billed, so keep them tiny
-TAG = {'ranger': '[shouting]', 'rider': '[cheeky]'}
+TAG = {'ranger': '[gruff, shouting]', 'rider': '[cheeky, shouting]'}
 
 def jobs():
     d = json.loads((ROOT / 'docs/banter/curated.json').read_text())

@@ -9,7 +9,7 @@ import json, sys
 from pathlib import Path
 B = Path(__file__).resolve().parent.parent / 'docs/banter'
 BUDGET = int(sys.argv[1]) if len(sys.argv) > 1 else 15500
-TAG = {'r': len('[shouting]') + 1, 'b': len('[cheeky]') + 1}
+TAG = {'r': len('[gruff, shouting]') + 1, 'b': len('[cheeky, shouting]') + 1}
 if not (B / 'pool.json').exists(): (B / 'pool.json').write_text((B / 'curated.json').read_text())
 pool = json.loads((B / 'pool.json').read_text())
 verdict = {}
