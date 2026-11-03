@@ -122,25 +122,21 @@ def render_motion(text, who, out_wav, seed=7):
     n = len(v); t = np.arange(n) / SR; u = np.linspace(0, 1, n)
     if who == 'ranger':
         v = vibrato(v, 3.4, 0.35)
-        v = v * (0.78 + 0.22 * np.sin(2 * np.pi * 3.4 * t + 1.0) ** 2 * 1.4)             # footfall bounce in the loudness
         dull = signal.sosfilt(signal.butter(2, 2600 / (SR / 2), 'low', output='sos'), v)     # far at first, closer by the end
         v = dull * (1 - u) + v * u
-        v = v * (10 ** ((-5 + 7 * u) / 20))                                                # approaching: -5 dB -> +2 dB
         v = np.concatenate([v, np.zeros(int(0.1 * SR), np.float32)])
     else:
         gust = signal.sosfilt(signal.butter(2, 14 / (SR / 2), 'low', output='sos'), rng.standard_normal(n)); gust = gust / (np.abs(gust).max() + 1e-9)
-        v = v * (0.84 + 0.16 * gust) * (0.93 + 0.07 * np.sin(2 * np.pi * 11 * t))            # wind buffet + engine shudder
         v = vibrato(v, 9.0, 0.18)
         v = warp(np.concatenate([v, np.zeros(int(0.15 * SR), np.float32)]), np.linspace(1.012, 0.968, n + int(0.15 * SR))[:n + int(0.15 * SR)])
         m = len(v); uu = np.linspace(0, 1, m)
         dull = signal.sosfilt(signal.butter(2, 2200 / (SR / 2), 'low', output='sos'), v)
         v = v * (1 - 0.6 * uu) + dull * 0.6 * uu                                           # air absorption as he pulls away
-        v = v * (10 ** ((1 - 5 * uu) / 20))                                                # receding: +1 dB -> -4 dB
     v = np.concatenate([np.zeros(int(0.08 * SR), np.float32), v.astype(np.float32)])
     v = v / (np.abs(v).max() + 1e-9) * 0.9
     raw = Path(out_wav).with_suffix('.raw.wav')
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', str(raw)], input=v.tobytes(), check=True)
-    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', str(raw), '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ac', '1', str(out_wav)], check=True); raw.unlink()
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', str(raw), '-af', 'dynaudnorm=f=150:g=15:p=0.95,loudnorm=I=-16:TP=-1.5:LRA=4', '-ac', '1', str(out_wav)], check=True); raw.unlink()
 
 SFX = Path(__file__).resolve().parent.parent / 'assets' / 'sfx_cc0'     # real CC0 recordings from freesound.org (see README there)
 

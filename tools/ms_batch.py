@@ -11,7 +11,7 @@ def job(a):
     if dst.exists(): return cid
     with tempfile.TemporaryDirectory() as t:
         w = Path(t) / 'a.wav'; ms_voice.render_motion(text, who, w, seed=abs(hash(cid)) % 997)
-        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', str(w), '-af', 'loudnorm=I=-15:TP=-1.5:LRA=9', '-ac', '1', '-c:a', 'libopus', '-b:a', '28k', str(dst)], check=True)
+        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', str(w), '-af', 'loudnorm=I=-16:TP=-1.5:LRA=4', '-ac', '1', '-c:a', 'libopus', '-b:a', '28k', str(dst)], check=True)
     return cid
 
 if __name__ == '__main__':
