@@ -42,9 +42,10 @@ FEATURES
 - NEW: Update notice on the home screen with a one-tap Update button.
 - Faster start: the run now begins at a brisk pace instead of crawling.
 - Home screen fixed on small phones: coins, keys, weather and settings all fit.
+- Cleaner menu icons, all in one style.
 - Billboards sit higher so the jetpack flies clear of them.
 
-(Play "What's new" text, max 500 chars: "NEW: ranger vs rider banter! The ranger chases you with cheeky stop-calls and you shout back jokes: 100+ voiced Urdu exchanges that don't repeat until you've heard them all. NEW: update notice on the home screen. Faster start speed. Home screen fixed for small phones. Billboards raised so the jetpack flies clear.")
+(Play "What's new" text, max 500 chars: "NEW: ranger vs rider banter! The ranger chases you with cheeky stop-calls and you shout back jokes: 100+ voiced Urdu exchanges that don't repeat until you've heard them all. NEW: update notice on the home screen. Faster start speed. Cleaner menu icons. Home screen fixed for small phones. Billboards raised so the jetpack flies clear.")
 
 ## What's new in 1.5.0 (versionCode 8)
 - NEW: Try your luck! Caught by the police? Play rock-paper-scissors against Ranger sahab. Win and you ride on for free.
