@@ -5,6 +5,9 @@ import { MISSION_SETS, MAX_MULTIPLIER, DAILY_REWARDS } from '../data/missions.js
 import { POWERUP_UPGRADE_COST, HOVERBOARD_COST, HEADSTART_COST, SCORE_BOOSTER_COST, MYSTERY_BOX_COST, BUBBLES_PER_TURBO } from '../game/constants.js';
 import { ACHIEVEMENTS, rewardText } from '../data/achievements.js';
 import { bucketIcon } from '../game/WeatherCheck.js';
+// One line-icon set for the interface chrome (lucide paths, 24 grid, 1.75 stroke). The 3D scene and shop swatches keep their own art.
+const ICON_PATHS = {"user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>", "key": "<circle cx=\"7.5\" cy=\"15.5\" r=\"5.5\"/><path d=\"m21 2-9.6 9.6\"/><path d=\"m15.5 7.5 3 3L22 7l-3-3\"/>", "settings": "<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "pencil": "<path d=\"M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z\"/>", "rocket": "<path d=\"M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z\"/><path d=\"m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z\"/><path d=\"M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0\"/><path d=\"M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5\"/>", "star": "<polygon points=\"12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2\"/>", "zap": "<polygon points=\"13 2 3 14 12 14 11 22 21 10 12 10 13 2\"/>", "bag": "<path d=\"M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z\"/><path d=\"M3 6h18\"/><path d=\"M16 10a4 4 0 0 1-8 0\"/>", "target": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>", "type": "<polyline points=\"4 7 4 4 20 4 20 7\"/><line x1=\"9\" x2=\"15\" y1=\"20\" y2=\"20\"/><line x1=\"12\" x2=\"12\" y1=\"4\" y2=\"20\"/>", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/>", "trophy": "<path d=\"M6 9H4.5a2.5 2.5 0 0 1 0-5H6\"/><path d=\"M18 9h1.5a2.5 2.5 0 0 0 0-5H18\"/><path d=\"M4 22h16\"/><path d=\"M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22\"/><path d=\"M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22\"/><path d=\"M18 2H6v7a6 6 0 0 0 12 0V2Z\"/>", "up": "<path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/>", "down": "<path d=\"M12 5v14\"/><path d=\"m19 12-7 7-7-7\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "flame": "<path d=\"M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z\"/>", "medal": "<path d=\"M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15\"/><path d=\"M11 12 5.12 2.2\"/><path d=\"m13 12 5.88-9.8\"/><path d=\"M8 7h8\"/><circle cx=\"12\" cy=\"17\" r=\"5\"/>"};
+const ic = (n, z = 20) => `<svg class="ic" width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[n]}</svg>`;
 
 const fmt = (n) => Math.floor(n).toLocaleString('en-US');
 const ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -332,11 +335,11 @@ export class UI {
     const daily = s.daily;
     const el = h(`<div id="menu" class="screen">
       <div class="topbar ui-block">
-        <button class="pill name-pill" data-act="edit-name" aria-label="Edit your name">👤 <span class="name-text">${escHtml(s.playerName || 'Guest')}</span><span class="edit-ico">✎</span></button>
+        <button class="pill name-pill" data-act="edit-name" aria-label="Edit your name">${ic('user', 18)}<span class="name-text">${escHtml(s.playerName || 'Guest')}</span><span class="edit-ico">${ic('pencil', 14)}</span></button>
         <span class="pill"><i class="ico coin">$</i>${fmt(s.coins)}</span>
-        <span class="pill"><i class="ico key">⚷</i>${s.keys}</span>
+        <span class="pill"><i class="ico key">${ic('key', 14)}</i>${s.keys}</span>
         <span class="spacer"></span>
-        <button class="icon-btn" data-act="settings" aria-label="Settings">⚙</button>
+        <button class="icon-btn" data-act="settings" aria-label="Settings">${ic('settings', 24)}</button>
       </div>
       ${this._updateStripHtml()}
       <div class="center" data-act="play">
@@ -346,21 +349,21 @@ export class UI {
         <div class="spacer"></div>
         <div class="tap-to-play">TAP TO PLAY</div>
         <div class="char-name"><span class="char-label">Rider</span> ${char.name}</div>
-        ${char.perkText ? `<div class="perk-line">✦ ${char.perkText}</div>` : ''}
+        ${char.perkText ? `<div class="perk-line">${char.perkText}</div>` : ''}
       </div>
       <div class="toasts"></div>
       <div class="menu-bottom ui-block">
         <div class="prerun">
-          <button class="toggle-item ${s.headstarts > 0 ? (this.prerun.headstart ? 'on' : '') : 'off'}" data-act="toggle-headstart">🚀 Headstart <b>×${s.headstarts}</b></button>
-          <button class="toggle-item ${s.scoreBoosters > 0 ? (this.prerun.booster ? 'on' : '') : 'off'}" data-act="toggle-booster">⭐ Booster <b>×${s.scoreBoosters}</b></button>
-          <span class="toggle-item">⚡ Turbo <b>×${s.hoverboards}</b></span>
+          <button class="toggle-item ${s.headstarts > 0 ? (this.prerun.headstart ? 'on' : '') : 'off'}" data-act="toggle-headstart">${ic('rocket', 16)} Headstart <b>×${s.headstarts}</b></button>
+          <button class="toggle-item ${s.scoreBoosters > 0 ? (this.prerun.booster ? 'on' : '') : 'off'}" data-act="toggle-booster">${ic('star', 16)} Booster <b>×${s.scoreBoosters}</b></button>
+          <span class="toggle-item">${ic('zap', 16)} Turbo <b>×${s.hoverboards}</b></span>
         </div>
         <div class="menu-nav">
-          <button class="nav-btn" data-act="shop"><span class="em">🛍️</span>Shop</button>
-          <button class="nav-btn" data-act="missions"><span class="em">🎯</span>Missions${missionsLeft ? `<span class="badge">${missionsLeft}</span>` : ''}</button>
-          <button class="nav-btn" data-act="daily"><span class="em">🔤</span>Word Hunt${!daily.done ? '<span class="badge">!</span>' : ''}</button>
-          <button class="nav-btn" data-act="chars"><span class="em">👤</span>Riders</button>
-          <button class="nav-btn" data-act="records"><span class="em">🏆</span>Top</button>
+          <button class="nav-btn" data-act="shop"><span class="em">${ic('bag', 26)}</span>Shop</button>
+          <button class="nav-btn" data-act="missions"><span class="em">${ic('target', 26)}</span>Missions${missionsLeft ? `<span class="badge">${missionsLeft}</span>` : ''}</button>
+          <button class="nav-btn" data-act="daily"><span class="em">${ic('type', 26)}</span>Word Hunt${!daily.done ? '<span class="badge dot"></span>' : ''}</button>
+          <button class="nav-btn" data-act="chars"><span class="em">${ic('users', 26)}</span>Riders</button>
+          <button class="nav-btn" data-act="records"><span class="em">${ic('trophy', 26)}</span>Top</button>
         </div>
       </div></div>`);
     el.addEventListener('click', (e) => {
@@ -582,9 +585,9 @@ export class UI {
 
   _updateStripHtml() {
     switch (this.updateState) {
-      case 'available': return '<button class="update-strip" data-act="update-now"><span>⬆ New version available</span><b>Update</b></button>';
-      case 'downloading': return '<div class="update-strip busy"><span>⬇ Downloading update…</span></div>';
-      case 'ready': return '<button class="update-strip ready" data-act="update-restart"><span>✔ Update ready</span><b>Restart</b></button>';
+      case 'available': return `<button class="update-strip" data-act="update-now"><span>${ic('up', 16)} New version available</span><b>Update</b></button>`;
+      case 'downloading': return `<div class="update-strip busy"><span>${ic('down', 16)} Downloading update…</span></div>`;
+      case 'ready': return `<button class="update-strip ready" data-act="update-restart"><span>${ic('check', 16)} Update ready</span><b>Restart</b></button>`;
       default: return '';
     }
   }
@@ -978,7 +981,7 @@ export class UI {
     this.clear();
     const s = this.game.save.data;
     const el = h(`<div class="screen dim scroll ui-block">
-      <div class="topbar"><span class="pill"><i class="ico coin">$</i>${fmt(s.coins)}</span><span class="pill"><i class="ico key">⚷</i>${s.keys}</span><span class="spacer"></span><button class="icon-btn" data-act="back">✕</button></div>
+      <div class="topbar"><span class="pill"><i class="ico coin">$</i>${fmt(s.coins)}</span><span class="pill"><i class="ico key">${ic('key', 14)}</i>${s.keys}</span><span class="spacer"></span><button class="icon-btn" data-act="back">✕</button></div>
       <div class="center" style="justify-content:flex-start;margin-top:12px"><div class="panel" style="width:min(460px,100%);position:relative">
         <h2>Shop</h2>
         <div class="tabs">${['items', 'characters', 'bikes', 'upgrades'].map((t) => `<button class="tab ${t === tab ? 'active' : ''}" data-tab="${t}">${SHOP_TAB_LABEL[t]}</button>`).join('')}</div>
@@ -1094,7 +1097,7 @@ export class UI {
     const prog = this.game.missionProgress();
     const setNo = Math.min(s.missionSet + 1, MISSION_SETS.length);
     const el = h(`<div class="screen dim scroll ui-block">
-      <div class="topbar"><span class="pill">🎯 Set ${setNo}/${MISSION_SETS.length}</span><span class="pill">Multiplier x${Math.min(MAX_MULTIPLIER, 1 + s.missionSet)}</span><span class="spacer"></span><button class="icon-btn" data-act="back">✕</button></div>
+      <div class="topbar"><span class="pill">${ic('target', 18)} Set ${setNo}/${MISSION_SETS.length}</span><span class="pill">Multiplier x${Math.min(MAX_MULTIPLIER, 1 + s.missionSet)}</span><span class="spacer"></span><button class="icon-btn" data-act="back">✕</button></div>
       <div class="center" style="justify-content:flex-start;margin-top:12px"><div class="panel" style="width:min(460px,100%)">
         <h2>Missions</h2>
         <div class="list">${prog.map((m) => `<div class="mission-card"><div class="t"><span>${m.text}</span><span class="${m.done ? 'done' : ''}">${m.done ? '✔' : ''}</span></div><div class="bar"><i style="width:${Math.min(100, m.value / m.target * 100)}%"></i></div><div class="p">${fmt(m.value)} / ${fmt(m.target)}${m.scope === 'run' ? ' · in one run' : ''}</div></div>`).join('')}</div>
@@ -1110,7 +1113,7 @@ export class UI {
     const word = this.game.dailyWord;
     const got = this.game.dailyLettersCollected;
     const el = h(`<div class="screen dim scroll ui-block">
-      <div class="topbar"><span class="pill">🔥 Streak ${s.daily.streak || 0}</span><span class="spacer"></span><button class="icon-btn" data-act="back">✕</button></div>
+      <div class="topbar"><span class="pill">${ic('flame', 18)} Streak ${s.daily.streak || 0}</span><span class="spacer"></span><button class="icon-btn" data-act="back">✕</button></div>
       <div class="center" style="justify-content:flex-start;margin-top:12px"><div class="panel" style="width:min(460px,100%)">
         <h2>Daily Word Hunt</h2>
         <div class="small-note" style="margin:0">Collect the floating letters during your runs to spell today's word.</div>
@@ -1151,7 +1154,7 @@ export class UI {
         <div class="list">${rows}</div><div class="scroll-hint" hidden>⌄ scroll for more</div>`;
     }
     const el = h(`<div class="screen dim scroll ui-block">
-      <div class="topbar"><span class="pill">🏆 ${fmt(s.highScore)}</span><span class="pill">🏅 ${done.length}/${ACHIEVEMENTS.length}</span><span class="spacer"></span><button class="icon-btn" data-act="back">✕</button></div>
+      <div class="topbar"><span class="pill">${ic('trophy', 18)} ${fmt(s.highScore)}</span><span class="pill">${ic('medal', 18)} ${done.length}/${ACHIEVEMENTS.length}</span><span class="spacer"></span><button class="icon-btn" data-act="back">✕</button></div>
       <div class="center" style="justify-content:flex-start;margin-top:12px"><div class="panel" style="width:min(460px,100%)">
         <h2>${tab === 'badges' ? 'Badges' : `${escHtml(s.playerName || 'Guest')}'s Top Runs`}</h2>
         <div class="tabs"><button class="tab ${tab === 'runs' ? 'active' : ''}" data-tab="runs">Top runs</button><button class="tab ${tab === 'badges' ? 'active' : ''}" data-tab="badges">Badges</button></div>
